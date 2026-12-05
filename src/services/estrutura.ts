@@ -28,7 +28,7 @@ export const estrutura = [
    },
    {
       tabela: 'historicoPreco',
-      campos: ["idInvestimento", "data", "quantidade", "valorUnitarioLocal", "valorAtualLocal",  "taxa", "valorUnitario", "valorAtual", "diferenca", "percentual"],
+      campos: ["idInvestimento", "data", "quantidade", "valorUnitarioLocal", "valorAtualLocal", "taxa", "valorUnitario", "valorAtual", "diferenca", "percentual"],
       indices: ["idInvestimento", "data"]
    },
    {

@@ -5,7 +5,7 @@ export const acaoCorretora = {
    ADICIONA : 'ADICIONAR_CORRETORA'
 };
 
-export const acaoTipoInvestimnento = {
+export const acaoTipoInvestimento = {
    LISTA: "LISTAR_TIPOINVESTIMENTO",
    EXCLUI : 'EXCLUIR_TIPOINVESTIMENTO',
    ALTERA : 'ALTERAR_TIPOINVESTIMENTO',  

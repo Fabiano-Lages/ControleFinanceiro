@@ -17,6 +17,7 @@
 <script lang="ts">
    import { defineComponent, nextTick, onMounted, onBeforeUnmount,PropType, ref } from "vue";
    import { IGenerico } from "../interfaces/IGenerico.ts";
+   import { mensagem } from "../services/funcoes.ts";
 
    export default defineComponent({
       name: "FormularioGenerico",
@@ -40,7 +41,7 @@
 
          const salvarRegistro = () => {
             if(!regTrab.value.nome || regTrab.value.nome.trim() === "") {
-               alert("O campo nome é obrigatório.");
+               mensagem('Atenção', 'Campo obrigatório', 'O campo nome é obrigatório.');
             } else {
                emit('salvarRegistro', regTrab.value);
             }

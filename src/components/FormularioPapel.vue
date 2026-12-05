@@ -27,6 +27,7 @@
    import { defineComponent, PropType, ref, onMounted, onBeforeUnmount, nextTick } from "vue";
    import { IPapel } from "../interfaces/IPapel.ts";
    import { IGenerico } from "../interfaces/IGenerico.ts";
+   import { mensagem } from "../services/funcoes.ts";
 
    export default defineComponent({
       name: "FormularioPapel",
@@ -53,10 +54,10 @@
          });
 
          const salvarRegistro = () => {
-            if(regTrab.value.nome && regTrab.value.idTipoInvestimento) {
+            if(regTrab.value.nome && regTrab.value.nome.trim() !== "" && regTrab.value.idTipoInvestimento) {
                emit('salvarRegistro', regTrab.value);
             } else {
-               alert("Todos os campos são obrigatórios.");
+               mensagem('Atenção', 'Campos obrigatórios', 'Todos os campos são obrigatórios.');
             }
          };
 

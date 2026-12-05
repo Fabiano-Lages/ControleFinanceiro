@@ -3,13 +3,6 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "exports": {
-    ".": {
-      "types": "./dist/types/index.d.ts",
-      "import": "./dist/vuex.mjs",
-      "require": "./dist/vuex.cjs"
-    }
-  },
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc -b && vite build",

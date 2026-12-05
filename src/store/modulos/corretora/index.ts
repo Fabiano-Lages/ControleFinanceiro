@@ -4,7 +4,7 @@ import { banco } from "../../../services/banco.ts";
 import { acaoCorretora } from "../../actions.ts";
 import { mutacaoCorretora } from "../../mutations.ts";
 import { Module } from "vuex";
-import { ordenaLista } from "../../../services/funcoes.ts";
+import { ordenaLista, excluirRegistroComVinculos, IResultadoExclusao } from "../../../services/funcoes.ts";
 
 export interface IEstadoCorretora {
    corretoras: IGenerico[]
@@ -47,12 +47,13 @@ export const corretora: Module<IEstadoCorretora, IEstado> = {
          );
       },
       [acaoCorretora.ADICIONA](context, corretora: IGenerico) {
+         const registro = { ...corretora };
          return(
             banco
-               .addData(tabela, JSON.parse(JSON.stringify(corretora)))
+               .addData(tabela, registro)
                .then((id) => {
-                  corretora.id = id;
-                  context.commit(mutacaoCorretora.ADICIONA, corretora);
+                  registro.id = id;
+                  context.commit(mutacaoCorretora.ADICIONA, registro);
                   return(true);
                })
                .catch((error) => {
@@ -62,11 +63,12 @@ export const corretora: Module<IEstadoCorretora, IEstado> = {
          );
       },
       [acaoCorretora.ALTERA](context, corretora: IGenerico) {
+         const registro = { ...corretora };
          return(
             banco
-               .updateData(tabela, corretora.id, corretora)
+               .updateData(tabela, registro.id, registro)
                .then(() => {
-                  context.commit(mutacaoCorretora.ALTERA, corretora);
+                  context.commit(mutacaoCorretora.ALTERA, registro);
                   return(true);
                })
                .catch((error) => {
@@ -75,32 +77,18 @@ export const corretora: Module<IEstadoCorretora, IEstado> = {
                })
          );
       },
-      [acaoCorretora.EXCLUI](context, id: number) {
-         return(
-            banco
-               .findData("investimento", "idCorretora", id.toString())
-               .then((existe : boolean) => {
-                  if (!existe) {
-                     return banco
-                        .deleteData(tabela, id)
-                        .then(() => {
-                           context.commit(mutacaoCorretora.EXCLUI, id);
-                           return(true);
-                        })
-                        .catch((error) => {
-                           console.error("Erro ao excluir corretora: ", error);
-                           return(false);
-                        });
-                  } else {
-                     console.error("Erro ao excluir tipo de investimento: Tipo de investimento está vinculado a um papel.");
-                     return(false);
-                  }
-               })
-               .catch((error) => {
-                  console.error("Erro ao verificar vinculo de corretora: ", error);
-                  return(false);
-               })
-         );
+      async [acaoCorretora.EXCLUI](context, id: number): Promise<IResultadoExclusao> {
+         const resultado = await excluirRegistroComVinculos(tabela, id, [
+            {
+               tabela: "investimento",
+               campo: ["idCorretora", "corretora"],
+               mensagem: "Corretora está vinculada a um investimento."
+            }
+         ]);
+         if (resultado.sucesso) {
+            context.commit(mutacaoCorretora.EXCLUI, id);
+         }
+         return resultado;
       }
    }
 };

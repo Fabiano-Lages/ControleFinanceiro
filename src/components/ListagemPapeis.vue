@@ -83,8 +83,10 @@
          };
 
          const removeRegistro = () => {
-            emit('removeRegistro', registro.value);
-            limpaSelecao();
+            if (registro.value.id) {
+               emit('removeRegistro', registro.value);
+               limpaSelecao();
+            }
          };
 
          const selecionaRegistro = (item: IPapel) => {
@@ -105,7 +107,7 @@
                emit('salvarRegistro', regTrab);
                fechaFormulario();
             } else {
-               mensagem('Falha', `Tipo de investimento existente`, `Já existe um tipo de investimento com o mesmo nome.`);
+               mensagem('Falha', `Papel existente`, `Já existe um papel com o mesmo nome para este tipo de investimento.`);
             }
          };
 

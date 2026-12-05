@@ -1,10 +1,10 @@
 import { IGenerico }  from "../../../interfaces/IGenerico.ts";
 import { IEstado }  from "../../../interfaces/IEstado.ts";
 import { banco } from "../../../services/banco.ts";
-import { acaoTipoInvestimnento } from "../../actions.ts";
+import { acaoTipoInvestimento } from "../../actions.ts";
 import { mutacaoTipoInvestimento } from "../../mutations.ts";
 import { Module } from "vuex";
-import { ordenaLista } from "../../../services/funcoes.ts";
+import { ordenaLista, excluirRegistroComVinculos, IResultadoExclusao } from "../../../services/funcoes.ts";
 
 export interface IEstadoTipoInvestimento {
    tipoInvestimentos: IGenerico[]
@@ -37,7 +37,7 @@ export const tipoInvestimento: Module<IEstadoTipoInvestimento, IEstado> = {
       }
    },
    actions: {
-      [acaoTipoInvestimnento.LISTA](context) {
+      [acaoTipoInvestimento.LISTA](context) {
          return(
             banco
                .listaRegistros(tabela)
@@ -46,13 +46,14 @@ export const tipoInvestimento: Module<IEstadoTipoInvestimento, IEstado> = {
                })
          );
       },
-      [acaoTipoInvestimnento.ADICIONA](context, tipoInvestimento: IGenerico) {
+      [acaoTipoInvestimento.ADICIONA](context, tipoInvestimento: IGenerico) {
+         const registro = { ...tipoInvestimento };
          return(
             banco
-               .addData(tabela, JSON.parse(JSON.stringify(tipoInvestimento)))
+               .addData(tabela, registro)
                .then((id) => {
-                  tipoInvestimento.id = id;
-                  context.commit(mutacaoTipoInvestimento.ADICIONA, tipoInvestimento);
+                  registro.id = id;
+                  context.commit(mutacaoTipoInvestimento.ADICIONA, registro);
                   return(true);
                })
                .catch((error) => {
@@ -61,12 +62,13 @@ export const tipoInvestimento: Module<IEstadoTipoInvestimento, IEstado> = {
                })
          );
       },
-      [acaoTipoInvestimnento.ALTERA](context, tipoInvestimento: IGenerico) {
+      [acaoTipoInvestimento.ALTERA](context, tipoInvestimento: IGenerico) {
+         const registro = { ...tipoInvestimento };
          return(
             banco
-               .updateData(tabela, tipoInvestimento.id, tipoInvestimento)
+               .updateData(tabela, registro.id, registro)
                .then(() => {
-                  context.commit(mutacaoTipoInvestimento.ALTERA, tipoInvestimento);
+                  context.commit(mutacaoTipoInvestimento.ALTERA, registro);
                   return(true);
                })
                .catch((error) => {
@@ -75,30 +77,23 @@ export const tipoInvestimento: Module<IEstadoTipoInvestimento, IEstado> = {
                })
          );
       },
-      [acaoTipoInvestimnento.EXCLUI](context, id: number) {
-         return(
-            banco
-               .findData("papel", "idTipoInvestimento", id.toString())
-               .then((existe : boolean) => {
-                  if (!existe) {
-                     return (
-                           banco
-                              .deleteData(tabela, id)
-                              .then(() => {
-                                 context.commit(mutacaoTipoInvestimento.EXCLUI, id);
-                                 return(true);
-                              })
-                              .catch((error) => {
-                                 console.error("Erro ao excluir tipo de investimento: ", error);
-                                 return(false);
-                              })
-                     );
-                  } else {
-                     console.error("Erro ao excluir tipo de investimento: Tipo de investimento está vinculado a um papel.");
-                     return(false);
-                  }
-               })
-         );
+      async [acaoTipoInvestimento.EXCLUI](context, id: number): Promise<IResultadoExclusao> {
+         const resultado = await excluirRegistroComVinculos(tabela, id, [
+            {
+               tabela: "papel",
+               campo: "idTipoInvestimento",
+               mensagem: "Tipo de investimento está vinculado a um papel."
+            },
+            {
+               tabela: "investimento",
+               campo: ["idTipoInvestimento", "tipo"],
+               mensagem: "Tipo de investimento está vinculado a um investimento."
+            }
+         ]);
+         if (resultado.sucesso) {
+            context.commit(mutacaoTipoInvestimento.EXCLUI, id);
+         }
+         return resultado;
       }
    }
 };

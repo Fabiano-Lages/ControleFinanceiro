@@ -4,7 +4,7 @@ import { banco } from "../../../services/banco.ts";
 import { acaoPapel } from "../../actions.ts";
 import { mutacaoPapel } from "../../mutations.ts";
 import { Module } from "vuex";
-import { ordenaLista } from "../../../services/funcoes.ts";
+import { ordenaLista, excluirRegistroComVinculos, IResultadoExclusao } from "../../../services/funcoes.ts";
 
 export interface IEstadoPapel {
    papeis: IPapel[]
@@ -47,12 +47,13 @@ export const papel: Module<IEstadoPapel, IEstado> = {
          );
       },
       [acaoPapel.ADICIONA](context, papel: IPapel) {
+         const registro = { ...papel };
          return(
             banco
-               .addData(tabela, JSON.parse(JSON.stringify(papel)))
+               .addData(tabela, registro)
                .then((id) => {
-                  papel.id = id;
-                  context.commit(mutacaoPapel.ADICIONA, papel);
+                  registro.id = id;
+                  context.commit(mutacaoPapel.ADICIONA, registro);
                   return(true);
                })
                .catch((error) => {
@@ -62,11 +63,12 @@ export const papel: Module<IEstadoPapel, IEstado> = {
          );
       },
       [acaoPapel.ALTERA](context, papel: IPapel) {
+         const registro = { ...papel };
          return(
             banco
-               .updateData(tabela, papel.id, JSON.parse(JSON.stringify(papel)))
+               .updateData(tabela, registro.id, registro)
                .then(() => {
-                  context.commit(mutacaoPapel.ALTERA, papel);
+                  context.commit(mutacaoPapel.ALTERA, registro);
                   return(true);
                })
                .catch((error) => {
@@ -75,30 +77,18 @@ export const papel: Module<IEstadoPapel, IEstado> = {
                })
          );
       },
-      [acaoPapel.EXCLUI](context, id: number) {
-         return(
-            banco
-               .findData("investimento", "idPapel", id.toString())
-               .then((existe : boolean) => {
-                  if (!existe) {
-                     return (
-                        banco
-                           .deleteData(tabela, id)
-                           .then(() => {
-                              context.commit(mutacaoPapel.EXCLUI, id);
-                              return(true);
-                           })
-                           .catch((error) => {
-                              console.error("Erro ao excluir o papel: ", error);
-                              return(false);
-                           })
-                     );
-                  } else {
-                     console.error("Erro ao excluir o papel: Papel está vinculado a um papel.");
-                     return(false);
-                  }
-               })
-         );
+      async [acaoPapel.EXCLUI](context, id: number): Promise<IResultadoExclusao> {
+         const resultado = await excluirRegistroComVinculos(tabela, id, [
+            {
+               tabela: "investimento",
+               campo: ["idPapel", "papel"],
+               mensagem: "Papel está vinculado a um investimento."
+            }
+         ]);
+         if (resultado.sucesso) {
+            context.commit(mutacaoPapel.EXCLUI, id);
+         }
+         return resultado;
       }
    }
 };

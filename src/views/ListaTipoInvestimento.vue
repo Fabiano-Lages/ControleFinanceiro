@@ -11,9 +11,10 @@
 <script lang="ts">
    import { computed, defineComponent, onMounted } from "vue";
    import { useStore } from "../store/index.ts";
-   import { acaoTipoInvestimnento } from "../store/actions.ts";
+   import { acaoTipoInvestimento } from "../store/actions.ts";
    import { IGenerico } from "../interfaces/IGenerico.ts";
    import ListagemGenerica from "../components/ListagemGenerica.vue";
+   import { mensagem, notificarSalvamento, notificarExclusao, IResultadoExclusao } from "../services/funcoes.ts";
 
    export default defineComponent({
       name: "ListaTipoInvestimento",
@@ -24,33 +25,39 @@
          const store = useStore();
          const lista = computed(() => store.state.tipoInvestimento.tipoInvestimentos);
 
-         if(!lista.value || lista.value.length === 0) {
-            const loadTipoInvestimento = async () => {
-               try {
-                  await store.dispatch(acaoTipoInvestimnento.LISTA);
-               } catch (error) {
-                  console.error("Erro ao carregar os clientes:", error);
-               }
-            };
-
-            onMounted(() => {
-               if(!lista.value || !lista.value.length) {
-                  loadTipoInvestimento();
-               }
-            });
-         }
-
-         const salvarRegistro = (regTrab: IGenerico) => {
-            if (regTrab.id) {
-               store.dispatch(acaoTipoInvestimnento.ALTERA, regTrab);
-            } else {
-               store.dispatch(acaoTipoInvestimnento.ADICIONA, regTrab);
+         const loadTipoInvestimento = async () => {
+            try {
+               await store.dispatch(acaoTipoInvestimento.LISTA);
+            } catch (error) {
+               console.error("Erro ao carregar os tipos de investimento:", error);
+               mensagem('Falha', 'Erro ao carregar tipos de investimento', 'Ocorreu um erro ao tentar carregar os tipos de investimento.');
             }
          };
 
+         onMounted(() => {
+            if(!lista.value || lista.value.length === 0) {
+               loadTipoInvestimento();
+            }
+         });
+
+         const salvarRegistro = async (regTrab: IGenerico) => {
+            let resultado = false;
+            if (regTrab.id) {
+               resultado = await store.dispatch(acaoTipoInvestimento.ALTERA, regTrab);
+            } else {
+               resultado = await store.dispatch(acaoTipoInvestimento.ADICIONA, regTrab);
+            }
+
+            notificarSalvamento(resultado, 'tipo de investimento', 'o');
+         };
+
          const removeRegistro = async (regTrab: IGenerico) => {
+            if (!regTrab.id) {
+               return;
+            }
             if(window.confirm("Deseja realmente excluir?")) {
-               await store.dispatch(acaoTipoInvestimnento.EXCLUI, regTrab.id);
+               const resultado: IResultadoExclusao = await store.dispatch(acaoTipoInvestimento.EXCLUI, regTrab.id);
+               notificarExclusao(resultado, 'tipo de investimento', 'o');
             }
          };
 

@@ -4,12 +4,12 @@
          <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/">DashBoard</router-link></li>
          <li>Listas</li>
             <ul>
-               <li class="nav-item"><router-link class="nav-link" aria-current="page" to="Corretora">Corretora</router-link></li>
-               <li class="nav-item"><router-link class="nav-link" aria-current="page" to="Moeda">Moeda</router-link></li>
-               <li class="nav-item"><router-link class="nav-link" aria-current="page" to="Papel">Papel</router-link></li>
-               <li class="nav-item"><router-link class="nav-link" aria-current="page" to="TipoInvestimento">Tipo de Investimento</router-link></li>
+               <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/corretora">Corretora</router-link></li>
+               <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/moeda">Moeda</router-link></li>
+               <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/papel">Papel</router-link></li>
+               <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/tipoinvestimento">Tipo de Investimento</router-link></li>
             </ul>
-         <li class="nav-item"><router-link class="nav-link" aria-current="page" to="Investimentos">Investiomentos</router-link></li>
+         <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/investimentos">Investimentos</router-link></li>
       </ul>
    </aside>
 </template>

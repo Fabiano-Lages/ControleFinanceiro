@@ -1,25 +1,83 @@
+import { toRaw } from "vue";
 import { IEstrutura } from "../interfaces/IEstrutura.ts";
 import { estrutura } from "./estrutura.ts";
+
+const serializarDado = <T>(valor: T): T => {
+   const bruto = toRaw(valor);
+   let retorno: T;
+
+   if (bruto === null || bruto === undefined || typeof bruto !== 'object') {
+      retorno = bruto;
+   } else if (bruto instanceof Date) {
+      retorno = new Date(bruto.getTime()) as unknown as T;
+   } else if (Array.isArray(bruto)) {
+      retorno = bruto.map((item) => serializarDado(item)) as unknown as T;
+   } else {
+      const resultado: Record<string, unknown> = {};
+      for (const [chave, val] of Object.entries(bruto)) {
+         resultado[chave] = serializarDado(val);
+      }
+      retorno = resultado as T;
+   }
+
+   return retorno;
+};
+
+const valorCorresponde = (atual: unknown, esperado: string | number): boolean => {
+   let corresponde = false;
+
+   if (atual !== null && atual !== undefined) {
+      if (typeof atual === 'object') {
+         const registro = atual as Record<string, unknown>;
+         if ('id' in registro) {
+            corresponde = valorCorresponde(registro.id, esperado);
+         }
+      } else {
+         corresponde = String(atual) === String(esperado);
+      }
+   }
+
+   return corresponde;
+};
 
 export const banco = {
    db : null as null | IDBDatabase,
    nomeBanco: "FTL-Financeiro" as string,
+   _inicializando: null as null | Promise<void>,
    iniciaBanco: function() : Promise<void> {
-      return(
-         new Promise((resolve, reject) => {
-            navigator.storage.persist().then((isPersisted) => {
+      if (this.db) {
+         return Promise.resolve();
+      }
+      if (this._inicializando) {
+         return this._inicializando;
+      }
+
+      const promessa = (async () => {
+         if (typeof navigator !== 'undefined' && navigator.storage && typeof navigator.storage.persist === 'function') {
+            try {
+               const isPersisted = await navigator.storage.persist();
                if (isPersisted) {
                   console.log("Armazenamento persistente garantido.");
                } else {
                   console.warn("Armazenamento persistente não garantido.");
                }
+            } catch (error) {
+               console.warn("Não foi possível verificar o armazenamento persistente:", error);
+            }
+         }
 
-               this.abrirBanco(this.nomeBanco)
-                  .then(() => resolve())
-                  .catch((error) => reject(error));
-            });
-         })
-      );
+         await this.abrirBanco(this.nomeBanco);
+      })().finally(() => {
+         this._inicializando = null;
+      });
+
+      this._inicializando = promessa;
+      return promessa;
+   },
+   asseguraBanco: async function() : Promise<void> {
+      if (!banco.db) {
+         await banco.iniciaBanco();
+      }
    },
    abrirBanco: function(nomeBanco: string, versao?: number) : Promise<void> {
       return(
@@ -41,6 +99,8 @@ export const banco = {
 
                banco.db.onversionchange = () => {
                   banco.db?.close();
+                  banco.db = null;
+                  banco._inicializando = null;
                };
 
                resolve();
@@ -56,13 +116,16 @@ export const banco = {
          })
       );
    },
-   addData: function(tabela : string, data: object) : Promise<number> {
+   addData: async function(tabela : string, data: object) : Promise<number> {
+      await banco.garanteTabela(tabela);
+      const dadosSerializados = serializarDado(data);
+
       return(
          new Promise((resolve, reject) => {
-            if(this.db) {
-               const transaction = this.db.transaction(tabela, 'readwrite');
+            if(banco.db) {
+               const transaction = banco.db.transaction(tabela, 'readwrite');
                const objectStore = transaction.objectStore(tabela);
-               const request = objectStore.add(data);
+               const request = objectStore.add(dadosSerializados);
 
                request.onsuccess = function() {
                   resolve(Number(request.result));
@@ -77,11 +140,13 @@ export const banco = {
          })
       );
    },
-   getData: function(tabela : string, id : number) : Promise<IDBRequest> {
+   getData: async function(tabela : string, id : number) : Promise<IDBRequest> {
+      await banco.garanteTabela(tabela);
+
       return(
          new Promise((resolve, reject) => {
-            if(this.db) {
-               const transaction = this.db.transaction(tabela, 'readonly');
+            if(banco.db) {
+               const transaction = banco.db.transaction(tabela, 'readonly');
                const objectStore = transaction.objectStore(tabela);
                const request = objectStore.get(id);
                
@@ -98,39 +163,31 @@ export const banco = {
          })
       );
    },
-   findData: function(tabela: string, campo: string, valor: string): Promise<boolean> {
+   findData: async function(tabela: string, campo: string | string[], valor: string | number): Promise<boolean> {
+      await banco.garanteTabela(tabela);
+      const campos = Array.isArray(campo) ? campo : [campo];
+
       return (
          new Promise((resolve, reject) => {
-            if (this.db) {
-               const transaction = this.db.transaction(tabela, 'readonly');
+            if (banco.db) {
+               const transaction = banco.db.transaction(tabela, 'readonly');
                const objectStore = transaction.objectStore(tabela);
-
-               let request: IDBRequest;
-               try {
-                  const index = objectStore.index(campo);
-                  request = index.getAll(valor);
-               } catch {
-                  request = objectStore.openCursor();
-                  const results = [];
-                  request.onsuccess = function(event) {
-                     const cursor = (event.target as IDBRequest).result;
-                     if (cursor) {
-                        if (cursor.value && cursor.value[campo] == valor) {
-                           results.push(cursor.value);
-                        }
-                        cursor.continue();
-                     } else {
-                        resolve(results.length > 0);
-                     }
-                  };
-                  request.onerror = function(event) {
-                     reject('Erro recuperando registro: ' + (event.target as IDBRequest).error?.name);
-                  };
-               }
+               const request = objectStore.openCursor();
 
                request.onsuccess = function(event) {
-                  const result = (event.target as IDBRequest).result;
-                  resolve(Array.isArray(result) ? result.length > 0 : !!result);
+                  const cursor = (event.target as IDBRequest<IDBCursorWithValue | null>).result;
+                  if (!cursor) {
+                     resolve(false);
+                     return;
+                  }
+
+                  const registro = cursor.value as Record<string, unknown> | undefined;
+                  if (registro && campos.some((c) => valorCorresponde(registro[c], valor))) {
+                     resolve(true);
+                     return;
+                  }
+
+                  cursor.continue();
                };
 
                request.onerror = function(event) {
@@ -142,13 +199,16 @@ export const banco = {
          })
       );
    },
-   updateData: function(tabela: string, id: number, updatedData: object) : Promise<boolean> {
+   updateData: async function(tabela: string, id: number, updatedData: object) : Promise<boolean> {
+      await banco.garanteTabela(tabela);
+      const dadosSerializados = serializarDado({ ...updatedData, id });
+
       return(
          new Promise((resolve, reject) => {
-            if(this.db) {
-               const transaction = this.db.transaction(tabela, 'readwrite');
+            if(banco.db) {
+               const transaction = banco.db.transaction(tabela, 'readwrite');
                const objectStore = transaction.objectStore(tabela);
-               const request = objectStore.put({ ...updatedData, id });
+               const request = objectStore.put(dadosSerializados);
             
                request.onsuccess = function() {
                   resolve(true);
@@ -157,15 +217,19 @@ export const banco = {
                request.onerror = function(event: Event) {
                   reject('Erro atualizando registro: ' + (event.target as IDBRequest).error?.name);
                };
+            } else {
+               reject('Banco não inicializado');
             }
          })
       );
    },
-   deleteData: function(tabela: string, id : number) : Promise<boolean> {
+   deleteData: async function(tabela: string, id : number) : Promise<boolean> {
+      await banco.garanteTabela(tabela);
+
       return(
          new Promise((resolve, reject) => {
-            if(this.db) {
-               const transaction = this.db.transaction(tabela, 'readwrite');
+            if(banco.db) {
+               const transaction = banco.db.transaction(tabela, 'readwrite');
                const objectStore = transaction.objectStore(tabela);
                const request = objectStore.delete(id);
       
@@ -213,7 +277,9 @@ export const banco = {
          })
       );
    },
-   garanteTabela: function(tabela : string) : Promise<void> {
+   garanteTabela: async function(tabela : string) : Promise<void> {
+      await banco.asseguraBanco();
+
       return(
          new Promise((resolve, reject) => {
             const spec = estrutura.find((e) => e.tabela === tabela);
@@ -227,6 +293,7 @@ export const banco = {
             } else {
                const novaVersao = banco.db.version + 1;
                banco.db.close();
+               banco.db = null;
 
                this.abrirBanco(banco.nomeBanco, novaVersao)
                   .then(resolve)
@@ -256,7 +323,9 @@ export const banco = {
          throw new Error('Banco não inicializado');
       }
    },
-   importDatabase: (bancoJson: Record<string, object[]>) => {
+   importDatabase: async (bancoJson: Record<string, object[]>) => {
+      await banco.asseguraBanco();
+
       return(
          new Promise((resolve, reject) => {
             if(banco.db) {
@@ -268,7 +337,7 @@ export const banco = {
                   const storeData = bancoJson[storeName];
 
                   storeData.forEach(item => {
-                     objectStore.put(item);
+                     objectStore.put(serializarDado(item));
                   });
                   storesProcessed++;
                });
@@ -284,11 +353,15 @@ export const banco = {
                transaction.onerror = function(event) {
                   reject('Erro ao importar dados: ' + (event.target as IDBRequest).error?.name);
                };
+            } else {
+               reject('Banco não inicializado');
             }
          })
       );
    },
-   exportDatabase: () : Promise<boolean> => {
+   exportDatabase: async () : Promise<boolean> => {
+      await banco.asseguraBanco();
+
       return(
          new Promise((resolve, reject) => {
             const _db : IDBDatabase | null = banco.db;

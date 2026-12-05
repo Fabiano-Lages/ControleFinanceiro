@@ -4,7 +4,7 @@ export interface IHistoricoPreco {
    quantidade: number;
    valorUnitarioLocal: number;
    valorAtualLocal: number;
-   texa: number;
+   taxa: number;
    valorUnitario: number;
    valorAtual: number;
    diferenca: number;

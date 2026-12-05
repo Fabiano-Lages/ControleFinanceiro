@@ -81,8 +81,10 @@
          };
 
          const removeRegistro = () => {
-            emit('removeRegistro', registro.value);
-            limpaSelecao();
+            if (registro.value.id) {
+               emit('removeRegistro', registro.value);
+               limpaSelecao();
+            }
          };
 
          const selecionaRegistro = (item: IGenerico) => {

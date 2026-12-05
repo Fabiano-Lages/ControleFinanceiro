@@ -7,9 +7,17 @@ import App from './App.vue';
 import roteador from './router/index.ts';
 import { banco } from './services/banco.ts';
 
-banco.iniciaBanco();
+const iniciarAplicacao = async (): Promise<void> => {
+   try {
+      await banco.iniciaBanco();
+   } catch (error) {
+      console.error('Erro ao inicializar o banco de dados:', error);
+   }
 
-createApp(App)
-   .use(roteador)
-   .use(store, key)
-   .mount('#app');
+   createApp(App)
+      .use(roteador)
+      .use(store, key)
+      .mount('#app');
+};
+
+void iniciarAplicacao();

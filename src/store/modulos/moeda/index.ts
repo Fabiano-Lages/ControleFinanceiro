@@ -4,7 +4,7 @@ import { banco } from "../../../services/banco.ts";
 import { acaoMoeda } from "../../actions.ts";
 import { mutacaoMoeda } from "../../mutations.ts";
 import { Module } from "vuex";
-import { ordenaLista } from "../../../services/funcoes.ts";
+import { ordenaLista, excluirRegistroComVinculos, IResultadoExclusao } from "../../../services/funcoes.ts";
 
 export interface IEstadoMoeda {
    moedas: IGenerico[]
@@ -18,14 +18,14 @@ export const moeda: Module<IEstadoMoeda, IEstado> = {
          state.moedas = lista;
          ordenaLista(state.moedas);
       },
-      [mutacaoMoeda.ADICIONA](state, corretora: IGenerico) {
-         state.moedas.push(corretora);
+      [mutacaoMoeda.ADICIONA](state, moeda: IGenerico) {
+         state.moedas.push(moeda);
          ordenaLista(state.moedas);
       },
-      [mutacaoMoeda.ALTERA](state, corretora: IGenerico) {
-         const index = state.moedas.findIndex((c:IGenerico) => c.id === corretora.id);
+      [mutacaoMoeda.ALTERA](state, moeda: IGenerico) {
+         const index = state.moedas.findIndex((c:IGenerico) => c.id === moeda.id);
          if (index !== -1) {
-            state.moedas[index] = corretora;
+            state.moedas[index] = moeda;
             ordenaLista(state.moedas);
          }
       },
@@ -47,12 +47,13 @@ export const moeda: Module<IEstadoMoeda, IEstado> = {
          );
       },
       [acaoMoeda.ADICIONA](context, moeda: IGenerico) {
+         const registro = { ...moeda };
          return(
             banco
-               .addData(tabela, JSON.parse(JSON.stringify(moeda)))
+               .addData(tabela, registro)
                .then((id) => {
-                  moeda.id = id;
-                  context.commit(mutacaoMoeda.ADICIONA, moeda);
+                  registro.id = id;
+                  context.commit(mutacaoMoeda.ADICIONA, registro);
                   return(true);
                })
                .catch((error) => {
@@ -62,11 +63,12 @@ export const moeda: Module<IEstadoMoeda, IEstado> = {
          );
       },
       [acaoMoeda.ALTERA](context, moeda: IGenerico) {
+         const registro = { ...moeda };
          return(
             banco
-               .updateData(tabela, moeda.id, moeda)
+               .updateData(tabela, registro.id, registro)
                .then(() => {
-                  context.commit(mutacaoMoeda.ALTERA, moeda);
+                  context.commit(mutacaoMoeda.ALTERA, registro);
                   return(true);
                })
                .catch((error) => {
@@ -75,34 +77,18 @@ export const moeda: Module<IEstadoMoeda, IEstado> = {
                })
          );
       },
-      [acaoMoeda.EXCLUI](context, id: number) {
-         return(
-            banco
-               .findData("investimento", "idMoeda", id.toString())
-               .then((existe : boolean) => {
-                  if (!existe) {
-                     return (
-                        banco
-                           .deleteData(tabela, id)
-                           .then(() => {
-                              context.commit(mutacaoMoeda.EXCLUI, id);
-                              return(true);
-                           })
-                           .catch((error) => {
-                              console.error("Erro ao excluir moeda: ", error);
-                              return(false);
-                           })
-                     );
-                  } else {
-                     console.error("Erro ao excluir moeda: Moeda está vinculada a um investimento.");
-                     return(false);
-                  }
-               })
-               .catch((error) => {
-                  console.error("Erro ao verificar vinculo de moeda: ", error);
-                  return(false);
-               })
-         );
+      async [acaoMoeda.EXCLUI](context, id: number): Promise<IResultadoExclusao> {
+         const resultado = await excluirRegistroComVinculos(tabela, id, [
+            {
+               tabela: "investimento",
+               campo: ["idMoeda", "moeda"],
+               mensagem: "Moeda está vinculada a um investimento."
+            }
+         ]);
+         if (resultado.sucesso) {
+            context.commit(mutacaoMoeda.EXCLUI, id);
+         }
+         return resultado;
       }
    }
 };

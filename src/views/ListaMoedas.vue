@@ -14,10 +14,10 @@
    import { acaoMoeda } from "../store/actions.ts";
    import { IGenerico } from "../interfaces/IGenerico.ts";
    import ListagemGenerica from "../components/ListagemGenerica.vue";
-   import { mensagem } from '../services/funcoes.ts';
+   import { mensagem, notificarSalvamento, notificarExclusao, IResultadoExclusao } from '../services/funcoes.ts';
 
    export default defineComponent({
-      name: "ListaCorretoras",
+      name: "ListaMoedas",
       components: {
          ListagemGenerica
       },
@@ -25,21 +25,20 @@
          const store = useStore();
          const lista = computed(() => store.state.moeda.moedas);
 
-         if(!lista.value || lista.value.length === 0) {
-            const loadCorretoras = async () => {
-               try {
-                  await store.dispatch(acaoMoeda.LISTA);
-               } catch (error) {
-                  console.error("Erro ao carregar as moedas:", error);
-               }
-            };
+         const loadMoedas = async () => {
+            try {
+               await store.dispatch(acaoMoeda.LISTA);
+            } catch (error) {
+               console.error("Erro ao carregar as moedas:", error);
+               mensagem('Falha', 'Erro ao carregar moedas', 'Ocorreu um erro ao tentar carregar as moedas.');
+            }
+         };
 
-            onMounted(() => {
-               if(!lista.value || !lista.value.length) {
-                  loadCorretoras();
-               }
-            });
-         }
+         onMounted(() => {
+            if(!lista.value || lista.value.length === 0) {
+               loadMoedas();
+            }
+         });
 
          const salvarRegistro = async (regTrab: IGenerico) => {
             let resultado = false;
@@ -49,21 +48,16 @@
                resultado = await store.dispatch(acaoMoeda.ADICIONA, regTrab);
             }
 
-            if(resultado) {
-               mensagem('Sucesso', 'Moeda salva', 'A moeda foi salva com sucesso!');
-            } else {
-               mensagem('Falha', 'Erro ao salvar moeda', 'Ocorreu um erro ao tentar salvar a moeda.');
-            }
+            notificarSalvamento(resultado, 'moeda', 'a');
          };
 
          const removeRegistro = async (regTrab: IGenerico) => {
+            if (!regTrab.id) {
+               return;
+            }
             if(window.confirm("Deseja realmente excluir?")) {
-               const resultado = await store.dispatch(acaoMoeda.EXCLUI, regTrab.id);
-               if(resultado) {
-                  mensagem('Sucesso', 'Moeda excluída', 'A moeda foi excluída com sucesso!');
-               } else {
-                  mensagem('Falha', 'Erro ao excluir moeda', 'Ocorreu um erro ao tentar excluir a moeda.');
-               }
+               const resultado: IResultadoExclusao = await store.dispatch(acaoMoeda.EXCLUI, regTrab.id);
+               notificarExclusao(resultado, 'moeda', 'a');
             }
          };
 
