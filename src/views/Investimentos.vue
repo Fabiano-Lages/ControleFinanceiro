@@ -5,26 +5,136 @@
       </header>
       <div class="trabalho">
          <div class="controle">
-            <ControleFiltroInvestimento />
+            <ControleFiltroInvestimento @filtrar="aplicarFiltro" />
             <div class="pnBotoes">
-               <ControleInvestimento />
-               <ControleMovimento />
+               <ControleInvestimento
+                  :possuiSelecao="!!investimentoSelecionado"
+                  @adicionar="abrirNovoInvestimento"
+                  @editar="abrirEditarInvestimento"
+                  @remover="removerInvestimento"
+               />
+               <ControleMovimento
+                  :possuiSelecao="!!investimentoSelecionado"
+                  :possuiInvestimentos="investimentos.length > 0"
+                  @novaMovimentacao="abrirNovaMovimentacao"
+                  @listarMovimentos="abrirListaMovimentos"
+                  @listarCotacoes="abrirHistoricoPapel"
+                  @atualizarLote="abrirAtualizacaoLote"
+               />
             </div>
          </div>
+
+         <div class="caixa-resumo">
+            <div class="caixa-saldos">
+               <span class="caixa-titulo"><i class="bi bi-wallet2"></i> Caixa:</span>
+               <span v-if="saldosExibicao.length === 0" class="caixa-vazio">
+                  Sem lançamentos em caixa
+               </span>
+               <span v-for="s in saldosExibicao" :key="s.chave" class="badge bg-dark border border-secondary px-2 py-1">
+                  {{ s.nomeCorretora }} ({{ s.nomeMoeda }}):
+                  <strong :class="s.saldo >= 0 ? 'text-success' : 'text-danger'">
+                     {{ formatarNumero(s.saldo, 2) }}
+                  </strong>
+               </span>
+            </div>
+            <div class="caixa-acoes">
+               <button type="button" class="btn btn-sm btn-outline-success" @click="abrirCaixa('aporte')">
+                  <i class="bi bi-cash-stack"></i> Aporte / Retirada
+               </button>
+               <button type="button" class="btn btn-sm btn-outline-info" @click="abrirCaixa('transferencia')">
+                  <i class="bi bi-arrow-left-right"></i> Transferência
+               </button>
+               <button type="button" class="btn btn-sm btn-outline-light" @click="abrirCaixa('extrato')">
+                  <i class="bi bi-journal-text"></i> Extrato
+               </button>
+            </div>
+         </div>
+
          <div class="corpo">
-            <TabelaInvestimento />
+            <TabelaInvestimento
+               :lista="listaFiltrada"
+               :idSelecionado="idSelecionado"
+               :totalCaixaReal="totalCaixaFiltradoReal"
+               @selecionar="selecionarInvestimento"
+               @editar="abrirEditarInvestimento"
+            />
          </div>
       </div>
+
+      <ModalInvestimento
+         v-if="modalInvestimentoAberto"
+         :registroEdicao="registroEdicao"
+         @fechar="modalInvestimentoAberto = false"
+         @salvar="salvarInvestimento"
+      />
+
+      <ModalMovimento
+         v-if="modalMovimentoAberto && investimentoSelecionado"
+         :investimento="investimentoSelecionado"
+         @fechar="modalMovimentoAberto = false"
+         @salvo="modalMovimentoAberto = false"
+      />
+
+      <ModalListaMovimentos
+         v-if="modalListaMovimentosAberto && investimentoSelecionado"
+         :investimento="investimentoSelecionado"
+         @fechar="modalListaMovimentosAberto = false"
+         @novaMovimentacao="trocarParaNovaMovimentacao"
+      />
+
+      <ModalHistoricoPapel
+         v-if="modalHistoricoAberto && investimentoSelecionado"
+         :investimento="investimentoSelecionado"
+         @fechar="modalHistoricoAberto = false"
+      />
+
+      <ModalAtualizacaoLote
+         v-if="modalLoteAberto"
+         @fechar="modalLoteAberto = false"
+         @salvo="modalLoteAberto = false"
+      />
+
+      <ModalSaldoCorretora
+         v-if="modalCaixaAberto"
+         :abaInicial="abaCaixaInicial"
+         @fechar="modalCaixaAberto = false"
+      />
    </div>
 </template>
 
 <script lang="ts">
-   import { defineComponent } from "vue";
-   import TituloListas from '../components/TituloListas.vue';
-   import ControleInvestimento from '../components/ControleInvestimento.vue';
-   import ControleMovimento from '../components/ControleMovimento.vue';
-   import ControleFiltroInvestimento from '../components/ControleFiltroInvestimento.vue';
-   import TabelaInvestimento from '../components/TabelaInvestimento.vue';
+   import { computed, defineComponent, onMounted, reactive, ref } from "vue";
+   import { useStore } from "../store/index.ts";
+   import {
+      acaoCorretora,
+      acaoHistoricoPreco,
+      acaoInvestimento,
+      acaoMoeda,
+      acaoMovimento,
+      acaoPapel,
+      acaoSaldoCorretora,
+      acaoTipoInvestimento
+   } from "../store/actions.ts";
+   import { IInvestimento } from "../interfaces/IInvestimento.ts";
+   import {
+      arredondar,
+      calcularSaldosAgrupados,
+      formatarNumero,
+      obterTaxaMoedaAtual
+   } from "../services/calculos.ts";
+   import { mensagem, notificarExclusao, notificarSalvamento, IResultadoExclusao } from "../services/funcoes.ts";
+   import TituloListas from "../components/TituloListas.vue";
+   import ControleInvestimento from "../components/ControleInvestimento.vue";
+   import ControleMovimento from "../components/ControleMovimento.vue";
+   import ControleFiltroInvestimento, { IFiltroInvestimento } from "../components/ControleFiltroInvestimento.vue";
+   import TabelaInvestimento from "../components/TabelaInvestimento.vue";
+   import { IInvestimentoExibicao } from "../components/RegistroInvestimento.vue";
+   import ModalInvestimento from "../components/ModalInvestimento.vue";
+   import ModalMovimento from "../components/ModalMovimento.vue";
+   import ModalListaMovimentos from "../components/ModalListaMovimentos.vue";
+   import ModalHistoricoPapel from "../components/ModalHistoricoPapel.vue";
+   import ModalAtualizacaoLote from "../components/ModalAtualizacaoLote.vue";
+   import ModalSaldoCorretora from "../components/ModalSaldoCorretora.vue";
 
    export default defineComponent({
       name: "Investimentos",
@@ -33,28 +143,315 @@
          ControleInvestimento,
          ControleMovimento,
          ControleFiltroInvestimento,
-         TabelaInvestimento
+         TabelaInvestimento,
+         ModalInvestimento,
+         ModalMovimento,
+         ModalListaMovimentos,
+         ModalHistoricoPapel,
+         ModalAtualizacaoLote,
+         ModalSaldoCorretora
+      },
+      setup() {
+         const store = useStore();
+         const idSelecionado = ref(0);
+         const filtro = reactive<IFiltroInvestimento>({
+            idCorretora: 0,
+            idTipoInvestimento: 0,
+            idPapel: 0
+         });
+
+         const modalInvestimentoAberto = ref(false);
+         const registroEdicao = ref<IInvestimento | null>(null);
+         const modalMovimentoAberto = ref(false);
+         const modalListaMovimentosAberto = ref(false);
+         const modalHistoricoAberto = ref(false);
+         const modalLoteAberto = ref(false);
+         const modalCaixaAberto = ref(false);
+         const abaCaixaInicial = ref<'aporte' | 'transferencia' | 'extrato'>('aporte');
+
+         const carregarDados = async (): Promise<void> => {
+            try {
+               await Promise.all([
+                  store.dispatch(acaoCorretora.LISTA),
+                  store.dispatch(acaoTipoInvestimento.LISTA),
+                  store.dispatch(acaoPapel.LISTA),
+                  store.dispatch(acaoMoeda.LISTA),
+                  store.dispatch(acaoInvestimento.LISTA),
+                  store.dispatch(acaoMovimento.LISTA),
+                  store.dispatch(acaoHistoricoPreco.LISTA),
+                  store.dispatch(acaoSaldoCorretora.LISTA)
+               ]);
+            } catch (error) {
+               console.error("Erro ao carregar carteira de investimentos:", error);
+               mensagem("Falha", "Erro ao carregar", "Não foi possível carregar os dados de investimentos.");
+            }
+         };
+
+         onMounted(() => {
+            carregarDados();
+         });
+
+         const investimentos = computed(() => store.state.investimento.investimentos || []);
+
+         const listaEnriquecida = computed<IInvestimentoExibicao[]>(() => {
+            const corretoras = store.state.corretora.corretoras || [];
+            const papeis = store.state.papel.papeis || [];
+            const tipos = store.state.tipoInvestimento.tipoInvestimentos || [];
+            const moedas = store.state.moeda.moedas || [];
+
+            const lista = investimentos.value.map((inv) => {
+               const corr = corretoras.find((c) => c.id === inv.idCorretora);
+               const pap = papeis.find((p) => p.id === inv.idPapel);
+               const tip = tipos.find((t) => t.id === inv.idTipoInvestimento);
+               const moe = moedas.find((m) => m.id === inv.idMoeda);
+
+               return {
+                  ...inv,
+                  nomeCorretora: corr ? corr.nome : "-",
+                  nomePapel: pap ? pap.nome : "-",
+                  nomeTipo: tip ? tip.nome : "-",
+                  nomeMoeda: moe ? moe.nome : "-"
+               };
+            });
+
+            lista.sort((a, b) => {
+               let comp = a.nomeCorretora.localeCompare(b.nomeCorretora);
+               if (comp === 0) {
+                  comp = a.nomePapel.localeCompare(b.nomePapel);
+               }
+               return comp;
+            });
+
+            return lista;
+         });
+
+         const listaFiltrada = computed(() =>
+            listaEnriquecida.value.filter((item) => {
+               const okCorr = !filtro.idCorretora || item.idCorretora === filtro.idCorretora;
+               const okTipo = !filtro.idTipoInvestimento || item.idTipoInvestimento === filtro.idTipoInvestimento;
+               const okPapel = !filtro.idPapel || item.idPapel === filtro.idPapel;
+               return okCorr && okTipo && okPapel;
+            })
+         );
+
+         const investimentoSelecionado = computed<IInvestimento | null>(() => {
+            const encontrado = investimentos.value.find((i) => i.id === idSelecionado.value);
+            return encontrado || null;
+         });
+
+         const obterTaxaMoeda = (idMoeda: number): number =>
+            obterTaxaMoedaAtual(
+               idMoeda,
+               store.state.moeda.moedas || [],
+               store.state.historicoPreco.historicoCotacoes || [],
+               investimentos.value
+            );
+
+         const saldosExibicao = computed(() => {
+            const lancamentos = store.state.saldoCorretora.lancamentos || [];
+            const agrupados = calcularSaldosAgrupados(lancamentos);
+            const corretoras = store.state.corretora.corretoras || [];
+            const moedas = store.state.moeda.moedas || [];
+
+            return agrupados
+               .filter((s) => !filtro.idCorretora || s.idCorretora === filtro.idCorretora)
+               .map((s) => {
+                  const corr = corretoras.find((c) => c.id === s.idCorretora);
+                  const moe = moedas.find((m) => m.id === s.idMoeda);
+                  const taxa = obterTaxaMoeda(s.idMoeda);
+                  return {
+                     ...s,
+                     nomeCorretora: corr ? corr.nome : "-",
+                     nomeMoeda: moe ? moe.nome : "-",
+                     saldoReal: arredondar(s.saldo * taxa, 2)
+                  };
+               })
+               .sort((a, b) => a.nomeCorretora.localeCompare(b.nomeCorretora));
+         });
+
+         const totalCaixaFiltradoReal = computed(() => {
+            let soma = 0;
+            for (const s of saldosExibicao.value) {
+               soma = arredondar(soma + s.saldoReal, 2);
+            }
+            return soma;
+         });
+
+         const aplicarFiltro = (novoFiltro: IFiltroInvestimento): void => {
+            filtro.idCorretora = novoFiltro.idCorretora;
+            filtro.idTipoInvestimento = novoFiltro.idTipoInvestimento;
+            filtro.idPapel = novoFiltro.idPapel;
+         };
+
+         const selecionarInvestimento = (item: IInvestimentoExibicao): void => {
+            idSelecionado.value = item.id;
+         };
+
+         const abrirNovoInvestimento = (): void => {
+            registroEdicao.value = null;
+            modalInvestimentoAberto.value = true;
+         };
+
+         const abrirEditarInvestimento = (item?: IInvestimentoExibicao): void => {
+            const alvo = item ? item : investimentoSelecionado.value;
+            if (alvo) {
+               idSelecionado.value = alvo.id;
+               registroEdicao.value = { ...alvo };
+               modalInvestimentoAberto.value = true;
+            }
+         };
+
+         const salvarInvestimento = async (dados: IInvestimento): Promise<void> => {
+            let resultado = false;
+            if (dados.id) {
+               resultado = await store.dispatch(acaoInvestimento.ALTERA, dados);
+            } else {
+               resultado = await store.dispatch(acaoInvestimento.ADICIONA, dados);
+            }
+            notificarSalvamento(resultado, "investimento", "o");
+            if (resultado) {
+               modalInvestimentoAberto.value = false;
+            }
+         };
+
+         const removerInvestimento = async (): Promise<void> => {
+            if (investimentoSelecionado.value) {
+               if (window.confirm("Deseja realmente excluir este investimento?")) {
+                  const id = investimentoSelecionado.value.id;
+                  const resultado: IResultadoExclusao = await store.dispatch(acaoInvestimento.EXCLUI, id);
+                  notificarExclusao(resultado, "investimento", "o");
+                  if (resultado.sucesso) {
+                     idSelecionado.value = 0;
+                  }
+               }
+            }
+         };
+
+         const abrirNovaMovimentacao = (): void => {
+            if (investimentoSelecionado.value) {
+               modalMovimentoAberto.value = true;
+            }
+         };
+
+         const abrirListaMovimentos = (): void => {
+            if (investimentoSelecionado.value) {
+               modalListaMovimentosAberto.value = true;
+            }
+         };
+
+         const trocarParaNovaMovimentacao = (): void => {
+            modalListaMovimentosAberto.value = false;
+            modalMovimentoAberto.value = true;
+         };
+
+         const abrirHistoricoPapel = (): void => {
+            if (investimentoSelecionado.value) {
+               modalHistoricoAberto.value = true;
+            }
+         };
+
+         const abrirAtualizacaoLote = (): void => {
+            if (investimentos.value.length > 0) {
+               modalLoteAberto.value = true;
+            }
+         };
+
+         const abrirCaixa = (aba: 'aporte' | 'transferencia' | 'extrato'): void => {
+            abaCaixaInicial.value = aba;
+            modalCaixaAberto.value = true;
+         };
+
+         return {
+            idSelecionado,
+            investimentos,
+            listaFiltrada,
+            investimentoSelecionado,
+            saldosExibicao,
+            totalCaixaFiltradoReal,
+            modalInvestimentoAberto,
+            registroEdicao,
+            modalMovimentoAberto,
+            modalListaMovimentosAberto,
+            modalHistoricoAberto,
+            modalLoteAberto,
+            modalCaixaAberto,
+            abaCaixaInicial,
+            formatarNumero,
+            aplicarFiltro,
+            selecionarInvestimento,
+            abrirNovoInvestimento,
+            abrirEditarInvestimento,
+            salvarInvestimento,
+            removerInvestimento,
+            abrirNovaMovimentacao,
+            abrirListaMovimentos,
+            trocarParaNovaMovimentacao,
+            abrirHistoricoPapel,
+            abrirAtualizacaoLote,
+            abrirCaixa
+         };
       }
    });
 </script>
 
 <style scoped>
    .trabalho {
-      gap: 10px;
+      gap: 12px;
+      flex-direction: column;
+      align-items: stretch;
    }
 
    .controle {
       width: 95%;
       display: flex;
       justify-content: space-between;
-      gap: 50px;
+      flex-wrap: wrap;
+      gap: 16px;
       margin: auto;
    }
 
    .pnBotoes {
       min-width: 320px;
       display: flex;
+      justify-content: flex-end;
+      gap: 16px;
+   }
+
+   .caixa-resumo {
+      width: 95%;
+      margin: 0 auto;
+      background-color: #3a3a3a;
+      border: 1px solid #666;
+      border-radius: 6px;
+      padding: 8px 14px;
+      display: flex;
       justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+   }
+
+   .caixa-saldos {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+   }
+
+   .caixa-titulo {
+      font-weight: 600;
+      font-size: 0.95rem;
+   }
+
+   .caixa-vazio {
+      color: #bbb;
+      font-size: 0.9rem;
+   }
+
+   .caixa-acoes {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
    }
 
    .corpo {

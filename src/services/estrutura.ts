@@ -23,8 +23,8 @@ export const estrutura = [
    },
    { 
       tabela: 'investimento', 
-      campos: ["idCorretora", "idPapel", "tipo", "moeda", "quantidade", "custoMedio", "valorInvestido", "valorLocal", "Taxa", "valorReal"],
-      indices: ["nome", "*idCorretora, idPapel"]
+      campos: ["idCorretora", "idPapel", "idTipoInvestimento", "idMoeda", "quantidade", "custoMedio", "valorInvestido", "valorUnitarioLocal", "valorLocal", "taxa", "valorReal"],
+      indices: ["idCorretora", "idPapel", "*idCorretora,idPapel"]
    },
    {
       tabela: 'historicoPreco',
@@ -34,7 +34,7 @@ export const estrutura = [
    {
       tabela: 'historicoCotacao',
       campos: ["data", "idMoeda", "taxa"],
-      indices: ["taxa"]
+      indices: ["data", "idMoeda"]
    },
    {
       tabela: 'historicoDividendos',
@@ -53,8 +53,13 @@ export const estrutura = [
    },
    {
       tabela: 'movimento',
-      campos: ["idInvestimento", "data",  "valor", "quantidade", "total"],
+      campos: ["idInvestimento", "data", "tipo", "valor", "quantidade", "total"],
       indices: ["idInvestimento", "data"]
+   },
+   {
+      tabela: 'saldoCorretora',
+      campos: ["idCorretora", "idMoeda", "data", "tipo", "valor", "descricao", "idInvestimento", "idMovimento", "idTransferencia"],
+      indices: ["idCorretora", "idMoeda", "data"]
    },
    {
       tabela: "usuario",

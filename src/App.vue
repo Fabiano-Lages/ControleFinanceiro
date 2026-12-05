@@ -42,5 +42,6 @@
       background-color: #555;
       color: whitesmoke;
       width: 90%;
+      overflow-y: auto;
    }
 </style>

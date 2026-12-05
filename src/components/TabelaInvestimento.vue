@@ -6,37 +6,86 @@
             <th>Papel</th>
             <th>Tipo</th>
             <th>Moeda</th>
+            <th>Qtd.</th>
+            <th>Custo Médio</th>
             <th>Valor Local</th>
             <th>Taxa</th>
             <th>Valor R$</th>
          </tr>
       </thead>
       <tbody>
-         <RegistroInvestimento />
+         <RegistroInvestimento
+            :lista="lista"
+            :idSelecionado="idSelecionado"
+            @selecionar="selecionar"
+            @editar="editar"
+         />
       </tbody>
       <tfoot>
          <tr>
-            <th colspan="6">Patrimônio:</th>
-            <th>24.120,00</th>
+            <th colspan="8">Total em Ativos (R$):</th>
+            <th>{{ formatarNumero(totalAtivosReal, 2) }}</th>
+         </tr>
+         <tr>
+            <th colspan="8">Saldo em Caixa (R$):</th>
+            <th>{{ formatarNumero(totalCaixaReal, 2) }}</th>
+         </tr>
+         <tr class="patrimonio">
+            <th colspan="8">Patrimônio Total (R$):</th>
+            <th>{{ formatarNumero(totalAtivosReal + totalCaixaReal, 2) }}</th>
          </tr>
       </tfoot>
    </table>
 </template>
 
 <script lang="ts">
-   import { defineComponent } from "vue";
-   import RegistroInvestimento from './RegistroInvestimento.vue';
+   import { computed, defineComponent, PropType } from "vue";
+   import RegistroInvestimento, { IInvestimentoExibicao } from "./RegistroInvestimento.vue";
+   import { arredondar, formatarNumero } from "../services/calculos.ts";
 
    export default defineComponent({
       name: "TabelaInvestimento",
-      components:{
+      components: {
          RegistroInvestimento
       },
-      setup() {
-
-         return({
-
+      props: {
+         lista: {
+            type: Array as PropType<IInvestimentoExibicao[]>,
+            required: true
+         },
+         idSelecionado: {
+            type: Number,
+            default: 0
+         },
+         totalCaixaReal: {
+            type: Number,
+            default: 0
+         }
+      },
+      emits: ["selecionar", "editar"],
+      setup(props, { emit }) {
+         const totalAtivosReal = computed(() => {
+            let soma = 0;
+            for (const item of props.lista) {
+               soma = arredondar(soma + (item.valorReal || 0), 2);
+            }
+            return soma;
          });
+
+         const selecionar = (item: IInvestimentoExibicao): void => {
+            emit("selecionar", item);
+         };
+
+         const editar = (item: IInvestimentoExibicao): void => {
+            emit("editar", item);
+         };
+
+         return {
+            totalAtivosReal,
+            formatarNumero,
+            selecionar,
+            editar
+         };
       }
    });
 </script>
@@ -53,39 +102,14 @@
    }
 
    thead th {
-      padding: 8px 15px;
+      padding: 8px 12px;
       border-bottom: 1px solid #ddd;
       text-align: center;
       color: whitesmoke;
    }
 
-   thead th:nth-of-type(1) {
-      width: 20%;
-      text-align: center;
-   }
-
-   thead th:nth-of-type(2) {
-      width: 20%;
-   }
-
-   thead th:nth-of-type(3) {
-      width: 20%;
-   }
-
-   thead th:nth-of-type(4) {
-      width: 15%;
-   }
-
-   thead th:nth-of-type(5) {
-      width: 10%;
-   }
-
-   thead th:nth-of-type(6) {
-      width: 5%;
-   }
-
-   thead th:nth-of-type(7) {
-      width: 10%;
+   thead th:nth-of-type(n+5) {
+      text-align: right;
    }
 
    tfoot {
@@ -93,8 +117,13 @@
    }
 
    tfoot th {
-      padding: 8px 15px;
-      border-top: 1px solid #ddd;
+      padding: 6px 12px;
+      border-top: 1px solid #555;
       text-align: right;
+   }
+
+   tfoot tr.patrimonio th {
+      border-top: 1px solid #ddd;
+      color: #ffd966;
    }
 </style>

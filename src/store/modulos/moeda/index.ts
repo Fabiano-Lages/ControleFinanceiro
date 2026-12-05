@@ -83,6 +83,16 @@ export const moeda: Module<IEstadoMoeda, IEstado> = {
                tabela: "investimento",
                campo: ["idMoeda", "moeda"],
                mensagem: "Moeda está vinculada a um investimento."
+            },
+            {
+               tabela: "saldoCorretora",
+               campo: "idMoeda",
+               mensagem: "Moeda possui lançamentos de caixa registrados."
+            },
+            {
+               tabela: "historicoCotacao",
+               campo: "idMoeda",
+               mensagem: "Moeda possui histórico de cotações registrado."
             }
          ]);
          if (resultado.sucesso) {

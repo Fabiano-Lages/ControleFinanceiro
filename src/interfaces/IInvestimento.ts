@@ -1,24 +1,14 @@
-import { IGenerico } from "./IGenerico.ts";
-import { IPapel } from "./IPapel.ts";
-import { IMovimento } from "./IMovimento.ts";
-import { IHistoricoPreco } from "./IHistoricoPreco.ts";
-import { IHistoricoDividendo } from "./IHistoricoDividendo.ts";
-import { IHistoricoRendimento } from "./IHistoricoRendimento.ts";
-
 export interface IInvestimento {
    id: number;
-   corretora: IGenerico;
-   papel: IPapel;
-   tipo: IGenerico;
-   moeda: IGenerico;
+   idCorretora: number;
+   idPapel: number;
+   idTipoInvestimento: number;
+   idMoeda: number;
    quantidade: number;
    custoMedio: number;
    valorInvestido: number;
+   valorUnitarioLocal: number;
    valorLocal: number;
    taxa: number;
    valorReal: number;
-   movimento: IMovimento[];
-   historicoPreco: IHistoricoPreco[];
-   historicoRendimentos: IHistoricoRendimento[],
-   historicoDividendo: IHistoricoDividendo[]
 };

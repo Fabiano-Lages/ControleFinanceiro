@@ -26,6 +26,32 @@ export const mutacaoMoeda = {
    ADICIONA : 'ADICIONA_MOEDA'
 };
 
+export const mutacaoInvestimento = {
+   LISTA: "LISTA_INVESTIMENTO",
+   EXCLUI: "EXCLUI_INVESTIMENTO",
+   ALTERA: "ALTERA_INVESTIMENTO",
+   ADICIONA: "ADICIONA_INVESTIMENTO"
+};
+
+export const mutacaoMovimento = {
+   LISTA: "LISTA_MOVIMENTO",
+   EXCLUI: "EXCLUI_MOVIMENTO",
+   ADICIONA: "ADICIONA_MOVIMENTO"
+};
+
+export const mutacaoHistoricoPreco = {
+   LISTA_PRECOS: "LISTA_HISTORICO_PRECOS",
+   LISTA_COTACOES: "LISTA_HISTORICO_COTACOES",
+   SALVA_PRECO: "SALVA_HISTORICO_PRECO",
+   SALVA_COTACAO: "SALVA_HISTORICO_COTACAO"
+};
+
+export const mutacaoSaldoCorretora = {
+   LISTA: "LISTA_SALDO_CORRETORA",
+   ADICIONA: "ADICIONA_SALDO_CORRETORA",
+   EXCLUI: "EXCLUI_SALDO_CORRETORA"
+};
+
 export const Notificacao = {
     NOTIFICAR: 'NOTIFICAR'
 };

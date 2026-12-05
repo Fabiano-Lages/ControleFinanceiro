@@ -5,6 +5,10 @@ import { IEstadoCorretora, corretora } from "./modulos/corretora/index.ts";
 import { IEstadoTipoInvestimento, tipoInvestimento } from "./modulos/tipoinvestimento/index.ts";
 import { IEstadoPapel, papel } from "./modulos/papel/index.ts";
 import { IEstadoMoeda, moeda } from "./modulos/moeda/index.ts";
+import { IEstadoInvestimento, investimento } from "./modulos/investimento/index.ts";
+import { IEstadoMovimento, movimento } from "./modulos/movimento/index.ts";
+import { IEstadoHistoricoPreco, historicoPreco } from "./modulos/historicoPreco/index.ts";
+import { IEstadoSaldoCorretora, saldoCorretora } from "./modulos/saldoCorretora/index.ts";
 import { Notificacao } from "./mutations.ts";
 import { INotificacao } from "../interfaces/INotificacao.ts";
 
@@ -24,6 +28,10 @@ export const store = createStore<IEstado>({
       tipoInvestimento: {} as IEstadoTipoInvestimento,
       papel: {} as IEstadoPapel,
       moeda: {} as IEstadoMoeda,
+      investimento: {} as IEstadoInvestimento,
+      movimento: {} as IEstadoMovimento,
+      historicoPreco: {} as IEstadoHistoricoPreco,
+      saldoCorretora: {} as IEstadoSaldoCorretora,
       notificacoes: []
    },
    mutations: {
@@ -43,7 +51,11 @@ export const store = createStore<IEstado>({
       corretora,
       tipoInvestimento,
       papel,
-      moeda
+      moeda,
+      investimento,
+      movimento,
+      historicoPreco,
+      saldoCorretora
    }
 });
 

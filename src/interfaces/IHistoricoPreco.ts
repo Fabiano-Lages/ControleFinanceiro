@@ -1,6 +1,7 @@
 export interface IHistoricoPreco {
    id: number;
-   data: Date;
+   idInvestimento: number;
+   data: string;
    quantidade: number;
    valorUnitarioLocal: number;
    valorAtualLocal: number;

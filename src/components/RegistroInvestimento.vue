@@ -1,43 +1,65 @@
 <template>
-   <tr>
-      <td>Rico</td>
-      <td>MXRF11</td>
-      <td>FII BR</td>
-      <td>Real</td>
-      <td>5.000,00</td>
-      <td>1,00</td>
-      <td>5.000,00</td>
+   <tr v-if="lista.length === 0">
+      <td colspan="9" class="vazio">Nenhum investimento cadastrado para os filtros selecionados.</td>
    </tr>
-   <tr>
-      <td>Rico</td>
-      <td>GAME11</td>
-      <td>FII BR</td>
-      <td>Real</td>
-      <td>9.000,00</td>
-      <td>1,00</td>
-      <td>9.000,00</td>
-   </tr>
-   <tr>
-      <td>Avenue</td>
-      <td>APPL</td>
-      <td>Ação US</td>
-      <td>Dólar</td>
-      <td>2.000,00</td>
-      <td>5,06</td>
-      <td>10.120,00</td>
+   <tr
+      v-for="item in lista"
+      :key="item.id"
+      :class="{ selecionado: item.id === idSelecionado }"
+      @click="selecionar(item)"
+      @dblclick="editar(item)"
+   >
+      <td>{{ item.nomeCorretora }}</td>
+      <td>{{ item.nomePapel }}</td>
+      <td>{{ item.nomeTipo }}</td>
+      <td>{{ item.nomeMoeda }}</td>
+      <td class="num">{{ formatarNumero(item.quantidade, 2) }}</td>
+      <td class="num">{{ formatarNumero(item.custoMedio, 2) }}</td>
+      <td class="num">{{ formatarNumero(item.valorLocal, 2) }}</td>
+      <td class="num">{{ formatarNumero(item.taxa, 2) }}</td>
+      <td class="num fw-semibold">{{ formatarNumero(item.valorReal, 2) }}</td>
    </tr>
 </template>
 
 <script lang="ts">
-   import { defineComponent } from "vue";
+   import { defineComponent, PropType } from "vue";
+   import { IInvestimento } from "../interfaces/IInvestimento.ts";
+   import { formatarNumero } from "../services/calculos.ts";
+
+   export interface IInvestimentoExibicao extends IInvestimento {
+      nomeCorretora: string;
+      nomePapel: string;
+      nomeTipo: string;
+      nomeMoeda: string;
+   }
 
    export default defineComponent({
       name: "RegistroInvestimento",
-      setup() {
+      props: {
+         lista: {
+            type: Array as PropType<IInvestimentoExibicao[]>,
+            required: true
+         },
+         idSelecionado: {
+            type: Number,
+            default: 0
+         }
+      },
+      emits: ["selecionar", "editar"],
+      setup(_props, { emit }) {
+         const selecionar = (item: IInvestimentoExibicao): void => {
+            emit("selecionar", item);
+         };
 
-         return({
+         const editar = (item: IInvestimentoExibicao): void => {
+            emit("editar", item);
+         };
 
-         });
+         return {
+            formatarNumero,
+            selecionar,
+            editar
+         };
       }
    });
 </script>
@@ -65,32 +87,19 @@
    }
 
    td {
-      padding: 3px 15px;
+      padding: 5px 12px;
       text-align: center;
    }
 
-   td:nth-of-type(2) {
-      text-align: center;
-   }
-
-   td:nth-of-type(3) {
-      text-align: center;
-   }
-
-   td:nth-of-type(4) {
-      text-align: center;
-   }
-
-   td:nth-of-type(5) {
+   td.num {
       text-align: right;
    }
 
-   td:nth-of-type(6) {
-      text-align: right;
-   }
-
-   td:nth-of-type(7) {
-      text-align: right;
+   td.vazio {
+      padding: 18px;
+      text-align: center;
+      color: #ddd;
+      background-color: #444;
    }
 
    @media screen and (max-width:1024px) {

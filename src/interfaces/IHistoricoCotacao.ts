@@ -1,6 +1,6 @@
 export interface IHistoricoCotacao {
    id: number;
-   data: Date;
+   data: string;
    idMoeda: number;
    taxa: number;
-}
+};

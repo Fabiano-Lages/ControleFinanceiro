@@ -83,6 +83,11 @@ export const corretora: Module<IEstadoCorretora, IEstado> = {
                tabela: "investimento",
                campo: ["idCorretora", "corretora"],
                mensagem: "Corretora está vinculada a um investimento."
+            },
+            {
+               tabela: "saldoCorretora",
+               campo: "idCorretora",
+               mensagem: "Corretora possui lançamentos de caixa registrados."
             }
          ]);
          if (resultado.sucesso) {
