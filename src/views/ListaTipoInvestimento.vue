@@ -1,5 +1,5 @@
 <template>
-   <ListagemGenerica 
+   <ListagemTipoInvestimento 
       :lista="lista" 
       v-if="lista"
       nomeLista="Tipo de investimento" 
@@ -12,14 +12,14 @@
    import { computed, defineComponent, onMounted } from "vue";
    import { useStore } from "../store/index.ts";
    import { acaoTipoInvestimento } from "../store/actions.ts";
-   import { IGenerico } from "../interfaces/IGenerico.ts";
-   import ListagemGenerica from "../components/ListagemGenerica.vue";
+   import { ITipoInvestimento } from "../interfaces/ITipoInvestimento.ts";
+   import ListagemTipoInvestimento from "../components/ListagemTipoInvestimento.vue";
    import { mensagem, notificarSalvamento, notificarExclusao, IResultadoExclusao } from "../services/funcoes.ts";
 
    export default defineComponent({
       name: "ListaTipoInvestimento",
       components: {
-         ListagemGenerica
+         ListagemTipoInvestimento
       },
       setup() {
          const store = useStore();
@@ -40,7 +40,7 @@
             }
          });
 
-         const salvarRegistro = async (regTrab: IGenerico) => {
+         const salvarRegistro = async (regTrab: ITipoInvestimento) => {
             let resultado = false;
             if (regTrab.id) {
                resultado = await store.dispatch(acaoTipoInvestimento.ALTERA, regTrab);
@@ -51,7 +51,7 @@
             notificarSalvamento(resultado, 'tipo de investimento', 'o');
          };
 
-         const removeRegistro = async (regTrab: IGenerico) => {
+         const removeRegistro = async (regTrab: ITipoInvestimento) => {
             if (!regTrab.id) {
                return;
             }

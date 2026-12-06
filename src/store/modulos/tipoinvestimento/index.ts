@@ -1,4 +1,4 @@
-import { IGenerico }  from "../../../interfaces/IGenerico.ts";
+import { ITipoInvestimento }  from "../../../interfaces/ITipoInvestimento.ts";
 import { IEstado }  from "../../../interfaces/IEstado.ts";
 import { banco } from "../../../services/banco.ts";
 import { acaoTipoInvestimento } from "../../actions.ts";
@@ -7,22 +7,22 @@ import { Module } from "vuex";
 import { ordenaLista, excluirRegistroComVinculos, IResultadoExclusao } from "../../../services/funcoes.ts";
 
 export interface IEstadoTipoInvestimento {
-   tipoInvestimentos: IGenerico[]
+   tipoInvestimentos: ITipoInvestimento[]
 }
 
 const tabela = "tipoInvestimento";
 
 export const tipoInvestimento: Module<IEstadoTipoInvestimento, IEstado> = {
    mutations: {
-      [mutacaoTipoInvestimento.LISTA](state, lista: IGenerico[]) {
+      [mutacaoTipoInvestimento.LISTA](state, lista: ITipoInvestimento[]) {
          state.tipoInvestimentos = lista;
          ordenaLista(state.tipoInvestimentos);
       },
-      [mutacaoTipoInvestimento.ADICIONA](state, tipoInvestimento: IGenerico) {
+      [mutacaoTipoInvestimento.ADICIONA](state, tipoInvestimento: ITipoInvestimento) {
          state.tipoInvestimentos.push(tipoInvestimento);
          ordenaLista(state.tipoInvestimentos);
       },
-      [mutacaoTipoInvestimento.ALTERA](state, tipoInvestimento: IGenerico) {
+      [mutacaoTipoInvestimento.ALTERA](state, tipoInvestimento: ITipoInvestimento) {
          const index = state.tipoInvestimentos.findIndex((c) => c.id === tipoInvestimento.id);
          if (index !== -1) {
             state.tipoInvestimentos[index] = tipoInvestimento;
@@ -46,7 +46,7 @@ export const tipoInvestimento: Module<IEstadoTipoInvestimento, IEstado> = {
                })
          );
       },
-      [acaoTipoInvestimento.ADICIONA](context, tipoInvestimento: IGenerico) {
+      [acaoTipoInvestimento.ADICIONA](context, tipoInvestimento: ITipoInvestimento) {
          const registro = { ...tipoInvestimento };
          return(
             banco
@@ -62,7 +62,7 @@ export const tipoInvestimento: Module<IEstadoTipoInvestimento, IEstado> = {
                })
          );
       },
-      [acaoTipoInvestimento.ALTERA](context, tipoInvestimento: IGenerico) {
+      [acaoTipoInvestimento.ALTERA](context, tipoInvestimento: ITipoInvestimento) {
          const registro = { ...tipoInvestimento };
          return(
             banco
