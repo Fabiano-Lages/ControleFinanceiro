@@ -306,7 +306,9 @@
             if (dados.id) {
                resultado = await store.dispatch(acaoInvestimento.ALTERA, dados);
             } else {
-               resultado = await store.dispatch(acaoInvestimento.ADICIONA, dados);
+               const dadosSemId: Partial<IInvestimento> = Object.assign({}, dados);
+               delete dadosSemId.id;
+               resultado = await store.dispatch(acaoInvestimento.ADICIONA, dadosSemId);
             }
             notificarSalvamento(resultado, "investimento", "o");
             if (resultado) {

@@ -31,40 +31,36 @@
             <div class="row g-2 mb-3">
                <div class="col-4">
                   <label for="mov-qtd" class="form-label">Quantidade:</label>
-                  <input
+                  <CampoDecimal
                      id="mov-qtd"
-                     type="number"
-                     step="0.000001"
-                     min="0.000001"
-                     class="form-control"
+                     :step="0.000001"
+                     :min="0.000001"
+                     :nCasas="6"
                      v-model.number="form.quantidade"
-                     @input="recalcularTotal"
+                     @update:modelValue="recalcularTotal"
                      required
                   />
                </div>
                <div class="col-4">
                   <label for="mov-valor" class="form-label">Valor Unit.:</label>
-                  <input
+                  <CampoDecimal
                      id="mov-valor"
-                     type="number"
-                     step="0.0001"
-                     min="0.0001"
-                     class="form-control"
+                     :step="0.0001"
+                     :min="0.0001"
+                     :nCasas="4"
                      v-model.number="form.valor"
-                     @input="recalcularTotal"
+                     @update:modelValue="recalcularTotal"
                      required
                   />
                </div>
                <div class="col-4">
                   <label for="mov-total" class="form-label">Total:</label>
-                  <input
+                  <CampoDecimal 
                      id="mov-total"
-                     type="number"
-                     step="0.01"
-                     min="0.01"
-                     class="form-control"
-                     v-model.number="form.total"
-                     @input="recalcularUnitario"
+                     :step="0.01"
+                     :min="0.01"
+                     v-model.number="form.total" 
+                     @update:modelValue="recalcularUnitario" 
                      required
                   />
                </div>
@@ -99,6 +95,7 @@
    import { arredondar, formatarNumero, obterDataHoje } from "../services/calculos.ts";
    import { mensagem } from "../services/funcoes.ts";
    import { acaoMovimento } from "../store/actions.ts";
+   import CampoDecimal from "./CampoDecimal.vue";
 
    export default defineComponent({
       name: "ModalMovimento",
@@ -107,6 +104,9 @@
             type: Object as PropType<IInvestimento>,
             required: true
          }
+      },
+      components: {
+         CampoDecimal
       },
       emits: ["fechar", "salvo"],
       setup(props, { emit }) {
@@ -263,5 +263,9 @@
       display: flex;
       justify-content: flex-end;
       gap: 10px;
+   }
+
+   input[type=number] {
+      text-align: right;
    }
 </style>
