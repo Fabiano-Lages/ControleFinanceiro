@@ -5,8 +5,9 @@ import { banco } from "../../../services/banco.ts";
 import { acaoInvestimento, acaoMovimento, acaoSaldoCorretora } from "../../actions.ts";
 import { mutacaoMovimento } from "../../mutations.ts";
 import { IResultadoExclusao } from "../../../services/funcoes.ts";
-import { arredondar, calcularPosicaoPorMovimentos, ordenarPorDataAsc } from "../../../services/calculos.ts";
+import { arredondar, calcularPosicaoPorMovimentos, ordenarPorDataAsc, ultimoPrecoInvestimento } from "../../../services/calculos.ts";
 import { ISaldoCorretora } from "../../../interfaces/ISaldoCorretora.ts";
+import { IHistoricoPreco } from "../../../interfaces/IHistoricoPreco.ts";
 
 export interface IEstadoMovimento {
    movimentos: IMovimento[];
@@ -55,7 +56,20 @@ export const movimento: Module<IEstadoMovimento, IEstado> = {
                (m) => m.idInvestimento === payload.movimento.idInvestimento
             );
             const movSimulado: IMovimento = { ...payload.movimento, id: Number.MAX_SAFE_INTEGER };
-            const posicao = calcularPosicaoPorMovimentos([...movsInvestimento, movSimulado]);
+
+            const novoMovimento = { ...payload.movimento } as IMovimento;
+            const idMovimento = await banco.addData(tabela, novoMovimento);
+            novoMovimento.id = idMovimento;
+            const inv = context.rootState.investimento.investimentos.find(
+               (item) => item.id === novoMovimento.idInvestimento
+            );
+
+            const tipoPapel = context.rootState.tipoInvestimento.tipoInvestimentos.find(
+               (item) => inv && item.id === inv.idTipoInvestimento
+            );
+
+            const ultimoPreco : IHistoricoPreco | undefined = inv ? ultimoPrecoInvestimento(context.rootState.historicoPreco.historicoPrecos,  inv?.id) : undefined;
+            const posicao = calcularPosicaoPorMovimentos([...movsInvestimento, movSimulado], tipoPapel, ultimoPreco);
 
             if (!posicao.valido) {
                resultado = {
@@ -64,31 +78,15 @@ export const movimento: Module<IEstadoMovimento, IEstado> = {
                   mensagem: posicao.mensagemErro
                };
             } else {
-               const novoMovimento = { ...payload.movimento } as IMovimento;
-               const idMovimento = await banco.addData(tabela, novoMovimento);
-               novoMovimento.id = idMovimento;
                context.commit(mutacaoMovimento.ADICIONA, novoMovimento);
 
-               const inv = context.rootState.investimento.investimentos.find(
-                  (item) => item.id === novoMovimento.idInvestimento
-               );
                if (inv) {
-                  const vlUnit = inv.valorUnitarioLocal > 0 ? inv.valorUnitarioLocal : novoMovimento.valor;
-                  const tipoPapel = context.rootState.tipoInvestimento.tipoInvestimentos.find(
-                     (item) => item.id === inv.idTipoInvestimento
-                  );
-                  const vlUtilizado = () : number => {
-                     let retorno : number = posicao.valorInvestido;
-                     if(tipoPapel?.controlePorCota) {
-                        retorno = posicao.quantidade * vlUnit;
-                     } else {
-                        posicao.quantidade = posicao.valorInvestido != 0 ? 1 : 0;
-                        posicao.custoMedio = posicao.valorInvestido;
-                     }
-                     return(retorno);
-                  };
+                  let vlUnit = inv.valorUnitarioLocal > 0 ? inv.valorUnitarioLocal : novoMovimento.valor;
+                  if(tipoPapel && !tipoPapel.controlePorCota) {
+                     vlUnit = posicao.valorInvestido;
+                  }
 
-                  const valorLocal = arredondar(vlUtilizado(), 2);
+                  const valorLocal = arredondar(posicao.quantidade * vlUnit, 2);
                   const taxa = inv.taxa > 0 ? inv.taxa : 1;
                   const valorReal = arredondar(valorLocal * taxa, 2);
 
@@ -136,7 +134,17 @@ export const movimento: Module<IEstadoMovimento, IEstado> = {
             const restantes = context.state.movimentos.filter(
                (m) => m.idInvestimento === movExcluir.idInvestimento && m.id !== movExcluir.id
             );
-            const posicao = calcularPosicaoPorMovimentos(restantes);
+
+            const inv = context.rootState.investimento.investimentos.find(
+               (item) => item.id === movExcluir.idInvestimento
+            );
+
+            const tipoPapel = context.rootState.tipoInvestimento.tipoInvestimentos.find(
+               (item) => inv && item.id === inv.idTipoInvestimento
+            );
+
+            const ultimoPreco : IHistoricoPreco | undefined = inv ? ultimoPrecoInvestimento(context.rootState.historicoPreco.historicoPrecos,  inv?.id) : undefined;
+            const posicao = calcularPosicaoPorMovimentos(restantes, tipoPapel, ultimoPreco);
 
             if (!posicao.valido) {
                resultado = {
@@ -149,27 +157,13 @@ export const movimento: Module<IEstadoMovimento, IEstado> = {
                context.commit(mutacaoMovimento.EXCLUI, movExcluir.id);
                await context.dispatch(acaoSaldoCorretora.EXCLUI_POR_MOVIMENTO, movExcluir.id);
 
-               const inv = context.rootState.investimento.investimentos.find(
-                  (item) => item.id === movExcluir.idInvestimento
-               );
                if (inv) {
-                  const vlUtilizado = () : number => {
-                     let retorno : number = posicao.valorInvestido;
-                     const tipoPapel = context.rootState.tipoInvestimento.tipoInvestimentos.find(
-                        (item) => item.id === inv.idTipoInvestimento
-                     );
-                     
-                     if(tipoPapel?.controlePorCota) {
-                        retorno = posicao.quantidade * vlUnit;
-                     } else {
-                        posicao.quantidade = posicao.valorInvestido != 0 ? 1 : 0;
-                        posicao.custoMedio = posicao.valorInvestido;
-                     }
-                     return(retorno);
-                  };
+                  let vlUnit = posicao.quantidade > 0 ? inv.valorUnitarioLocal : 0;
+                  if(tipoPapel && !tipoPapel.controlePorCota) {
+                     vlUnit = posicao.valorInvestido;
+                  }
 
-                  const vlUnit = posicao.quantidade > 0 ? inv.valorUnitarioLocal : 0;
-                  const valorLocal = arredondar(vlUtilizado(), 2);
+                  const valorLocal = arredondar(posicao.quantidade * vlUnit, 2);
                   const taxa = inv.taxa > 0 ? inv.taxa : 1;
                   const valorReal = arredondar(valorLocal * taxa, 2);
 

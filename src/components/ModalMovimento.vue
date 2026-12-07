@@ -183,10 +183,11 @@
             if (!form.data || form.quantidade <= 0 || form.valor <= 0 || form.total <= 0) {
                mensagem("Atenção", "Dados inválidos", "Preencha data, quantidade, valor unitário e total maiores que zero.");
             } else {
+               const hora = 'Z' + (new Date()).toTimeString();
                const resultado = await store.dispatch(acaoMovimento.ADICIONA, {
                   movimento: {
                      idInvestimento: props.investimento.id,
-                     data: form.data,
+                     data: form.data + hora,
                      tipo: form.tipo,
                      quantidade: arredondar(form.quantidade, 6),
                      valor: arredondar(form.valor, 4),

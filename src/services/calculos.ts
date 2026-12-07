@@ -4,6 +4,7 @@ import { IHistoricoCotacao } from "../interfaces/IHistoricoCotacao.ts";
 import { IInvestimento } from "../interfaces/IInvestimento.ts";
 import { ISaldoCorretora } from "../interfaces/ISaldoCorretora.ts";
 import { IGenerico } from "../interfaces/IGenerico.ts";
+import { ITipoInvestimento } from "../interfaces/ITipoInvestimento.ts";
 
 export interface IResultadoPosicao {
    quantidade: number;
@@ -92,7 +93,34 @@ export const ordenarPorDataAsc = <T extends { data: string; id: number }>(lista:
    return copia;
 };
 
-export const calcularPosicaoPorMovimentos = (movimentos: IMovimento[]): IResultadoPosicao => {
+const dataEMenor = (data1: string, data2: string) : boolean => {
+   const datai = new Date(data1);
+   const dataf = new Date(data2);
+
+   return(datai.getTime() < dataf.getTime());
+};
+
+export const ultimoPrecoInvestimento = (lista : IHistoricoPreco[], idInvestimento: number) : IHistoricoPreco | undefined => {
+   return(
+      lista.reduce<IHistoricoPreco | undefined>((maisRecente, atual) => {
+         let retorno = maisRecente;
+         if (atual.idInvestimento === idInvestimento)  {
+            if (!maisRecente) {
+               retorno = atual;
+            } else {
+               const ehMaisRecente = atual.data > maisRecente.data ||
+                                    (atual.data === maisRecente.data && atual.id > maisRecente.id);
+      
+               retorno = ehMaisRecente ? atual : maisRecente;
+            }
+         }         
+
+         return(retorno);
+      }, undefined)
+   );
+};
+
+export const calcularPosicaoPorMovimentos = (movimentos: IMovimento[], tipoInvestimento? : ITipoInvestimento, ultimoPreco? : IHistoricoPreco): IResultadoPosicao => {
    const ordenados = ordenarPorDataAsc(movimentos);
    let quantidade = 0;
    let valorInvestido = 0;
@@ -101,24 +129,40 @@ export const calcularPosicaoPorMovimentos = (movimentos: IMovimento[]): IResulta
    let mensagemErro = '';
 
    for (const mov of ordenados) {
-      if (mov.tipo === 'C') {
-         quantidade = arredondar(quantidade + mov.quantidade, 6);
-         valorInvestido = arredondar(valorInvestido + mov.total, 2);
-         custoMedio = quantidade > 0 ? arredondar(valorInvestido / quantidade, 6) : 0;
-      } else {
-         if (mov.quantidade - quantidade > 0.000001) {
-            valido = false;
-            mensagemErro = `Quantidade vendida (${formatarNumero(mov.quantidade, 4)}) excede o saldo disponível (${formatarNumero(quantidade, 4)}) na data ${formatarDataBR(mov.data)}.`;
-            break;
-         }
-         quantidade = arredondar(quantidade - mov.quantidade, 6);
-         if (quantidade <= 0.000001) {
-            quantidade = 0;
-            valorInvestido = 0;
-            custoMedio = 0;
+      if(tipoInvestimento && tipoInvestimento.controlePorCota) { 
+         if (mov.tipo === 'C') {
+            quantidade = arredondar(quantidade + mov.quantidade, 6);
+            valorInvestido = arredondar(valorInvestido + mov.total, 2);
          } else {
-            valorInvestido = arredondar(quantidade * custoMedio, 2);
+            if (mov.quantidade - quantidade > 0.000001) {
+               valido = false;
+               mensagemErro = `Quantidade vendida (${formatarNumero(mov.quantidade, 4)}) excede o saldo disponível (${formatarNumero(quantidade, 4)}) na data ${formatarDataBR(mov.data)}.`;
+               break;
+            }
+            quantidade = arredondar(quantidade - mov.quantidade, 6);
+
+            if (quantidade <= 0.000001) {
+               quantidade = 0;
+               valorInvestido = 0;
+               custoMedio = 0;
+            } else {
+               valorInvestido = arredondar(quantidade * custoMedio, 2);
+            }
          }
+      } else {
+         quantidade = 1;
+
+         if(!ultimoPreco || dataEMenor(ultimoPreco.data, mov.data)) {
+            if (mov.tipo === 'C') {
+               valorInvestido = arredondar(valorInvestido + mov.total, 2);
+            } else {
+               valorInvestido = arredondar(valorInvestido - mov.total, 2);
+            }
+         } else {
+            valorInvestido = ultimoPreco.valorAtual;
+         }
+         
+         custoMedio = quantidade > 0 ? arredondar(valorInvestido / quantidade, 6) : valorInvestido;
       }
    }
 
