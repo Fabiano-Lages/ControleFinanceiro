@@ -74,7 +74,21 @@ export const movimento: Module<IEstadoMovimento, IEstado> = {
                );
                if (inv) {
                   const vlUnit = inv.valorUnitarioLocal > 0 ? inv.valorUnitarioLocal : novoMovimento.valor;
-                  const valorLocal = arredondar(posicao.quantidade * vlUnit, 2);
+                  const tipoPapel = context.rootState.tipoInvestimento.tipoInvestimentos.find(
+                     (item) => item.id === inv.idTipoInvestimento
+                  );
+                  const vlUtilizado = () : number => {
+                     let retorno : number = posicao.valorInvestido;
+                     if(tipoPapel?.controlePorCota) {
+                        retorno = posicao.quantidade * vlUnit;
+                     } else {
+                        posicao.quantidade = posicao.valorInvestido != 0 ? 1 : 0;
+                        posicao.custoMedio = posicao.valorInvestido;
+                     }
+                     return(retorno);
+                  };
+
+                  const valorLocal = arredondar(vlUtilizado(), 2);
                   const taxa = inv.taxa > 0 ? inv.taxa : 1;
                   const valorReal = arredondar(valorLocal * taxa, 2);
 
@@ -83,7 +97,7 @@ export const movimento: Module<IEstadoMovimento, IEstado> = {
                      quantidade: posicao.quantidade,
                      custoMedio: posicao.custoMedio,
                      valorInvestido: posicao.valorInvestido,
-                     valorUnitarioLocal: vlUnit,
+                     valorUnitarioLocal: tipoPapel?.controlePorCota ? vlUnit : posicao.valorInvestido,
                      valorLocal,
                      taxa,
                      valorReal

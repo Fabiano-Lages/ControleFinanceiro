@@ -8,7 +8,7 @@
 
          <div class="info-ativo mb-3">
             <div><strong>Corretora:</strong> {{ nomeCorretora }}</div>
-            <div><strong>Papel:</strong> {{ nomePapel }} ({{ nomeMoeda }})</div>
+            <div><strong>Papel:</strong> {{ papel?.nome }} ({{ nomeMoeda }})</div>
             <div><strong>Cotas atuais:</strong> {{ formatarNumero(investimento.quantidade, 4) }}</div>
             <div><strong>Caixa disponível ({{ nomeMoeda }}):</strong> {{ formatarNumero(saldoCaixaAtual, 2) }}</div>
          </div>
@@ -30,7 +30,7 @@
 
             <div class="row g-2 mb-3">
                <div class="col-4">
-                  <label for="mov-qtd" class="form-label">Quantidade:</label>
+                  <label for="mov-qtd" class="form-label" v-if="tipoInvestimento?.controlePorCota">Quantidade:</label>
                   <CampoDecimal
                      id="mov-qtd"
                      :step="0.000001"
@@ -38,11 +38,13 @@
                      :nCasas="6"
                      v-model.number="form.quantidade"
                      @update:modelValue="recalcularTotal"
-                     required
+                     v-if="tipoInvestimento?.controlePorCota"
+                     :required="tipoInvestimento?.controlePorCota"
                   />
                </div>
                <div class="col-4">
-                  <label for="mov-valor" class="form-label">Valor Unit.:</label>
+                  <label for="mov-valor" v-if="tipoInvestimento?.controlePorCota" class="form-label">Valor Unit.:</label>
+                  <label for="mov-valor" v-else class="form-label">Valor:</label>
                   <CampoDecimal
                      id="mov-valor"
                      :step="0.0001"
@@ -117,9 +119,21 @@
             return item ? item.nome : "-";
          });
 
-         const nomePapel = computed(() => {
+         const papel = computed(() => {
             const item = store.state.papel.papeis.find((p) => p.id === props.investimento.idPapel);
-            return item ? item.nome : "-";
+            return item ? item : null;
+         });
+
+         const tipoInvestimento = computed(() => {
+            const item = store.state.tipoInvestimento.tipoInvestimentos.find((p) => 
+            {
+               let retorno = null;
+               if(papel.value && p.id === papel.value.idTipoInvestimento) {
+                  retorno = p;
+               }
+               return(retorno);
+            });
+            return item;
          });
 
          const nomeMoeda = computed(() => {
@@ -142,8 +156,8 @@
             tipo: 'C' as TipoMovimento,
             data: obterDataHoje(),
             quantidade: 1,
-            valor: props.investimento.valorUnitarioLocal > 0 ? props.investimento.valorUnitarioLocal : 0,
-            total: props.investimento.valorUnitarioLocal > 0 ? arredondar(props.investimento.valorUnitarioLocal, 2) : 0
+            valor: props.investimento.valorUnitarioLocal > 0 && tipoInvestimento.value?.controlePorCota ? props.investimento.valorUnitarioLocal : 0,
+            total: props.investimento.valorUnitarioLocal > 0 && tipoInvestimento.value?.controlePorCota ? arredondar(props.investimento.valorUnitarioLocal, 2) : 0
          });
 
          const saldoPosOperacao = computed(() => {
@@ -178,7 +192,7 @@
                      valor: arredondar(form.valor, 4),
                      total: arredondar(form.total, 2)
                   },
-                  nomePapel: nomePapel.value
+                  nomePapel: papel.value?.nome
                });
 
                if (resultado.sucesso) {
@@ -194,10 +208,11 @@
 
          return {
             nomeCorretora,
-            nomePapel,
+            papel,
             nomeMoeda,
             saldoCaixaAtual,
             saldoPosOperacao,
+            tipoInvestimento,
             form,
             formatarNumero,
             recalcularTotal,
