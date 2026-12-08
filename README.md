@@ -56,7 +56,7 @@ Aplicação web *Single Page Application* (SPA) desenvolvida para controle pesso
 ---
 
 ## Estrutura de Navegação
-
+```bash
 ├── Dashboard                # Visão geral, resumo por corretora e evolução por fechamento
 ├── Listas
 │   ├── Corretora            # CRUD de corretoras e bancos
@@ -64,10 +64,7 @@ Aplicação web *Single Page Application* (SPA) desenvolvida para controle pesso
 │   ├── Papel                # CRUD de ativos/tickers
 │   └── Tipo de Investimento # CRUD de categorias de ativos
 └── Investimentos            # Posição consolidada, caixa, movimentações e atualização em lote
-
-## Autor
-
-### Desenvolvido por Fabiano Teixeira Lages — FTL Softs
+```
 
 ### Instalação e Execução
 
@@ -83,3 +80,8 @@ npm install
 
 # 4. Inicie o servidor de desenvolvimento
 npm run dev
+```
+
+## Autor
+
+### Desenvolvido por Fabiano Teixeira Lages — FTL Softs
