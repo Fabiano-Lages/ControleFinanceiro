@@ -67,7 +67,7 @@ Aplicação web *Single Page Application* (SPA) desenvolvida para controle pesso
 
 ## Autor
 
-Desenvolvido por Fabiano Teixeira Lages — FTL Softs
+### Desenvolvido por Fabiano Teixeira Lages — FTL Softs
 
 ### Instalação e Execução
 
