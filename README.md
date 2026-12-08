@@ -53,20 +53,7 @@ Aplicação web *Single Page Application* (SPA) desenvolvida para controle pesso
 * Node.js (v18 ou superior)
 * npm ou yarn
 
-### Instalação e Execução
-
-```bash
-# 1. Clone o repositório
-git clone [https://github.com/Fabiano-Lages/ControleFinanceiro.git](https://github.com/Fabiano-Lages/ControleFinanceiro)
-
-# 2. Acesse a pasta do projeto
-cd ControleFinanceiro
-
-# 3. Instale as dependências
-npm install
-
-# 4. Inicie o servidor de desenvolvimento
-npm run dev
+---
 
 ## Estrutura de Navegação
 
@@ -81,3 +68,18 @@ npm run dev
 ## Autor
 
 Desenvolvido por Fabiano Teixeira Lages — FTL Softs
+
+### Instalação e Execução
+
+```bash
+# 1. Clone o repositório
+git clone [https://github.com/Fabiano-Lages/ControleFinanceiro.git](https://github.com/Fabiano-Lages/ControleFinanceiro)
+
+# 2. Acesse a pasta do projeto
+cd ControleFinanceiro
+
+# 3. Instale as dependências
+npm install
+
+# 4. Inicie o servidor de desenvolvimento
+npm run dev
