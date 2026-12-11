@@ -37,17 +37,9 @@
                   </strong>
                </span>
             </div>
-            <div class="caixa-acoes">
-               <button type="button" class="btn btn-sm btn-outline-success" @click="abrirCaixa('aporte')">
-                  <i class="bi bi-cash-stack"></i> Aporte / Retirada
-               </button>
-               <button type="button" class="btn btn-sm btn-outline-info" @click="abrirCaixa('transferencia')">
-                  <i class="bi bi-arrow-left-right"></i> Transferência
-               </button>
-               <button type="button" class="btn btn-sm btn-outline-light" @click="abrirCaixa('extrato')">
-                  <i class="bi bi-journal-text"></i> Extrato
-               </button>
-            </div>
+            <ControleCash
+               @abrirCaixa="abrirCaixa"
+            />
          </div>
 
          <div class="corpo">
@@ -127,6 +119,7 @@
    import ControleInvestimento from "../components/ControleInvestimento.vue";
    import ControleMovimento from "../components/ControleMovimento.vue";
    import ControleFiltroInvestimento, { IFiltroInvestimento } from "../components/ControleFiltroInvestimento.vue";
+   import ControleCash from "../components/ControleCash.vue";
    import TabelaInvestimento from "../components/TabelaInvestimento.vue";
    import { IInvestimentoExibicao } from "../components/RegistroInvestimento.vue";
    import ModalInvestimento from "../components/ModalInvestimento.vue";
@@ -135,6 +128,7 @@
    import ModalHistoricoPapel from "../components/ModalHistoricoPapel.vue";
    import ModalAtualizacaoLote from "../components/ModalAtualizacaoLote.vue";
    import ModalSaldoCorretora from "../components/ModalSaldoCorretora.vue";
+   import { AbaSaldoCorretora } from "../interfaces/ISaldoCorretora.ts";
 
    export default defineComponent({
       name: "Investimentos",
@@ -143,6 +137,7 @@
          ControleInvestimento,
          ControleMovimento,
          ControleFiltroInvestimento,
+         ControleCash,
          TabelaInvestimento,
          ModalInvestimento,
          ModalMovimento,
@@ -167,7 +162,7 @@
          const modalHistoricoAberto = ref(false);
          const modalLoteAberto = ref(false);
          const modalCaixaAberto = ref(false);
-         const abaCaixaInicial = ref<'aporte' | 'transferencia' | 'extrato'>('aporte');
+         const abaCaixaInicial = ref<AbaSaldoCorretora>('Aporte');
 
          const carregarDados = async (): Promise<void> => {
             try {
@@ -358,7 +353,7 @@
             }
          };
 
-         const abrirCaixa = (aba: 'aporte' | 'transferencia' | 'extrato'): void => {
+         const abrirCaixa = (aba: AbaSaldoCorretora): void => {
             abaCaixaInicial.value = aba;
             modalCaixaAberto.value = true;
          };

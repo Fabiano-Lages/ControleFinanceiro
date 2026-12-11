@@ -7,39 +7,68 @@
          </div>
 
          <ul class="nav nav-tabs mb-3">
-            <li class="nav-item">
-               <button
-                  type="button"
-                  class="nav-link"
-                  :class="{ active: abaAtiva === 'aporte' }"
-                  @click="abaAtiva = 'aporte'"
-               >
-                  Aporte / Retirada
-               </button>
-            </li>
-            <li class="nav-item">
-               <button
-                  type="button"
-                  class="nav-link"
-                  :class="{ active: abaAtiva === 'transferencia' }"
-                  @click="abaAtiva = 'transferencia'"
-               >
-                  Transferência entre Corretoras
-               </button>
-            </li>
-            <li class="nav-item">
-               <button
-                  type="button"
-                  class="nav-link"
-                  :class="{ active: abaAtiva === 'extrato' }"
-                  @click="abaAtiva = 'extrato'"
-               >
-                  Extrato de Caixa
-               </button>
+            <li class="nav-item active">
+               {{ titulo }}
             </li>
          </ul>
 
-         <form v-if="abaAtiva === 'aporte'" @submit.prevent="salvarAporte">
+         <form v-if="abaInicial === 'Rendimento'" @submit.prevent="salvarRendimento">
+            <div class="row g-3 mb-3">
+               <div class="col-md-4">
+                  <label for="rd-corretora" class="form-label">Corretora / Banco:</label>
+                  <select id="rd-corretora" class="form-select" v-model.number="formRendimento.idCorretora" required>
+                     <option :value="0">Selecione</option>
+                     <option v-for="c in corretoras" :key="c.id" :value="c.id">{{ c.nome }}</option>
+                  </select>
+               </div>
+               <div class="col-md-4">
+                  <label for="rd-papel" class="form-label">Papel:</label>
+                  <select id="rd-papel" class="form-select" v-model.number="formRendimento.idPapel" required>
+                     <option :value="0">Selecione</option>
+                     <option v-for="p in papeis" :key="p.id" :value="p.id">{{ p.nome }}</option>
+                  </select>
+               </div>
+               <div class="col-md-4">
+                  <label for="rd-moeda" class="form-label">Moeda:</label>
+                  <select id="rd-moeda" class="form-select" v-model.number="formRendimento.idMoeda" required>
+                     <option :value="0">Selecione</option>
+                     <option v-for="m in moedas" :key="m.id" :value="m.id">{{ m.nome }}</option>
+                  </select>
+               </div>
+            </div>
+            <div class="row g-3 mb-3">
+               <div class="col-md-3">
+                  <label for="rd-data" class="form-label">Data:</label>
+                  <input id="rd-data" type="date" class="form-control" v-model="formRendimento.data" required />
+               </div>
+               <div class="col-md-3">
+                  <label for="rd-valor" class="form-label">Valor:</label>
+                  <CampoDecimal
+                     id="rd-valor"
+                     :step="0.01"
+                     :min="0.01"
+                     v-model="formRendimento.valor"
+                     required
+                  />
+               </div>
+               <div class="col-md-6">
+                  <label for="rd-desc" class="form-label">Descrição:</label>
+                  <input
+                     id="rd-desc"
+                     type="text"
+                     class="form-control"
+                     v-model="formRendimento.descricao"
+                     placeholder="Ex.: Dividendos / Rendimento FII / JCP"
+                  />
+               </div>
+            </div>
+            <div class="modal-rodape">
+               <button type="submit" class="btn btn-success">Registrar</button>
+               <button type="button" class="btn btn-secondary" @click="fechar">Fechar</button>
+            </div>
+         </form>
+
+         <form v-else-if="abaInicial === 'Aporte'" @submit.prevent="salvarAporte">
             <div class="row g-3 mb-3">
                <div class="col-md-4">
                   <label for="cx-tipo" class="form-label">Tipo:</label>
@@ -70,13 +99,11 @@
                </div>
                <div class="col-md-3">
                   <label for="cx-valor" class="form-label">Valor:</label>
-                  <input
+                  <CampoDecimal
                      id="cx-valor"
-                     type="number"
-                     step="0.01"
-                     min="0.01"
-                     class="form-control"
-                     v-model.number="formAporte.valor"
+                     :step="0.01"
+                     :min="0.01"
+                     v-model="formAporte.valor"
                      required
                   />
                </div>
@@ -97,7 +124,7 @@
             </div>
          </form>
 
-         <form v-else-if="abaAtiva === 'transferencia'" @submit.prevent="salvarTransferencia">
+         <form v-else-if="abaInicial === 'Transferência'" @submit.prevent="salvarTransferencia">
             <div class="row g-3 mb-3">
                <div class="col-md-4">
                   <label for="tr-origem" class="form-label">Corretora / Banco Origem:</label>
@@ -128,13 +155,11 @@
                </div>
                <div class="col-md-3">
                   <label for="tr-valor" class="form-label">Valor:</label>
-                  <input
+                  <CampoDecimal
                      id="tr-valor"
-                     type="number"
-                     step="0.01"
-                     min="0.01"
-                     class="form-control"
-                     v-model.number="formTransf.valor"
+                     :step="0.01"
+                     :min="0.01"
+                     v-model="formTransf.valor"
                      required
                   />
                </div>
@@ -226,29 +251,35 @@
 <script lang="ts">
    import { computed, defineComponent, PropType, reactive, ref } from "vue";
    import { useStore } from "../store/index.ts";
-   import { ISaldoCorretora, TipoLancamentoSaldo } from "../interfaces/ISaldoCorretora.ts";
+   import { ISaldoCorretora, TipoLancamentoSaldo, AbaSaldoCorretora, TITULO_ABAS_SALDO_CORRETORA, ABAS_SALDO_CORRETORA } from "../interfaces/ISaldoCorretora.ts";
    import { arredondar, formatarDataBR, formatarNumero, obterDataHoje } from "../services/calculos.ts";
    import { acaoSaldoCorretora } from "../store/actions.ts";
    import { mensagem } from "../services/funcoes.ts";
+   import CampoDecimal from "./CampoDecimal.vue";
 
    export default defineComponent({
       name: "ModalSaldoCorretora",
       props: {
          abaInicial: {
-            type: String as PropType<'aporte' | 'transferencia' | 'extrato'>,
+            type: String as PropType<AbaSaldoCorretora>,
             default: 'aporte'
          }
+      },
+      components: {
+         CampoDecimal
       },
       emits: ["fechar"],
       setup(props, { emit }) {
          const store = useStore();
-         const abaAtiva = ref<'aporte' | 'transferencia' | 'extrato'>(props.abaInicial);
+         const titulo = TITULO_ABAS_SALDO_CORRETORA[ABAS_SALDO_CORRETORA.findIndex(it => it === props.abaInicial)];
+         
          const filtroCorretora = ref(0);
          const filtroMoeda = ref(0);
 
          const corretoras = computed(() => store.state.corretora.corretoras || []);
          const moedas = computed(() => store.state.moeda.moedas || []);
          const lancamentos = computed(() => store.state.saldoCorretora.lancamentos || []);
+         const papeis = computed(() => store.state.papel.papeis || []);
 
          const formAporte = reactive({
             tipo: 'APORTE' as 'APORTE' | 'RETIRADA',
@@ -263,6 +294,16 @@
             idCorretoraOrigem: 0,
             idCorretoraDestino: 0,
             idMoeda: 0,
+            data: obterDataHoje(),
+            valor: 0,
+            descricao: ''
+         });
+
+         const formRendimento = reactive({
+            idCorretora: 0,
+            idPapel: 0,
+            idMoeda: 0,
+            tipo: 'DIVIDENDO',
             data: obterDataHoje(),
             valor: 0,
             descricao: ''
@@ -308,7 +349,8 @@
                TRANSFERENCIA_SAIDA: 'Transf. Saída',
                COMPRA: 'Compra Ativo',
                VENDA: 'Venda Ativo',
-               PROVENTO: 'Provento'
+               PROVENTO: 'Provento',
+               DIVIDENDO: 'Dividendo'
             };
             return mapa[tipo] || tipo;
          };
@@ -341,6 +383,34 @@
                   formAporte.descricao = '';
                } else {
                   mensagem("Falha", "Erro ao lançar", "Não foi possível registrar o lançamento.");
+               }
+            }
+         };
+
+         const salvarRendimento = async () => {
+            if (!formRendimento.idCorretora || !formRendimento.idMoeda || !formRendimento.data || formRendimento.valor <= 0) {
+               mensagem("Atenção", "Campos obrigatórios", "Informe corretora, papel, moeda, data e valor maior que zero.");
+            } else {
+               const desc = formRendimento.descricao.trim() !== ""
+                  ? formRendimento.descricao.trim()
+                  : 'Rendimento';
+
+               const ok = await store.dispatch(acaoSaldoCorretora.ADICIONA, {
+                  idCorretora: formRendimento.idCorretora,
+                  idPapel: formRendimento.idPapel,
+                  idMoeda: formRendimento.idMoeda,
+                  tipo: formRendimento.tipo,
+                  data: formRendimento.data,
+                  valor: arredondar(formRendimento.valor, 2),
+                  descricao: desc
+               });
+
+               if (ok) {
+                  mensagem("Sucesso", "Caixa atualizado", "Rendimento registrado com sucesso!");
+                  formRendimento.valor = 0;
+                  formRendimento.descricao = '';
+               } else {
+                  mensagem("Falha", "Erro ao lançar", "Não foi possível registrar o rendimento.");
                }
             }
          };
@@ -380,13 +450,15 @@
          };
 
          return {
-            abaAtiva,
+            titulo,
             filtroCorretora,
             filtroMoeda,
             corretoras,
             moedas,
+            papeis,
             formAporte,
             formTransf,
+            formRendimento,
             nomeMoedaTransf,
             saldoOrigem,
             lancamentosFiltrados,
@@ -398,6 +470,7 @@
             fechar,
             salvarAporte,
             salvarTransferencia,
+            salvarRendimento,
             excluirLancamento
          };
       }
