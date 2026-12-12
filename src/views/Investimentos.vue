@@ -24,19 +24,10 @@
             </div>
          </div>
 
-         <div class="caixa-resumo">
-            <div class="caixa-saldos">
-               <span class="caixa-titulo"><i class="bi bi-wallet2"></i> Caixa:</span>
-               <span v-if="saldosExibicao.length === 0" class="caixa-vazio">
-                  Sem lançamentos em caixa
-               </span>
-               <span v-for="s in saldosExibicao" :key="s.chave" class="badge bg-dark border border-secondary px-2 py-1">
-                  {{ s.nomeCorretora }} ({{ s.nomeMoeda }}):
-                  <strong :class="s.saldo >= 0 ? 'text-success' : 'text-danger'">
-                     {{ formatarNumero(s.saldo, 2) }}
-                  </strong>
-               </span>
-            </div>
+         <div class="caixa-resumo d-flex flex-row gap-0">
+            <ListaSaldos 
+               :saldosExibicao="saldosExibicao"
+            />
             <ControleCash
                @abrirCaixa="abrirCaixa"
             />
@@ -119,6 +110,7 @@
    import ControleInvestimento from "../components/ControleInvestimento.vue";
    import ControleMovimento from "../components/ControleMovimento.vue";
    import ControleFiltroInvestimento, { IFiltroInvestimento } from "../components/ControleFiltroInvestimento.vue";
+   import ListaSaldos from "../components/ListaSaldos.vue";
    import ControleCash from "../components/ControleCash.vue";
    import TabelaInvestimento from "../components/TabelaInvestimento.vue";
    import { IInvestimentoExibicao } from "../components/RegistroInvestimento.vue";
@@ -129,6 +121,7 @@
    import ModalAtualizacaoLote from "../components/ModalAtualizacaoLote.vue";
    import ModalSaldoCorretora from "../components/ModalSaldoCorretora.vue";
    import { AbaSaldoCorretora } from "../interfaces/ISaldoCorretora.ts";
+   import { IItemSaldo } from "../interfaces/IItemSaldo.ts";
 
    export default defineComponent({
       name: "Investimentos",
@@ -137,6 +130,7 @@
          ControleInvestimento,
          ControleMovimento,
          ControleFiltroInvestimento,
+         ListaSaldos,
          ControleCash,
          TabelaInvestimento,
          ModalInvestimento,
@@ -242,7 +236,7 @@
                investimentos.value
             );
 
-         const saldosExibicao = computed(() => {
+         const saldosExibicao = computed<IItemSaldo[]>(() => {
             const lancamentos = store.state.saldoCorretora.lancamentos || [];
             const agrupados = calcularSaldosAgrupados(lancamentos);
             const corretoras = store.state.corretora.corretoras || [];

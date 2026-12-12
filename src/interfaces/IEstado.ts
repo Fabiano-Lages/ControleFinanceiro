@@ -8,6 +8,7 @@ import { IEstadoMovimento } from '../store/modulos/movimento/index.ts';
 import { IEstadoHistoricoPreco } from '../store/modulos/historicoPreco/index.ts';
 import { IEstadoSaldoCorretora } from '../store/modulos/saldoCorretora/index.ts';
 import { INotificacao } from './INotificacao.ts';
+import { IEstadoHistoricoDividendo } from '../store/modulos/historicoDividendo/index.ts';
 
 export interface IEstado {
    usuario: IUsuario;
@@ -18,6 +19,7 @@ export interface IEstado {
    investimento: IEstadoInvestimento;
    movimento: IEstadoMovimento;
    historicoPreco: IEstadoHistoricoPreco;
+   historicoDividendo: IEstadoHistoricoDividendo;
    saldoCorretora: IEstadoSaldoCorretora;
    notificacoes: INotificacao[];
 }

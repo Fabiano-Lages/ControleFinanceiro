@@ -56,7 +56,7 @@
 
 <style scoped>
    .listagem {
-      width: 15%;
+      width: 40%;
       min-width: 250px;
       margin-left: 20px;
       background: #444;

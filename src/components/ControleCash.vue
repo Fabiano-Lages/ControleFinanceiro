@@ -1,5 +1,5 @@
 <template>
-   <div class="caixa-acoes">
+   <div class="caixa-acoes w-50 justify-content-end">
       <button 
          v-for="opt in opcoes" 
          :key="opt.nome"

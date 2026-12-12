@@ -18,6 +18,7 @@ export interface ISaldoCorretora {
    descricao: string;
    idInvestimento?: number;
    idMovimento?: number;
+   idPapel?: number;
    idTransferencia?: string;
 };
 

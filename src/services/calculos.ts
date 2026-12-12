@@ -161,9 +161,9 @@ export const calcularPosicaoPorMovimentos = (movimentos: IMovimento[], tipoInves
          } else {
             valorInvestido = ultimoPreco.valorAtual;
          }
-         
-         custoMedio = quantidade > 0 ? arredondar(valorInvestido / quantidade, 6) : valorInvestido;
       }
+      
+      custoMedio = quantidade > 0 ? arredondar(valorInvestido / quantidade, 6) : valorInvestido;
    }
 
    const resultado: IResultadoPosicao = {

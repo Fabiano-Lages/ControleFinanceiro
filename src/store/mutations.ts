@@ -46,6 +46,12 @@ export const mutacaoHistoricoPreco = {
    SALVA_COTACAO: "SALVA_HISTORICO_COTACAO"
 };
 
+export const mutacaoHistoricoDividendo = {
+   LISTA_DIVIDENDO: "LISTA_HISTORICO_DIVIDENDO",
+   SALVA_DIVIDENDO: "SALVA_HISTORICO_DIVIDENDO",
+   EXCLUI_DIVIDENDO: "EXCLUI_DIVIDENDO",
+};
+
 export const mutacaoSaldoCorretora = {
    LISTA: "LISTA_SALDO_CORRETORA",
    ADICIONA: "ADICIONA_SALDO_CORRETORA",

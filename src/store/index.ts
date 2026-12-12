@@ -11,6 +11,7 @@ import { IEstadoHistoricoPreco, historicoPreco } from "./modulos/historicoPreco/
 import { IEstadoSaldoCorretora, saldoCorretora } from "./modulos/saldoCorretora/index.ts";
 import { Notificacao } from "./mutations.ts";
 import { INotificacao } from "../interfaces/INotificacao.ts";
+import { IEstadoHistoricoDividendo, historicoDividendo } from "./modulos/historicoDividendo/index.ts";
 
 const segundosNotificacao = 7;
 
@@ -31,6 +32,7 @@ export const store = createStore<IEstado>({
       investimento: {} as IEstadoInvestimento,
       movimento: {} as IEstadoMovimento,
       historicoPreco: {} as IEstadoHistoricoPreco,
+      historicoDividendo: {} as IEstadoHistoricoDividendo,
       saldoCorretora: {} as IEstadoSaldoCorretora,
       notificacoes: []
    },
@@ -55,6 +57,7 @@ export const store = createStore<IEstado>({
       investimento,
       movimento,
       historicoPreco,
+      historicoDividendo,
       saldoCorretora
    }
 });

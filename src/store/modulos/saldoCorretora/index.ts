@@ -2,10 +2,11 @@ import { Module } from "vuex";
 import { ISaldoCorretora } from "../../../interfaces/ISaldoCorretora.ts";
 import { IEstado } from "../../../interfaces/IEstado.ts";
 import { banco } from "../../../services/banco.ts";
-import { acaoSaldoCorretora } from "../../actions.ts";
+import { acaoHistoricoDividendo, acaoSaldoCorretora } from "../../actions.ts";
 import { mutacaoSaldoCorretora } from "../../mutations.ts";
-import { IResultadoExclusao } from "../../../services/funcoes.ts";
+import { IResultadoExclusao, mensagem } from "../../../services/funcoes.ts";
 import { arredondar } from "../../../services/calculos.ts";
+import { IHistoricoDividendo } from "../../../interfaces/IHistoricoDividendo.ts";
 
 export interface IEstadoSaldoCorretora {
    lancamentos: ISaldoCorretora[];
@@ -65,6 +66,27 @@ export const saldoCorretora: Module<IEstadoSaldoCorretora, IEstado> = {
             registro.id = id;
             context.commit(mutacaoSaldoCorretora.ADICIONA, registro);
             sucesso = true;
+
+            if(sucesso) {
+               if(lancamento.tipo === "DIVIDENDO") {
+                  const novoItem : Omit<IHistoricoDividendo, 'id'> = {
+                     data: lancamento.data,
+                     idCorretora: lancamento.idCorretora,
+                     idSaldo: registro.id,
+                     idPapel: lancamento.idPapel ? lancamento.idPapel : 0,
+                     idMoeda: lancamento.idMoeda,
+                     descricao: lancamento.descricao,
+                     valor: lancamento.valor
+                  };
+
+                  const resultado = await context.dispatch(acaoHistoricoDividendo.ADICIONA_DIVIDENDO, novoItem);
+                  if(resultado.erro) {
+                     mensagem("Falha", "Erro no histórico de Dividendos", resultado.mensagem);
+                  }
+
+                  sucesso = resultado.sucesso;
+               }
+            }
          } catch (error) {
             console.error("Erro ao adicionar lançamento de saldo: ", error);
          }
@@ -156,6 +178,13 @@ export const saldoCorretora: Module<IEstadoSaldoCorretora, IEstado> = {
                   context.commit(mutacaoSaldoCorretora.EXCLUI, lancamento.id);
                }
                resultado = { sucesso: true };
+
+               if(lancamento.tipo === "DIVIDENDO") {
+                  resultado = await context.dispatch(acaoHistoricoDividendo.EXCLUI_DIVIDENDO_ASSOCIADO, lancamento.id);
+                  if(!resultado.sucesso && resultado.mensagem) {
+                     mensagem("Falha", "Erro no histórico de Dividendos", resultado.mensagem);
+                  }
+               }
             } catch (error) {
                console.error("Erro ao excluir lançamento de saldo: ", error);
                resultado = {
