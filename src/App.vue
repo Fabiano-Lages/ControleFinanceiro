@@ -1,6 +1,8 @@
 <template>
    <main>
-      <CabecalhoSite />
+      <CabecalhoSite 
+         @abrir-seletor-backup = "abrirSeletorBackup"
+      />
       <div class="main">
          <MenuSite />
          <section class="body">
@@ -8,21 +10,57 @@
          </section>
          <NotificacoesApp />
       </div>
+
+      <ModalInicio 
+         v-if="!usuario" 
+         @abrir-seletor-backup = "abrirSeletorBackup"
+      />
+
+      <ModalRestaurarBanco
+         v-if="exibirModalRestaurar"
+         @fechar="exibirModalRestaurar = false"
+         @restaurado="reccaregaBanco"
+      />
    </main>
 </template>
 
 <script lang="ts">
-   import { defineComponent } from "vue";
+   import { defineComponent, computed, ref } from "vue";
+   import { useStore } from "./store/index.ts";
    import CabecalhoSite from "./components/CabecalhoSite.vue";
    import MenuSite from "./components/MenuSite.vue";
    import NotificacoesApp from './components/NotificacoesApp.vue';
+   import ModalInicio from "./components/ModalInicio.vue";
+   import ModalRestaurarBanco from "./components/ModalRestaurarBanco.vue";
 
    export default defineComponent({
       name: "App",
       components: {
          CabecalhoSite,
          MenuSite,
-         NotificacoesApp
+         NotificacoesApp,
+         ModalInicio,
+         ModalRestaurarBanco
+      },
+      setup() {
+         const store = useStore();
+         const usuario = computed(() => store.state.login.usuario);
+         const exibirModalRestaurar = ref(false);
+
+         const abrirSeletorBackup = () => {
+            exibirModalRestaurar.value = true;
+         };
+
+         const reccaregaBanco = () => {
+
+         };
+
+         return({
+            usuario,
+            abrirSeletorBackup,
+            reccaregaBanco,
+            exibirModalRestaurar
+         });
       }
    });
 </script>

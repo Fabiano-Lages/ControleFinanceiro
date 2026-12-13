@@ -2,27 +2,35 @@
    <header>
       <a class="aLogo" href="/"><img src="/img/logo.png" alt="logo" class="logo vue" /></a>
       <h1>Controle Financeiro</h1>
-      <div class="controle">
-         <span class="usuario">
-            <i class="bi bi-person-fill"></i>
-            {{ usuario.nome }}
-         </span>
-      </div>
+      <MenuControle
+         :usuario="usuario"
+         @abrir-seletor-backup="abrirSeletorBackup"
+      />
    </header>
 </template>
 
 <script lang="ts">
-   import { defineComponent } from "vue";
-   import { useStore } from "../store";
+   import { defineComponent, computed } from "vue";
+   import { useStore } from "../store/index.ts";
+   import MenuControle from "./MenuControle.vue";
 
    export default defineComponent({
       name: "CabecalhoSite",
-      setup() {
+      components: {
+         MenuControle
+      },
+      emits: ["abrirSeletorBackup"],
+      setup(_, {emit}) {
          const store = useStore();
-         const usuario = store.state.usuario;
+         const usuario = computed(() => store.state.login.usuario);
+
+         const abrirSeletorBackup = () => {
+            emit("abrirSeletorBackup");
+         };
 
          return({
-            usuario
+            usuario,
+            abrirSeletorBackup
          });
       }
 
@@ -51,7 +59,6 @@
 
    div {
       font-size: 12pt;
-      margin-top: 15px;
       width: 10%;
       min-width: 230px;
       text-align: center;
@@ -74,7 +81,7 @@
    .logo.vue:hover {
       filter: drop-shadow(0 0 2em #42b883aa);
    }
-
+   
    @media screen and (max-width: 1024px) {
       .logo {
          height: 60px;

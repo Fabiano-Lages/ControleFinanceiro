@@ -57,3 +57,15 @@ export const acaoSaldoCorretora = {
    EXCLUI: "EXCLUIR_SALDO_CORRETORA",
    EXCLUI_POR_MOVIMENTO: "EXCLUIR_SALDO_POR_MOVIMENTO"
 };
+
+export const acaoBanco = {
+   EXPORTAR_BANCO: "EXPORTAR_BANCO",
+   IMPORTAR_BANCO: "IMPORTAR_BANCO",
+   BANCO_VAZIO: "BANCO_VAZIO"
+};
+
+export const acaoUsuario = {
+   NOVO_USUARIO : "NOVO_USUARIO",
+   CONECTA : "CONECTA",
+   DESCONECTA: "DESCONECTA"
+};

@@ -1,4 +1,3 @@
-import { IUsuario } from './IUsuario.ts';
 import { IEstadoCorretora } from '../store/modulos/corretora/index.ts';
 import { IEstadoTipoInvestimento } from '../store/modulos/tipoinvestimento/index.ts';
 import { IEstadoPapel } from '../store/modulos/papel/index.ts';
@@ -9,9 +8,10 @@ import { IEstadoHistoricoPreco } from '../store/modulos/historicoPreco/index.ts'
 import { IEstadoSaldoCorretora } from '../store/modulos/saldoCorretora/index.ts';
 import { INotificacao } from './INotificacao.ts';
 import { IEstadoHistoricoDividendo } from '../store/modulos/historicoDividendo/index.ts';
+import { IEstadoUsuario } from '../store/modulos/usuario/index.ts';
 
 export interface IEstado {
-   usuario: IUsuario;
+   login: IEstadoUsuario;
    corretora: IEstadoCorretora;
    tipoInvestimento: IEstadoTipoInvestimento;
    papel: IEstadoPapel;

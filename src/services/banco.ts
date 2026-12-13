@@ -1,5 +1,6 @@
 import { toRaw } from "vue";
 import { IEstrutura } from "../interfaces/IEstrutura.ts";
+import { IResultado } from "../interfaces/IResultado.ts";
 import { estrutura } from "./estrutura.ts";
 
 const serializarDado = <T>(valor: T): T => {
@@ -73,6 +74,43 @@ export const banco = {
 
       this._inicializando = promessa;
       return promessa;
+   },
+   estaVazio: async function() : Promise<boolean> {
+      await this.asseguraBanco();
+      return(
+         new Promise((resolve, reject) => {
+            let retorno : boolean = true;
+            if (banco.db) {
+               const tabelas = Array.from(banco.db.objectStoreNames);
+               if (tabelas.length > 0) {
+                  const transaction = banco.db.transaction(tabelas, "readonly");
+                  let totalRegistros = 0;
+                  let concluidas = 0;
+      
+                  tabelas.forEach((nomeTabela) => {
+                     const req = transaction.objectStore(nomeTabela).count();
+                     req.onsuccess = () => {
+                        totalRegistros += req.result;
+                        concluidas++;
+                        if (concluidas === tabelas.length) {
+                           retorno = totalRegistros === 0;
+                           resolve(retorno);
+                        }
+                     };
+                     
+                     req.onerror = (event) => {
+                        reject("Erro ao verificar registros: " + (event.target as IDBRequest).error?.name);
+                     };
+                  });
+               } else {
+                  resolve(retorno);
+               }
+            } else {
+               resolve(retorno);
+            } 
+
+         })
+      );
    },
    asseguraBanco: async function() : Promise<void> {
       if (!banco.db) {
@@ -323,43 +361,63 @@ export const banco = {
          throw new Error('Banco não inicializado');
       }
    },
-   importDatabase: async (bancoJson: Record<string, object[]>) => {
+   importDatabase: async (bancoJson: Record<string, object[]>) : Promise<IResultado> => {
       await banco.asseguraBanco();
 
       return(
          new Promise((resolve, reject) => {
-            if(banco.db) {
-               const transaction = banco.db.transaction(Array.from(banco.db.objectStoreNames), 'readwrite');
-               let storesProcessed = 0;
+            const db = banco.db;
+            if(db) {
+               const tabelasValidas = Object.keys(bancoJson).filter((storeName) =>
+                  db.objectStoreNames.contains(storeName)
+               );
 
-               Object.keys(bancoJson).forEach(storeName  => {
+               const transaction = db.transaction(Array.from(db.objectStoreNames), 'readwrite');
+               let storesProcessed : number = 0;
+
+               tabelasValidas.forEach(storeName  => {
                   const objectStore = transaction.objectStore(storeName);
                   const storeData = bancoJson[storeName];
-
+                  
+                  objectStore.clear();
+                  
                   storeData.forEach(item => {
                      objectStore.put(serializarDado(item));
                   });
+
                   storesProcessed++;
                });
 
                transaction.oncomplete = function(event) {
-                  if (storesProcessed === Object.keys(bancoJson).length) {
-                     resolve(true);
+                  if (storesProcessed === tabelasValidas.length) {
+                     resolve({
+                        sucesso: true,
+                        mensagem: "Banco importado com sucesso!"
+                     } as IResultado);
                   } else {
-                     reject('Erro ao importar dados: ' + (event.target as IDBRequest).error?.name);
+                     reject({
+                        sucesso: false,
+                        mensagem: "Erro ao importar dados: nem todas as tabelas foram processadas. " + (event.target as IDBRequest).error?.name
+                     } as IResultado);
                   }
                };
 
                transaction.onerror = function(event) {
-                  reject('Erro ao importar dados: ' + (event.target as IDBRequest).error?.name);
+                  reject({
+                     sucesso: false,
+                     mensagem: "Erro ao importar dados: " + (event.target as IDBRequest).error?.name
+                  } as IResultado);
                };
             } else {
-               reject('Banco não inicializado');
+               reject({
+                  sucesso: false,
+                  mensagem: "Banco não inicializado."
+               } as IResultado);
             }
          })
       );
    },
-   exportDatabase: async () : Promise<boolean> => {
+   exportDatabase: async () : Promise<IResultado> => {
       await banco.asseguraBanco();
 
       return(
@@ -400,10 +458,16 @@ export const banco = {
                            a.click();
                            document.body.removeChild(a);
 
-                           resolve(true);
+                           resolve({
+                              sucesso: true,
+                              mensagem: "Banco exportado"
+                           } as IResultado);
                         }
                      } else {
-                        reject('Erro: event.target é null.');
+                        reject({
+                           sucesso: false,
+                           mensagem: 'Erro: event.target é null.'
+                        } as IResultado);
                      }
                   };
                   

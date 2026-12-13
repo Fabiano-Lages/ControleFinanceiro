@@ -1,5 +1,6 @@
 import { createStore, Store, useStore as vuexUseStore } from "vuex";
 import type { InjectionKey } from "vue";
+import { banco } from "../services/banco.ts";
 import { IEstado } from "../interfaces/IEstado.ts";
 import { IEstadoCorretora, corretora } from "./modulos/corretora/index.ts";
 import { IEstadoTipoInvestimento, tipoInvestimento } from "./modulos/tipoinvestimento/index.ts";
@@ -10,8 +11,12 @@ import { IEstadoMovimento, movimento } from "./modulos/movimento/index.ts";
 import { IEstadoHistoricoPreco, historicoPreco } from "./modulos/historicoPreco/index.ts";
 import { IEstadoSaldoCorretora, saldoCorretora } from "./modulos/saldoCorretora/index.ts";
 import { Notificacao } from "./mutations.ts";
+import { acaoBanco } from "./actions.ts";
 import { INotificacao } from "../interfaces/INotificacao.ts";
+import { mensagem } from "../services/funcoes.ts";
 import { IEstadoHistoricoDividendo, historicoDividendo } from "./modulos/historicoDividendo/index.ts";
+import { IResultado } from "../interfaces/IResultado.ts";
+import { IEstadoUsuario, usuario } from "./modulos/usuario/index.ts";
 
 const segundosNotificacao = 7;
 
@@ -19,12 +24,7 @@ export const key: InjectionKey<Store<IEstado>> = Symbol();
 
 export const store = createStore<IEstado>({
    state: {
-      usuario: { 
-         id: 1,
-         nome: "Fabiano Teixeira Lages",
-         email: "fabianolages@gmail.com",
-         senha: ""
-      },
+      login: {} as IEstadoUsuario,
       corretora: {} as IEstadoCorretora,
       tipoInvestimento: {} as IEstadoTipoInvestimento,
       papel: {} as IEstadoPapel,
@@ -47,9 +47,22 @@ export const store = createStore<IEstado>({
       }
    },
    actions: {
-      
+      async [acaoBanco.EXPORTAR_BANCO]() {
+         const resultado : IResultado = await banco.exportDatabase();
+         mensagem(resultado.sucesso ? "Sucesso" : "Falha", "Exportação do Banco", resultado.mensagem);
+      },
+      async [acaoBanco.IMPORTAR_BANCO](_, jsonData) {
+         const resultado : IResultado = await banco.importDatabase(jsonData);
+         mensagem(resultado.sucesso ? "Sucesso" : "Falha", "Exportação do Banco", resultado.mensagem);
+      },
+      async [acaoBanco.BANCO_VAZIO]() {
+         return(
+            await banco.estaVazio()
+         );
+      }
    },
    modules: {
+      usuario,
       corretora,
       tipoInvestimento,
       papel,

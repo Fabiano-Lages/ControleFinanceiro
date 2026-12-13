@@ -1,6 +1,6 @@
 <template>
    <aside class="sidebar">
-      <ul>
+      <ul v-if="usuario">
          <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/">DashBoard</router-link></li>
          <li>Listas</li>
             <ul>
@@ -15,16 +15,26 @@
 </template>
 
 <script lang="ts">
-   import { defineComponent } from "vue";
+   import { defineComponent, computed } from "vue";
+   import { useStore } from "../store/index.ts";
 
    export default defineComponent({
       name: "MenuSite",
+      setup() {
+         const store = useStore();
+         const usuario = computed(() => store.state.login.usuario);
+
+         return({
+            usuario
+         });
+      }
    });
 </script>
 
 <style scoped>
    aside {
       height: 100%;
+      width: 255px;
       background-color: #242424;
       color: #ffffff;
       padding-left: 1em;

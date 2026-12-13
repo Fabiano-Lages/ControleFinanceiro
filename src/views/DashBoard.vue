@@ -1,5 +1,5 @@
 <template>
-   <div class="principal">
+   <div v-if="usuario" class="principal">
       <TituloListas valor="Dashboard" />
 
       <div class="cards-resumo mb-4">
@@ -125,6 +125,7 @@
       },
       setup() {
          const store = useStore();
+         const usuario = computed(() => store.state.login.usuario);
 
          const carregarTudo = async (): Promise<void> => {
             try {
@@ -246,6 +247,7 @@
          });
 
          return {
+            usuario,
             investimentosAtivos,
             totalAtivosReal,
             totalCaixaReal,

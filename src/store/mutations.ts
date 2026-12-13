@@ -61,3 +61,8 @@ export const mutacaoSaldoCorretora = {
 export const Notificacao = {
     NOTIFICAR: 'NOTIFICAR'
 };
+
+export const mutacaoUsuario = {
+   LOGIN : "LOGIN",
+   DESLOGAR : "DESLOGAR"
+};

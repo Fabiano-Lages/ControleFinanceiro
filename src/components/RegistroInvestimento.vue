@@ -15,6 +15,7 @@
       <td>{{ item.nomeMoeda }}</td>
       <td class="num">{{ formatarNumero(item.quantidade, 2) }}</td>
       <td class="num">{{ formatarNumero(item.custoMedio, 2) }}</td>
+      <td class="num">{{ formatarNumero(item.valorUnitarioLocal, 2) }}</td>
       <td class="num">{{ formatarNumero(item.valorLocal, 2) }}</td>
       <td class="num">{{ formatarNumero(item.taxa, 2) }}</td>
       <td class="num fw-semibold">{{ formatarNumero(item.valorReal, 2) }}</td>

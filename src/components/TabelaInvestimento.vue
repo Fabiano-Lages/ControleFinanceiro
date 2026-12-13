@@ -8,6 +8,7 @@
             <th>Moeda</th>
             <th>Qtd.</th>
             <th>Custo Médio</th>
+            <th>Últ. Cotação</th>
             <th>Valor Local</th>
             <th>Taxa</th>
             <th>Valor R$</th>
@@ -23,15 +24,15 @@
       </tbody>
       <tfoot>
          <tr>
-            <th colspan="8">Total em Ativos (R$):</th>
+            <th colspan="9">Total em Ativos (R$):</th>
             <th>{{ formatarNumero(totalAtivosReal, 2) }}</th>
          </tr>
          <tr>
-            <th colspan="8">Saldo em Caixa (R$):</th>
+            <th colspan="9">Saldo em Caixa (R$):</th>
             <th>{{ formatarNumero(totalCaixaReal, 2) }}</th>
          </tr>
          <tr class="patrimonio">
-            <th colspan="8">Patrimônio Total (R$):</th>
+            <th colspan="9">Patrimônio Total (R$):</th>
             <th>{{ formatarNumero(totalAtivosReal + totalCaixaReal, 2) }}</th>
          </tr>
       </tfoot>
