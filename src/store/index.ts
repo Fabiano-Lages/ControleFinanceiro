@@ -16,7 +16,7 @@ import { INotificacao } from "../interfaces/INotificacao.ts";
 import { mensagem } from "../services/funcoes.ts";
 import { IEstadoHistoricoDividendo, historicoDividendo } from "./modulos/historicoDividendo/index.ts";
 import { IResultado } from "../interfaces/IResultado.ts";
-import { IEstadoUsuario, usuario } from "./modulos/usuario/index.ts";
+import { IEstadoUsuario, usuario as login} from "./modulos/usuario/index.ts";
 
 const segundosNotificacao = 7;
 
@@ -62,7 +62,7 @@ export const store = createStore<IEstado>({
       }
    },
    modules: {
-      usuario,
+      login,
       corretora,
       tipoInvestimento,
       papel,

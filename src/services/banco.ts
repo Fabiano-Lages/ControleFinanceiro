@@ -108,7 +108,6 @@ export const banco = {
             } else {
                resolve(retorno);
             } 
-
          })
       );
    },

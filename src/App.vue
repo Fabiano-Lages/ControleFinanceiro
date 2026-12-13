@@ -14,6 +14,7 @@
       <ModalInicio 
          v-if="!usuario" 
          @abrir-seletor-backup = "abrirSeletorBackup"
+         @usuario-conectado="usuarioConectado"
       />
 
       <ModalRestaurarBanco
@@ -51,6 +52,11 @@
             exibirModalRestaurar.value = true;
          };
 
+         const usuarioConectado = () => {
+            console.log(store.state.login.usuario);
+            console.log(usuario.value);
+         };
+
          const reccaregaBanco = () => {
 
          };
@@ -59,6 +65,7 @@
             usuario,
             abrirSeletorBackup,
             reccaregaBanco,
+            usuarioConectado,
             exibirModalRestaurar
          });
       }

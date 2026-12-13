@@ -4,6 +4,7 @@ import { banco } from "../../../services/banco.ts";
 import { acaoUsuario } from "../../actions.ts";
 import { mutacaoUsuario } from "../../mutations.ts";
 import { Module } from "vuex";
+import { gerarHashSenha, verificarSenha } from "../../../services/criptografia.ts";
 
 export interface IEstadoUsuario {
    usuario?: IUsuario
@@ -12,36 +13,86 @@ export interface IEstadoUsuario {
 const tabela = "usuario";
 
 export const usuario: Module<IEstadoUsuario, IEstado> = {
+   state: () : IEstadoUsuario => ({
+      usuario: undefined
+   }),
    mutations: {
       [mutacaoUsuario.LOGIN](state, login: IUsuario) {
-         state.usuario = login;
+         state.usuario = { ...login, senha: undefined };
       },
       [mutacaoUsuario.DESLOGAR](state) {
          state.usuario = undefined;
       }
    },
    actions: {
-      [acaoUsuario.CONECTA](context, login: IUsuario) {
-         context.commit(mutacaoUsuario.LOGIN, login);
+      async [acaoUsuario.CONECTA](context, credenciais: IUsuario) {
+         let retorno = true;
+         try {
+            if (!credenciais.login || !credenciais.senha) {
+               retorno = false;
+            } else {
+               const usuarios = (await banco.listaRegistros(tabela)) as IUsuario[];
+   
+               const usuarioEncontrado = usuarios.find(
+                  (u) => u.login?.trim().toLowerCase() === credenciais.login?.trim().toLowerCase()
+               );
+   
+               if (!usuarioEncontrado || !usuarioEncontrado.senha) {
+                  retorno = false;
+               } else {
+                  const senhaValida = await verificarSenha(credenciais.senha, usuarioEncontrado.senha);
+                  if (!senhaValida) {
+                     retorno = false;
+                  } else {
+                     context.commit(mutacaoUsuario.LOGIN, usuarioEncontrado);
+                  }
+               }
+            }
+         } catch (error) {
+            console.error("Erro ao realizar login: ", error);
+            retorno = false;
+         }
+
+         return(retorno);
       },
       [acaoUsuario.DESCONECTA](context) {
          context.commit(mutacaoUsuario.DESLOGAR);
       },
-      [acaoUsuario.NOVO_USUARIO](context, novoUsuario: IUsuario) {
-         const registro = { ...novoUsuario };
-         return(
-            banco
-               .addData(tabela, registro)
-               .then((id) => {
-                  registro.id = id;
-                  context.commit(mutacaoUsuario.LOGIN, registro);
-                  return(true);
-               })
-               .catch((error) => {
-                  console.error("Erro ao adicionar usuário]: ", error);
-                  return(false);
-               })
-         );
+      async [acaoUsuario.NOVO_USUARIO](context, novoUsuario: IUsuario) {
+         let retorno = true;
+         try {
+            if (!novoUsuario.login || !novoUsuario.senha) return false;
+
+            const loginNormalizado = novoUsuario.login.trim();
+
+            const usuarios = (await banco.listaRegistros(tabela)) as IUsuario[];
+            const jaExiste = usuarios.some(
+               (u) => u.login?.trim().toLowerCase() === loginNormalizado.toLowerCase()
+            );
+
+            if (jaExiste) {
+               console.warn("Login já cadastrado.");
+               retorno = false;
+            } else {
+               const senhaCriptografada = await gerarHashSenha(novoUsuario.senha);
+   
+               const registro: IUsuario = {
+                  ...novoUsuario,
+                  login: loginNormalizado,
+                  senha: senhaCriptografada
+               };
+   
+               const id = await banco.addData(tabela, registro);
+               registro.id = id;
+   
+               context.commit(mutacaoUsuario.LOGIN, registro);
+            }
+         } catch (error) {
+            console.error("Erro ao adicionar usuário: ", error);
+            retorno = false;
+         }
+
+         return(retorno);
       }
    }
 };

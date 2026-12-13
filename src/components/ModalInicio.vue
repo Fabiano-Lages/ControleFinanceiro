@@ -11,6 +11,7 @@
             v-if="!modoCadastro" 
             @alterar-modo="alternarModo"
             @abrir-seletor-backup="abrirSeletorBackup"
+            @usuario-conectado="usuarioConectado"
          />
          
          <ModalCadastro 
@@ -34,7 +35,7 @@
          ModalLogin,
          ModalCadastro
       },
-      emits:["abrirSeletorBackup"],
+      emits:["abrirSeletorBackup", "usuarioConectado"],
       setup(_, {emit}) {
          const modoCadastro = ref(false);
          const login = ref("");
@@ -48,7 +49,10 @@
             login.value = novoUsuario.login;
          };
 
-         
+         const usuarioConectado = () => {
+            emit("usuarioConectado");
+         };
+
          const abrirSeletorBackup = () => {
             emit("abrirSeletorBackup");
          };
@@ -56,6 +60,7 @@
          return ({
             modoCadastro,
             usuarioCadastrado,
+            usuarioConectado,
             alternarModo,
             abrirSeletorBackup
          });

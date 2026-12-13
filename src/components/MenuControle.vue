@@ -8,7 +8,7 @@
             </a>
          </div>
 
-         <div class="collapse navbar-collapse" id="navbarSupportedContent">
+         <div v-if="usuario" class="collapse navbar-collapse" id="navbarSupportedContent">
             <ul class="navbar-nav navbar-dark me-auto mb-1 flex-column ms-4 p-3 bg-dark">
                <li class="nav-item">
                   <a class="nav-link text-start w-100" href="#">Configurar</a>
@@ -30,7 +30,7 @@
                <hr />
                <li><hr class="dropdown-divider"></li>
                <li class="nav-item">
-                  <a class="nav-link text-start w-100" href="#">Sair</a>
+                  <a class="nav-link text-start w-100" href="#" @click.prevent="sair">Sair</a>
                </li>
             </ul>
          </div>
@@ -41,6 +41,8 @@
 <script lang="ts">
    import { defineComponent, PropType } from 'vue';
    import { IUsuario } from '../interfaces/IUsuario.ts';
+   import { useStore } from '../store/index.ts';
+   import { acaoUsuario } from '../store/actions.ts';
 
    export default defineComponent({
       name: "MenuControle",
@@ -49,14 +51,19 @@
       },
       emits: ["abrirSeletorBackup"],
       setup(_, {emit}) {
+        const store = useStore();
 
-         
          const abrirSeletorBackup = () => {
             emit("abrirSeletorBackup");
          };
 
+         const sair = () => {
+            store.dispatch(acaoUsuario.DESCONECTA);
+         };
+
          return({
-            abrirSeletorBackup
+            abrirSeletorBackup,
+            sair
          });
       }
    });

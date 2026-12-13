@@ -66,7 +66,7 @@
       props: {
          login: String
       },
-      emits: ["alterarModo", "abrirSeletorBackup"], 
+      emits: ["alterarModo", "abrirSeletorBackup", "usuarioConectado"], 
       setup(props, {emit}) {
          const store = useStore();
          const bancoVazio = ref(false);
@@ -96,6 +96,8 @@
 
             if (!sucesso) {
                mensagem("Falha", "Erro", "E-mail ou senha inválidos.");
+            } else {
+               emit("usuarioConectado");
             }
          };
 

@@ -85,6 +85,7 @@
    import { useStore } from "../store/index.ts";
    import { IUsuario } from "../interfaces/IUsuario.ts";
    import { mensagem } from '../services/funcoes.ts';
+   import { acaoUsuario } from '../store/actions.ts';
 
    export default defineComponent({
       name: "ModalCadastro",
@@ -108,7 +109,7 @@
                   senha: formCadastro.senha
                };
 
-               const sucesso = await store.dispatch("usuario/cadastrar", novoUsuario);
+               const sucesso = await store.dispatch(acaoUsuario.NOVO_USUARIO, novoUsuario);
 
                if (sucesso) {
                   mensagem("Sucesso", "Usuário Cadastrado", "Usuário cadastrado com sucesso!");
