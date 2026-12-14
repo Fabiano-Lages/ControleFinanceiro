@@ -4,6 +4,7 @@ export interface IInvestimento {
    idPapel: number;
    idTipoInvestimento: number;
    idMoeda: number;
+   idUsuario: number;
    quantidade: number;
    custoMedio: number;
    valorInvestido: number;

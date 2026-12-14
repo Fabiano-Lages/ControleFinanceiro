@@ -23,16 +23,44 @@
                </div>
                <div class="col-md-4">
                   <label for="rd-papel" class="form-label">Papel:</label>
-                  <select id="rd-papel" class="form-select" v-model.number="formRendimento.idPapel" required>
-                     <option :value="0">Selecione</option>
-                     <option v-for="p in papeis" :key="p.id" :value="p.id">{{ p.nome }}</option>
+                  <select 
+                     id="rd-papel" 
+                     class="form-select" 
+                     v-model.number="formRendimento.idPapel" 
+                     :disabled="!formRendimento.idCorretora"
+                     required
+                  >
+                     <option :value="0">
+                        {{
+                           !formRendimento.idCorretora
+                              ? "Selecione uma corretora primeiro"
+                              : papeisDaCorretora.length === 0
+                                 ? "Nenhum papel nesta corretora"
+                                 : "Selecione o papel..."
+                        }}
+                     </option>
+                     <option v-for="p in papeisDaCorretora" :key="p.id" :value="p.id">{{ p.nome }}</option>
                   </select>
                </div>
                <div class="col-md-4">
                   <label for="rd-moeda" class="form-label">Moeda:</label>
-                  <select id="rd-moeda" class="form-select" v-model.number="formRendimento.idMoeda" required>
-                     <option :value="0">Selecione</option>
-                     <option v-for="m in moedas" :key="m.id" :value="m.id">{{ m.nome }}</option>
+                  <select 
+                     id="rd-moeda" 
+                     class="form-select" 
+                     v-model.number="formRendimento.idMoeda" 
+                     :disabled="!formRendimento.idCorretora"
+                     required
+                  >
+                     <option :value="0">
+                        {{
+                           !formRendimento.idCorretora
+                              ? "Selecione uma corretora primeiro"
+                              : moedasDaCorretora.length === 0
+                                 ? "Nenhuma moeda nesta corretora"
+                                 : "Selecione a moeda..."
+                        }}
+                     </option>
+                     <option v-for="m in moedasDaCorretora" :key="m.id" :value="m.id">{{ m.nome }}</option>
                   </select>
                </div>
             </div>
@@ -249,13 +277,15 @@
 </template>
 
 <script lang="ts">
-   import { computed, defineComponent, PropType, reactive, ref } from "vue";
+   import { computed, defineComponent, PropType, reactive, ref, watch } from "vue";
    import { useStore } from "../store/index.ts";
    import { ISaldoCorretora, TipoLancamentoSaldo, AbaSaldoCorretora, TITULO_ABAS_SALDO_CORRETORA, ABAS_SALDO_CORRETORA } from "../interfaces/ISaldoCorretora.ts";
    import { arredondar, formatarDataBR, formatarNumero, obterDataHoje } from "../services/calculos.ts";
    import { acaoSaldoCorretora } from "../store/actions.ts";
    import { mensagem } from "../services/funcoes.ts";
    import CampoDecimal from "./CampoDecimal.vue";
+   import { IPapel } from "../interfaces/IPapel.ts";
+import { IGenerico } from "../interfaces/IGenerico.ts";
 
    export default defineComponent({
       name: "ModalSaldoCorretora",
@@ -271,6 +301,8 @@
       emits: ["fechar"],
       setup(props, { emit }) {
          const store = useStore();
+         const usuario = computed(() => store.state.login.usuario);
+
          const titulo = TITULO_ABAS_SALDO_CORRETORA[ABAS_SALDO_CORRETORA.findIndex(it => it === props.abaInicial)];
          
          const filtroCorretora = ref(0);
@@ -279,6 +311,7 @@
          const corretoras = computed(() => store.state.corretora.corretoras || []);
          const moedas = computed(() => store.state.moeda.moedas || []);
          const lancamentos = computed(() => store.state.saldoCorretora.lancamentos || []);
+         const investimentos = computed(() => store.state.investimento.investimentos || []);
          const papeis = computed(() => store.state.papel.papeis || []);
 
          const formAporte = reactive({
@@ -307,6 +340,30 @@
             data: obterDataHoje(),
             valor: 0,
             descricao: ''
+         });
+
+         const papeisDaCorretora = computed<IPapel[]>(() => {
+            const idCorretoraSelecionada = Number(formRendimento.idCorretora);
+            let retorno : IPapel[] = [];
+
+            if (idCorretoraSelecionada) {
+               const idsPapeisUnicos = investimentos.value.filter(it => it.idCorretora === idCorretoraSelecionada).map(op => op.idPapel);
+               retorno.push(...papeis.value.filter((p) => idsPapeisUnicos.includes(p.id)));
+            }
+
+            return(retorno);
+         });
+
+         const moedasDaCorretora = computed<IGenerico[]>(() => {
+            const idCorretoraSelecionada = Number(formRendimento.idCorretora);
+            let retorno : IGenerico[] = [];
+
+            if (idCorretoraSelecionada) {
+               const idsMoedasUnicos = investimentos.value.filter(it => it.idCorretora === idCorretoraSelecionada).map(op => op.idMoeda);
+               retorno.push(...moedas.value.filter((p) => idsMoedasUnicos.includes(p.id)));
+            }
+
+            return(retorno);
          });
 
          const nomeCorretora = (id: number): string => {
@@ -371,6 +428,7 @@
                const ok = await store.dispatch(acaoSaldoCorretora.ADICIONA, {
                   idCorretora: formAporte.idCorretora,
                   idMoeda: formAporte.idMoeda,
+                  idUsuario: usuario.value?.id,
                   data: formAporte.data,
                   tipo: formAporte.tipo,
                   valor: arredondar(formAporte.valor * sinal, 2),
@@ -388,7 +446,7 @@
          };
 
          const salvarRendimento = async () => {
-            if (!formRendimento.idCorretora || !formRendimento.idMoeda || !formRendimento.data || formRendimento.valor <= 0) {
+            if (!formRendimento.idCorretora || !formRendimento.idPapel || !formRendimento.idMoeda || !formRendimento.data || formRendimento.valor <= 0) {
                mensagem("Atenção", "Campos obrigatórios", "Informe corretora, papel, moeda, data e valor maior que zero.");
             } else {
                const desc = formRendimento.descricao.trim() !== ""
@@ -399,6 +457,7 @@
                   idCorretora: formRendimento.idCorretora,
                   idPapel: formRendimento.idPapel,
                   idMoeda: formRendimento.idMoeda,
+                  idUsuario: usuario.value?.id,
                   tipo: formRendimento.tipo,
                   data: formRendimento.data,
                   valor: arredondar(formRendimento.valor, 2),
@@ -449,13 +508,42 @@
             }
          };
 
+         watch(
+            () => formRendimento.idCorretora,
+            (novaCorretora) => {
+               formRendimento.idPapel = (novaCorretora && papeisDaCorretora.value.length === 1
+                                          ? papeisDaCorretora.value[0].id
+                                          : 0
+                                       );
+               formRendimento.idMoeda = (novaCorretora && moedasDaCorretora.value.length === 1
+                                          ? moedasDaCorretora.value[0].id
+                                          : 0
+                                       );
+            }
+         );
+
+         watch(
+            () => formRendimento.idPapel,
+            (novoPapel) => {
+               if (novoPapel && formRendimento.idCorretora) {
+                  const inv = investimentos.value.find(
+                     (it) => it.idCorretora === Number(formRendimento.idCorretora) && it.idPapel === Number(novoPapel)
+                  );
+                  if (inv?.idMoeda) {
+                     formRendimento.idMoeda = inv.idMoeda;
+                  }
+               }
+            }
+         );
+
          return {
             titulo,
             filtroCorretora,
             filtroMoeda,
             corretoras,
             moedas,
-            papeis,
+            moedasDaCorretora,
+            papeisDaCorretora,
             formAporte,
             formTransf,
             formRendimento,

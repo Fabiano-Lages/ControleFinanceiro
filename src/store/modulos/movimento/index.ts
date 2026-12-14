@@ -58,6 +58,9 @@ export const movimento: Module<IEstadoMovimento, IEstado> = {
             const movSimulado: IMovimento = { ...payload.movimento, id: Number.MAX_SAFE_INTEGER };
 
             const novoMovimento = { ...payload.movimento } as IMovimento;
+            if(!novoMovimento.idUsuario) {
+               novoMovimento.idUsuario = context.rootState.login.usuario?.id || 0;
+            }
             const idMovimento = await banco.addData(tabela, novoMovimento);
             novoMovimento.id = idMovimento;
             const inv = context.rootState.investimento.investimentos.find(
@@ -104,6 +107,7 @@ export const movimento: Module<IEstadoMovimento, IEstado> = {
                   const lancamentoSaldo: Omit<ISaldoCorretora, 'id'> = {
                      idCorretora: inv.idCorretora,
                      idMoeda: inv.idMoeda,
+                     idUsuario: context.rootState.login.usuario?.id || 0,
                      data: novoMovimento.data,
                      tipo: novoMovimento.tipo === 'C' ? 'COMPRA' : 'VENDA',
                      valor: novoMovimento.tipo === 'C' ? -novoMovimento.total : novoMovimento.total,

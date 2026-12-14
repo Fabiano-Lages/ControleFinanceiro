@@ -45,6 +45,9 @@ export const investimento: Module<IEstadoInvestimento, IEstado> = {
          let sucesso = false;
          try {
             const registro = { ...novoInvestimento };
+            if(!registro.idUsuario) {
+               registro.idUsuario = context.rootState.login.usuario?.id || 0;
+            }
             const id = await banco.addData(tabela, registro);
             registro.id = id;
             context.commit(mutacaoInvestimento.ADICIONA, registro);

@@ -63,6 +63,9 @@ export const saldoCorretora: Module<IEstadoSaldoCorretora, IEstado> = {
          let sucesso = false;
          try {
             const registro = { ...lancamento, valor: arredondar(lancamento.valor, 2) } as ISaldoCorretora;
+            if(!registro.idUsuario) {
+               registro.idUsuario = context.rootState.login.usuario?.id || 0;
+            }
             const id = await banco.addData(tabela, registro);
             registro.id = id;
             context.commit(mutacaoSaldoCorretora.ADICIONA, registro);

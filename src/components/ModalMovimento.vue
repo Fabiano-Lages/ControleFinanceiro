@@ -33,7 +33,7 @@
                   <label for="mov-qtd" class="form-label" v-if="tipoInvestimento?.controlePorCota">Quantidade:</label>
                   <CampoDecimal
                      id="mov-qtd"
-                     :step="0.000001"
+                     :step="1"
                      :min="0.000001"
                      :nCasas="6"
                      v-model.number="form.quantidade"
@@ -47,7 +47,7 @@
                   <label for="mov-valor" v-else class="form-label">Valor:</label>
                   <CampoDecimal
                      id="mov-valor"
-                     :step="0.0001"
+                     :step="0.01"
                      :min="0.0001"
                      :nCasas="4"
                      v-model.number="form.valor"

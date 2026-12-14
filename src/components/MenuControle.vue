@@ -2,7 +2,7 @@
    <div class="controle me-4">
       <nav class="navbar">
          <div v-if="usuario">
-            <a class="navbar-brand" href="#" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+            <a class="navbar-brand" href="#" @click.prevent="mostraMenu">
                <i class="bi bi-person-fill"></i>
                <span class="usuario ms-2">{{ usuario?.nome }}</span>
             </a>
@@ -10,11 +10,16 @@
 
          <div 
             v-if="usuario" 
-            class="collapse navbar-collapse" 
+            class="navbar-collapse" 
+            :class="exibeMenu ? '' : 'collapse'"
             id="navbarSupportedContent"
-            ref="menuCollapse"
          >
-            <ul class="navbar-nav navbar-dark me-auto mb-1 flex-column ms-4 p-3 bg-dark">
+            <ul 
+               class="navbar-nav navbar-dark me-auto mb-1 flex-column ms-4 p-3 bg-dark" 
+               :class="exibeMenu ? 'show' : ''"
+               v-on:mouseover="paraFechamento" 
+               v-on:mouseout="reiniciaFechamento"
+            >
                <li class="nav-item">
                   <a class="nav-link text-start w-100" href="#">Configurar</a>
                </li>
@@ -24,11 +29,11 @@
                   </a>
                </li>
                <li class="nav-item dropdown">
-                  <a class="nav-link d-flex justify-content-between align-items-end w-100" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                  <a class="nav-link d-flex justify-content-between align-items-end w-100" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" @click.prevent="exibeBanco = !exibeBanco">
                      <span>Banco</span>
                      <i class="bi bi-caret-right-fill"></i>
                   </a>
-                  <ul class="dropdown-menu dropdown-menu-dark bg-dark ms-4">
+                  <ul class="dropdown-menu dropdown-menu-dark bg-dark ms-4" :class="exibeBanco ? 'show' : ''">
                      <li>
                         <a class="dropdown-item w-100" href="#" @click.prevent="gerarBackup">Backup</a>
                      </li>
@@ -53,7 +58,6 @@
    import { IUsuario } from '../interfaces/IUsuario.ts';
    import { useStore } from '../store/index.ts';
    import { acaoUsuario, acaoBanco } from '../store/actions.ts';
-   import { Collapse } from 'bootstrap';
 
    export default defineComponent({
       name: "MenuControle",
@@ -63,11 +67,17 @@
       emits: ["abrirSeletorBackup", "abrirTrocarSenha"],
       setup(_, {emit}) {
          const store = useStore();
-         const menuCollapse = ref<HTMLElement | null>(null);
+         const exibeBanco = ref(false);
+         const exibeMenu = ref(false);
+         const tempo = 7 * 1000;
+         let intervaloMenu : number = 0;
         
          const fecharMenu = (): void => {
-            if (menuCollapse.value) {
-               Collapse.getOrCreateInstance(menuCollapse.value, { toggle: false }).hide();
+            exibeBanco.value = false;
+            exibeMenu.value = false;
+            if(intervaloMenu > 0) {
+               clearTimeout(intervaloMenu);
+               intervaloMenu = 0;
             }
          };
 
@@ -86,16 +96,38 @@
             emit("abrirTrocarSenha");
          };
 
+         const mostraMenu = () => {
+            exibeMenu.value = !exibeMenu.value;
+            if(exibeMenu.value) {
+               intervaloMenu = setTimeout(fecharMenu, tempo);
+            }
+         };
+
+         const paraFechamento = () => {
+            if(intervaloMenu > 0) {
+               clearTimeout(intervaloMenu);
+               intervaloMenu = 0;
+            }
+         };
+
+         const reiniciaFechamento = () => {
+            intervaloMenu = setTimeout(fecharMenu, tempo);
+         };
+
          const sair = () => {
             fecharMenu();
             store.dispatch(acaoUsuario.DESCONECTA);
          };
 
          return({
+            exibeBanco,
+            exibeMenu,
+            mostraMenu,
+            paraFechamento,
+            reiniciaFechamento,
             abrirSeletorBackup,
             abrirTrocarSenha,
             gerarBackup,
-            menuCollapse,
             sair
          });
       }
@@ -120,5 +152,13 @@
    .controle hr {
       margin: 5px -12px 0 -12px;
       padding: 0;
+   }
+
+   #navbarSupportedContent {
+      z-index: 500;
+   }
+
+   #navbarSupportedContent ul {
+      box-shadow: 5px 5px 5px black;
    }
 </style>
