@@ -100,6 +100,9 @@
 
    thead {
       background-color: #333;
+      position: sticky;
+      top: 38px;
+      z-index: 11;
    }
 
    thead th {

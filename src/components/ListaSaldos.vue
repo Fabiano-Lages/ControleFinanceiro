@@ -27,7 +27,7 @@
       name: "ListaSaldos",
       props: {
          saldosExibicao: {
-            type: [] as PropType<IItemSaldo[]>,
+            type: Array as PropType<IItemSaldo[]>,
             required: true
          }
       },

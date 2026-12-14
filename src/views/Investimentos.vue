@@ -253,7 +253,7 @@
                      nomeCorretora: corr ? corr.nome : "-",
                      nomeMoeda: moe ? moe.nome : "-",
                      saldoReal: arredondar(s.saldo * taxa, 2)
-                  };
+                  } as IItemSaldo;
                })
                .sort((a, b) => a.nomeCorretora.localeCompare(b.nomeCorretora));
          });
@@ -399,6 +399,10 @@
       flex-wrap: wrap;
       gap: 16px;
       margin: auto;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background-color: #555;
    }
 
    .pnBotoes {
