@@ -8,7 +8,7 @@ export const estrutura = [
    },
    { 
       tabela: 'tipoInvestimento', 
-      campos: ["nome"],
+      campos: ["nome", "controlePorCota"],
       indices: ["nome"]
    },
    { 
@@ -23,8 +23,8 @@ export const estrutura = [
    },
    { 
       tabela: 'investimento', 
-      campos: ["idCorretora", "idPapel", "idTipoInvestimento", "idMoeda", "quantidade", "custoMedio", "valorInvestido", "valorUnitarioLocal", "valorLocal", "taxa", "valorReal"],
-      indices: ["idCorretora", "idPapel", "*idCorretora,idPapel"]
+      campos: ["idCorretora", "idPapel", "idTipoInvestimento", "idMoeda", "quantidade", "custoMedio", "valorInvestido", "valorUnitarioLocal", "valorLocal", "taxa", "valorReal", "idUsuario"],
+      indices: ["idCorretora", "idPapel", "*idCorretora,idPapel", "idUsuario"]
    },
    {
       tabela: 'historicoPreco',
@@ -38,8 +38,8 @@ export const estrutura = [
    },
    {
       tabela: 'historicoDividendos',
-      campos: ["idInvestimento", "data", "valor"],
-      indices: ["idInvestimento", "data"]
+      campos: ["data", "idCorretora", "idSaldo", "idPapel", "idMoeda", "descricao", "valor"],
+      indices: ["idSaldo", "data"]
    },
    {
       tabela: 'historicoRendimentos',
@@ -53,17 +53,17 @@ export const estrutura = [
    },
    {
       tabela: 'movimento',
-      campos: ["idInvestimento", "data", "tipo", "valor", "quantidade", "total"],
-      indices: ["idInvestimento", "data"]
+      campos: ["idInvestimento", "data", "tipo", "valor", "quantidade", "total", "idUsuario"],
+      indices: ["idInvestimento", "data", "idUsuario"]
    },
    {
       tabela: 'saldoCorretora',
-      campos: ["idCorretora", "idMoeda", "data", "tipo", "valor", "descricao", "idInvestimento", "idMovimento", "idTransferencia"],
-      indices: ["idCorretora", "idMoeda", "data"]
+      campos: ["idCorretora", "idMoeda", "data", "tipo", "valor", "descricao", "idInvestimento", "idMovimento", "idTransferencia", "idUsuario"],
+      indices: ["idCorretora", "idMoeda", "data", "idUsuario"]
    },
    {
       tabela: "usuario",
-      campos: ["nome", "email", "senha", "password"],
+      campos: ["nome", "login", "email", "senha"],
       indices: ["nome", "email"]
    }
 ] as IEstrutura[];

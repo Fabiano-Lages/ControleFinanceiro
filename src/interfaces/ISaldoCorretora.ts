@@ -19,6 +19,7 @@ export interface ISaldoCorretora {
    idInvestimento?: number;
    idMovimento?: number;
    idPapel?: number;
+   idUsuario?: number;
    idTransferencia?: string;
 };
 

@@ -41,9 +41,10 @@ const valorCorresponde = (atual: unknown, esperado: string | number): boolean =>
    return corresponde;
 };
 
-export const banco = {
+export const banco  = {
    db : null as null | IDBDatabase,
    nomeBanco: "FTL-Financeiro" as string,
+   versaoBanco: 5,
    _inicializando: null as null | Promise<void>,
    iniciaBanco: function() : Promise<void> {
       if (this.db) {
@@ -67,7 +68,7 @@ export const banco = {
             }
          }
 
-         await this.abrirBanco(this.nomeBanco);
+         await this.abrirBanco(this.nomeBanco, this.versaoBanco);
       })().finally(() => {
          this._inicializando = null;
       });
@@ -283,31 +284,42 @@ export const banco = {
          })
       );
    },
+   atualizaIndices: function(objectStore: IDBObjectStore, estr: IEstrutura) {
+      estr.indices.forEach((indice: string, n: number) => {
+         const nomeIndice = estr.tabela + "-" + n;
+         const campo = indice.replace("*", "");
+
+         if (!objectStore.indexNames.contains(nomeIndice)) {
+            objectStore.createIndex(
+               nomeIndice,
+               campo.indexOf(",") > -1 ? campo.split(",") : campo,
+               { unique: indice.startsWith("*") }
+            );
+         }
+      });
+   },
    criaTabela: function(db : IDBDatabase, estr : IEstrutura) {
       const objectStore : IDBObjectStore = db.createObjectStore(estr.tabela, { keyPath: 'id', autoIncrement: true });
-      estr.indices.forEach((indice : string, n : number) => {
-         const nome  = indice.replace("*","");
-         objectStore.createIndex((estr.tabela + "-" + n), (nome.indexOf(",") > -1 ? nome.split(',') : nome), { unique: indice.startsWith("*") });
-      });
+      this.atualizaIndices(objectStore, estr);
    },
    criaBanco: function(target : IDBOpenDBRequest) : Promise<void> {
       return(
          new Promise((resolve, reject) => {
-            if (target) {
+            if (target && target.result) {
                this.db = target.result;
                const meuBanco = this.db;
+               const txUpgrade = target.transaction;
                
-               if(meuBanco) {
-                  estrutura.forEach(estr => {
-                     if(!meuBanco.objectStoreNames.contains(estr.tabela)) {
-                        this.criaTabela(meuBanco, estr);
-                     }                  
-                  });
-               
-                  resolve();
-               } else {
-                  reject('Banco não inicializado');
-               }
+               estrutura.forEach((estr) => {
+                  if (!meuBanco.objectStoreNames.contains(estr.tabela)) {
+                     this.criaTabela(meuBanco, estr);
+                  } else if (txUpgrade) {
+                     const objectStore = txUpgrade.objectStore(estr.tabela);
+                     this.atualizaIndices(objectStore, estr);
+                  }
+               });
+   
+               resolve();
             } else {
                reject('Banco não inicializado');
             }
@@ -328,7 +340,7 @@ export const banco = {
             } else if(banco.db.objectStoreNames.contains(tabela)) {
                resolve();
             } else {
-               const novaVersao = banco.db.version + 1;
+               const novaVersao = Math.max(banco.db.version + 1, banco.versaoBanco);
                banco.db.close();
                banco.db = null;
 
@@ -359,6 +371,51 @@ export const banco = {
       } else {
          throw new Error('Banco não inicializado');
       }
+   },
+   listaRegistrosPorUsuario: async <T>(tabela: string, idUsuario: number): Promise<T[]> => {
+      await banco.garanteTabela(tabela);
+
+      if (!banco.db) {
+         throw new Error("Banco não inicializado");
+      }
+
+      return new Promise((resolve, reject) => {
+         const transaction = banco.db!.transaction(tabela, "readonly");
+         const objectStore = transaction.objectStore(tabela);
+
+         // Procura se existe um índice simples criado especificamente para "idUsuario"
+         const nomeIndiceUsuario = Array.from(objectStore.indexNames).find((nomeIndice) => {
+            const idx = objectStore.index(nomeIndice);
+            return idx.keyPath === "idUsuario";
+         });
+
+         // 1. Caminho rápido: busca direta pelo índice do IndexedDB
+         if (nomeIndiceUsuario) {
+            const index = objectStore.index(nomeIndiceUsuario);
+            const request = index.getAll(idUsuario);
+
+            request.onsuccess = (event) => {
+               resolve(((event.target as IDBRequest).result || []) as T[]);
+            };
+
+            request.onerror = (event) => {
+               reject((event.target as IDBRequest).error?.name);
+            };
+         } else {
+            // 2. Fallback: se a tabela não tiver índice em "idUsuario", lê e filtra em memória
+            const request = objectStore.getAll();
+   
+            request.onsuccess = (event) => {
+               const todos = ((event.target as IDBRequest).result || []) as Record<string, unknown>[];
+               const filtrados = todos.filter((item) => item.idUsuario === idUsuario);
+               resolve(filtrados as T[]);
+            };
+   
+            request.onerror = (event) => {
+               reject((event.target as IDBRequest).error?.name);
+            };
+         }
+      });
    },
    importDatabase: async (bancoJson: Record<string, object[]>) : Promise<IResultado> => {
       await banco.asseguraBanco();

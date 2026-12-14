@@ -2,14 +2,21 @@
    <main>
       <CabecalhoSite 
          @abrir-seletor-backup = "abrirSeletorBackup"
+         @abrir-trocar-senha="exibirModalSenha = true"
       />
       <div class="main">
          <MenuSite />
          <section class="body">
-            <router-view />
+            <router-view v-if="usuario" />
          </section>
          <NotificacoesApp />
       </div>
+
+      <ModalTrocarSenha
+         v-if="exibirModalSenha && usuario"
+         :usuario="usuario"
+         @fechar="exibirModalSenha = false"
+      />
 
       <ModalInicio 
          v-if="!usuario" 
@@ -33,6 +40,7 @@
    import NotificacoesApp from './components/NotificacoesApp.vue';
    import ModalInicio from "./components/ModalInicio.vue";
    import ModalRestaurarBanco from "./components/ModalRestaurarBanco.vue";
+   import ModalTrocarSenha from "./components/ModalTrocarSenha.vue";
 
    export default defineComponent({
       name: "App",
@@ -41,20 +49,20 @@
          MenuSite,
          NotificacoesApp,
          ModalInicio,
-         ModalRestaurarBanco
+         ModalRestaurarBanco,
+         ModalTrocarSenha
       },
       setup() {
          const store = useStore();
          const usuario = computed(() => store.state.login.usuario);
          const exibirModalRestaurar = ref(false);
+         const exibirModalSenha = ref(false);
 
          const abrirSeletorBackup = () => {
             exibirModalRestaurar.value = true;
          };
 
          const usuarioConectado = () => {
-            console.log(store.state.login.usuario);
-            console.log(usuario.value);
          };
 
          const reccaregaBanco = () => {
@@ -66,7 +74,8 @@
             abrirSeletorBackup,
             reccaregaBanco,
             usuarioConectado,
-            exibirModalRestaurar
+            exibirModalRestaurar,
+            exibirModalSenha
          });
       }
    });
