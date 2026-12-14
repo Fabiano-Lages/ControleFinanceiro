@@ -7,18 +7,20 @@
       </select>
       <select v-model.number="filtroTipo" @change="emitirFiltro">
          <option :value="0">Todos os Tipos</option>
-         <option v-for="t in tipos" :key="t.id" :value="t.id">{{ t.nome }}</option>
+         <option v-for="t in tiposDaCorretora" :key="t.id" :value="t.id">{{ t.nome }}</option>
       </select>
       <select v-model.number="filtroPapel" @change="emitirFiltro">
          <option :value="0">Todos os Papéis</option>
-         <option v-for="p in papeis" :key="p.id" :value="p.id">{{ p.nome }}</option>
+         <option v-for="p in papeisDaCorretora" :key="p.id" :value="p.id">{{ p.nome }}</option>
       </select>
    </div>
 </template>
 
 <script lang="ts">
-   import { computed, defineComponent, ref } from "vue";
+   import { computed, defineComponent, ref, watch } from "vue";
    import { useStore } from "../store/index.ts";
+   import { ITipoInvestimento } from "../interfaces/ITipoInvestimento.ts";
+   import { IPapel } from "../interfaces/IPapel.ts";
 
    export interface IFiltroInvestimento {
       idCorretora: number;
@@ -38,6 +40,42 @@
          const corretoras = computed(() => store.state.corretora.corretoras || []);
          const tipos = computed(() => store.state.tipoInvestimento.tipoInvestimentos || []);
          const papeis = computed(() => store.state.papel.papeis || []);
+         const investimentos = computed(() => store.state.investimento.investimentos || []);
+         
+         const papeisDaCorretora = computed<IPapel[]>(() => {
+            const idCorretoraSelecionada = filtroCorretora.value;
+            const idTipoSelecionado = filtroTipo.value;
+            let retorno : IPapel[] = [];
+
+            if (idCorretoraSelecionada > 0) {
+               const idsPapeisUnicos = investimentos.value.filter(it => it.idCorretora === idCorretoraSelecionada).map(op => op.idPapel);
+               const idsTiposUnicos = investimentos.value.filter(it => it.idCorretora === idCorretoraSelecionada).map(op => op.idTipoInvestimento);
+
+               retorno.push(...papeis.value.filter((p) => idsPapeisUnicos.includes(p.id) && idsTiposUnicos.includes(p.idTipoInvestimento)));
+            }  else if(idTipoSelecionado > 0) { 
+               const idsTiposUnicos = investimentos.value.filter(it => it.idTipoInvestimento === idTipoSelecionado).map(op => op.idTipoInvestimento);
+               
+               retorno.push(...papeis.value.filter((p) => idsTiposUnicos.includes(p.idTipoInvestimento)));
+            } else {
+               retorno.push(...papeis.value);
+            }
+
+            return(retorno);
+         });
+
+         const tiposDaCorretora = computed<ITipoInvestimento[]>(() => {
+            const idCorretoraSelecionada = filtroCorretora.value;
+            let retorno : ITipoInvestimento[] = [];
+
+            if (idCorretoraSelecionada > 0) {
+               const idsTiposUnicos = investimentos.value.filter(it => it.idCorretora === idCorretoraSelecionada).map(op => op.idTipoInvestimento);
+               retorno.push(...tipos.value.filter((p) => idsTiposUnicos.includes(p.id)));
+            } else {
+               retorno.push(...tipos.value);
+            }
+
+            return(retorno);
+         });
 
          const emitirFiltro = (): void => {
             emit("filtrar", {
@@ -47,13 +85,37 @@
             } as IFiltroInvestimento);
          };
 
+         watch(
+            () => filtroCorretora.value,
+            (novaCorretora) => {
+               filtroPapel.value = (novaCorretora && papeisDaCorretora.value.length === 1
+                                          ? papeisDaCorretora.value[0].id
+                                          : 0
+                                       );
+               filtroTipo.value = (novaCorretora && tiposDaCorretora.value.length === 1
+                                          ? tiposDaCorretora.value[0].id
+                                          : 0
+                                       );
+            }
+         );
+
+         watch(
+            () => filtroTipo.value,
+            (novoTipo) => {
+               filtroPapel.value = (novoTipo && papeisDaCorretora.value.length === 1
+                                          ? papeisDaCorretora.value[0].id
+                                          : 0
+                                   );
+            }
+         );
+
          return {
             filtroCorretora,
             filtroTipo,
             filtroPapel,
             corretoras,
-            tipos,
-            papeis,
+            tiposDaCorretora,
+            papeisDaCorretora,
             emitirFiltro
          };
       }
