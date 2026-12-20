@@ -91,6 +91,8 @@
             </tbody>
          </table>
       </div>
+
+      <DashboardRentabilidadeAnual />
    </div>
 </template>
 
@@ -117,11 +119,13 @@
       ordenarPorDataAsc
    } from "../services/calculos.ts";
    import TituloListas from "../components/TituloListas.vue";
+   import DashboardRentabilidadeAnual from "../components/DashboardRentabilidadeAnual.vue";
 
    export default defineComponent({
       name: "DashBoard",
       components: {
-         TituloListas
+         TituloListas,
+         DashboardRentabilidadeAnual
       },
       setup() {
          const store = useStore();

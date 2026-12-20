@@ -36,7 +36,8 @@ export const acaoInvestimento = {
 export const acaoMovimento = {
    LISTA: "LISTAR_MOVIMENTO",
    EXCLUI: "EXCLUIR_MOVIMENTO",
-   ADICIONA: "ADICIONAR_MOVIMENTO"
+   ADICIONA: "ADICIONAR_MOVIMENTO",
+   EVENTO_COTAS: "EVENTO_COTAS_MOVIMENTO"
 };
 
 export const acaoHistoricoPreco = {

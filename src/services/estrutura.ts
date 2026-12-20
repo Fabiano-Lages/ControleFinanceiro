@@ -24,7 +24,7 @@ export const estrutura = [
    { 
       tabela: 'investimento', 
       campos: ["idCorretora", "idPapel", "idTipoInvestimento", "idMoeda", "quantidade", "custoMedio", "valorInvestido", "valorUnitarioLocal", "valorLocal", "taxa", "valorReal", "idUsuario"],
-      indices: ["idCorretora", "idPapel", "*idCorretora,idPapel", "idUsuario"]
+      indices: ["idCorretora", "idPapel", "*idCorretora,idPapel,idUsuario", "idUsuario"]
    },
    {
       tabela: 'historicoPreco',
@@ -38,8 +38,8 @@ export const estrutura = [
    },
    {
       tabela: 'historicoDividendos',
-      campos: ["data", "idCorretora", "idSaldo", "idPapel", "idMoeda", "descricao", "valor"],
-      indices: ["idSaldo", "data"]
+      campos: ["data", "idCorretora", "idSaldo", "idPapel", "idMoeda", "descricao", "valor", "idUsuario"],
+      indices: ["idSaldo", "data", "idUsuario"]
    },
    {
       tabela: 'historicoRendimentos',
@@ -53,7 +53,7 @@ export const estrutura = [
    },
    {
       tabela: 'movimento',
-      campos: ["idInvestimento", "data", "tipo", "valor", "quantidade", "total", "idUsuario"],
+      campos: ["idInvestimento", "data", "tipo", "valor", "quantidade", "total", "descricao", "proporcaoDe", "proporcaoPara", "idUsuario"],
       indices: ["idInvestimento", "data", "idUsuario"]
    },
    {
@@ -64,6 +64,6 @@ export const estrutura = [
    {
       tabela: "usuario",
       campos: ["nome", "login", "email", "senha"],
-      indices: ["nome", "email"]
+      indices: ["nome", "login", "email"]
    }
 ] as IEstrutura[];

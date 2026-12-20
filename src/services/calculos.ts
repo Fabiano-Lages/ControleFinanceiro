@@ -133,6 +133,15 @@ export const calcularPosicaoPorMovimentos = (movimentos: IMovimento[], tipoInves
          if (mov.tipo === 'C') {
             quantidade = arredondar(quantidade + mov.quantidade, 6);
             valorInvestido = arredondar(valorInvestido + mov.total, 2);
+            custoMedio = quantidade > 0 ? arredondar(valorInvestido / quantidade, 6) : 0;
+         } else if (mov.tipo === 'D' || mov.tipo === 'G') {
+            const fator = (mov.proporcaoPara && mov.proporcaoDe && mov.proporcaoDe > 0)
+               ? mov.proporcaoPara / mov.proporcaoDe
+               : 1;
+            if (fator > 0 && quantidade > 0) {
+               quantidade = arredondar(quantidade * fator, 6);
+               custoMedio = quantidade > 0 ? arredondar(valorInvestido / quantidade, 6) : 0;
+            }
          } else {
             if (mov.quantidade - quantidade > 0.000001) {
                valido = false;
@@ -254,6 +263,35 @@ export const calcularSaldosAgrupados = (lancamentos: ISaldoCorretora[]): ISaldoA
    }
 
    const resultado = Array.from(mapa.values());
+   return resultado;
+};
+
+export interface IPreviaEventoCotas {
+   fator: number;
+   novaQuantidade: number;
+   novoCustoMedio: number;
+   valorTotal: number;
+};
+
+export const calcularPreviaEventoCotas = (
+   quantidadeAtual: number,
+   custoMedioAtual: number,
+   de: number,
+   para: number
+): IPreviaEventoCotas => {
+   const fator = de > 0 && para > 0 ? para / de : 0;
+   const novaQuantidade = fator > 0 ? arredondar(quantidadeAtual * fator, 6) : 0;
+   const valorBase = arredondar(quantidadeAtual * custoMedioAtual, 2);
+   const novoCustoMedio = novaQuantidade > 0 ? arredondar(valorBase / novaQuantidade, 6) : 0;
+   const valorTotal = arredondar(novaQuantidade * novoCustoMedio, 2);
+
+   const resultado: IPreviaEventoCotas = {
+      fator,
+      novaQuantidade,
+      novoCustoMedio,
+      valorTotal
+   };
+
    return resultado;
 };
 

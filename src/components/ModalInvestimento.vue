@@ -108,14 +108,15 @@
             } else {
                const duplicado = investimentos.value.find(
                   (item) =>
-                     item.idCorretora === form.idCorretora &&
-                     item.idPapel === form.idPapel &&
-                     item.id !== (props.registroEdicao?.id || 0)
+                  item.idCorretora === form.idCorretora &&
+                  item.idPapel === form.idPapel &&
+                  item.id !== (props.registroEdicao?.id || 0)
                );
-
+               
                if (duplicado) {
                   mensagem("Falha", "Investimento existente", "Este papel já está cadastrado nesta corretora.");
                } else {
+                  const usuario = store.state.login.usuario;
                   const moedaObj = moedas.value.find((m) => m.id === form.idMoeda);
                   const taxaPadrao = moedaObj && ehMoedaReal(moedaObj.nome) ? 1 : 0;
 
@@ -126,6 +127,7 @@
                           idPapel: form.idPapel,
                           idTipoInvestimento: idTipoInvestimento.value,
                           idMoeda: form.idMoeda,
+                          idUsuario: usuario?.id ?? 0,
                           taxa: props.registroEdicao.taxa > 0 ? props.registroEdicao.taxa : taxaPadrao
                        }
                      : {
@@ -134,6 +136,7 @@
                           idPapel: form.idPapel,
                           idTipoInvestimento: idTipoInvestimento.value,
                           idMoeda: form.idMoeda,
+                          idUsuario: usuario?.id ?? 0,
                           quantidade: 0,
                           custoMedio: 0,
                           valorInvestido: 0,

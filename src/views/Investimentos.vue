@@ -16,10 +16,13 @@
                <ControleMovimento
                   :possuiSelecao="!!investimentoSelecionado"
                   :possuiInvestimentos="investimentos.length > 0"
+                  :controlePorCota="investimentoSelecionadoControlePorCota"
                   @novaMovimentacao="abrirNovaMovimentacao"
                   @listarMovimentos="abrirListaMovimentos"
                   @listarCotacoes="abrirHistoricoPapel"
                   @atualizarLote="abrirAtualizacaoLote"
+                  @desdobramento="abrirEventoCotas('D')"
+                  @grupamento="abrirEventoCotas('G')"
                />
             </div>
          </div>
@@ -82,6 +85,14 @@
          :abaInicial="abaCaixaInicial"
          @fechar="modalCaixaAberto = false"
       />
+
+      <ModalEventoCotas
+         v-if="modalEventoCotasAberto && investimentoSelecionado"
+         :investimento="investimentoSelecionado"
+         :tipoEvento="tipoEventoCotas"
+         @fechar="modalEventoCotasAberto = false"
+         @salvo="modalEventoCotasAberto = false"
+      />
    </div>
 </template>
 
@@ -120,6 +131,7 @@
    import ModalHistoricoPapel from "../components/ModalHistoricoPapel.vue";
    import ModalAtualizacaoLote from "../components/ModalAtualizacaoLote.vue";
    import ModalSaldoCorretora from "../components/ModalSaldoCorretora.vue";
+   import ModalEventoCotas from "../components/ModalEventoCotas.vue";
    import { AbaSaldoCorretora } from "../interfaces/ISaldoCorretora.ts";
    import { IItemSaldo } from "../interfaces/IItemSaldo.ts";
 
@@ -138,7 +150,8 @@
          ModalListaMovimentos,
          ModalHistoricoPapel,
          ModalAtualizacaoLote,
-         ModalSaldoCorretora
+         ModalSaldoCorretora,
+         ModalEventoCotas
       },
       setup() {
          const store = useStore();
@@ -157,6 +170,8 @@
          const modalLoteAberto = ref(false);
          const modalCaixaAberto = ref(false);
          const abaCaixaInicial = ref<AbaSaldoCorretora>('Aporte');
+         const modalEventoCotasAberto = ref(false);
+         const tipoEventoCotas = ref<'D' | 'G'>('D');
 
          const carregarDados = async (): Promise<void> => {
             try {
@@ -226,6 +241,17 @@
          const investimentoSelecionado = computed<IInvestimento | null>(() => {
             const encontrado = investimentos.value.find((i) => i.id === idSelecionado.value);
             return encontrado || null;
+         });
+
+         const investimentoSelecionadoControlePorCota = computed<boolean>(() => {
+            let controla = false;
+            if (investimentoSelecionado.value) {
+               const tipo = (store.state.tipoInvestimento.tipoInvestimentos || []).find(
+                  (t) => t.id === investimentoSelecionado.value?.idTipoInvestimento
+               );
+               controla = !!tipo?.controlePorCota;
+            }
+            return controla;
          });
 
          const obterTaxaMoeda = (idMoeda: number): number =>
@@ -352,6 +378,13 @@
             modalCaixaAberto.value = true;
          };
 
+         const abrirEventoCotas = (tipo: 'D' | 'G'): void => {
+            if (investimentoSelecionado.value && investimentoSelecionadoControlePorCota.value) {
+               tipoEventoCotas.value = tipo;
+               modalEventoCotasAberto.value = true;
+            }
+         };
+
          return {
             idSelecionado,
             investimentos,
@@ -367,6 +400,9 @@
             modalLoteAberto,
             modalCaixaAberto,
             abaCaixaInicial,
+            modalEventoCotasAberto,
+            tipoEventoCotas,
+            investimentoSelecionadoControlePorCota,
             formatarNumero,
             aplicarFiltro,
             selecionarInvestimento,
@@ -379,7 +415,8 @@
             trocarParaNovaMovimentacao,
             abrirHistoricoPapel,
             abrirAtualizacaoLote,
-            abrirCaixa
+            abrirCaixa,
+            abrirEventoCotas
          };
       }
    });

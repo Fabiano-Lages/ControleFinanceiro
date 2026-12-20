@@ -36,8 +36,11 @@
                   <tr v-for="mov in listaMovimentos" :key="mov.id">
                      <td>{{ formatarDataBR(mov.data) }}</td>
                      <td>
-                        <span class="badge" :class="mov.tipo === 'C' ? 'bg-success' : 'bg-danger'">
-                           {{ mov.tipo === 'C' ? 'Compra' : 'Venda' }}
+                        <span
+                           class="badge"
+                           :class="mov.tipo === 'C' ? 'bg-success' : (mov.tipo === 'V' ? 'bg-danger' : (mov.tipo === 'D' ? 'bg-info text-dark' : 'bg-secondary'))"
+                        >
+                           {{ mov.tipo === 'C' ? 'Compra' : (mov.tipo === 'V' ? 'Venda' : (mov.tipo === 'D' ? 'Desdobramento' : 'Grupamento')) }}
                         </span>
                      </td>
                      <td class="text-end">{{ formatarNumero(mov.quantidade, 4) }}</td>

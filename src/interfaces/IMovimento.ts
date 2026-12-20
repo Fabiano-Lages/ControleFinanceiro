@@ -1,4 +1,5 @@
-export type TipoMovimento = 'C' | 'V';
+// 'C': Compra | 'V': Venda | 'D': Desdobramento (Split) | 'G': Grupamento (Inplit)
+export type TipoMovimento = 'C' | 'V' | 'D' | 'G';
 
 export interface IMovimento {
    id: number;
@@ -9,4 +10,7 @@ export interface IMovimento {
    valor: number;
    quantidade: number;
    total: number;
+   descricao?: string;
+   proporcaoDe?: number;
+   proporcaoPara?: number;
 };

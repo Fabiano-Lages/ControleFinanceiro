@@ -1,6 +1,6 @@
 # Controle Financeiro — Gestão de Investimentos
 
-Aplicação web *Single Page Application* (SPA) desenvolvida para controle pessoal de carteira de investimentos, acompanhamento de evolução patrimonial, movimentações financeiras e saldo em caixa por corretora, com suporte a múltiplas moedas e armazenamento local no navegador.
+Aplicação web **Single Page Application (SPA)** *local-first* desenvolvida para controle pessoal de carteira de investimentos, acompanhamento de evolução patrimonial, movimentações financeiras e saldo em caixa por corretora. Possui suporte a **múltiplas moedas**, **múltiplos usuários** com autenticação local e armazenamento integral no navegador via **IndexedDB** (`FTL-Financeiro`), sem dependência de servidor externo.
 
 ---
 
@@ -10,40 +10,72 @@ Aplicação web *Single Page Application* (SPA) desenvolvida para controle pesso
 * **Indicadores Consolidados:** Cartões de resumo exibindo **Patrimônio Total**, **Total em Ativos**, **Saldo em Caixa** e contagem de **Corretoras / Ativos**.
 * **Resumo por Corretora / Banco:** Distribuição do saldo em caixa, valor em ativos, total consolidado, detalhamento por classe de ativo e percentual de participação no portfólio (`% Portfólio`).
 * **Evolução por Data de Fechamento (Lotes):** Histórico consolidado dos fechamentos periódicos realizados em lote, exibindo a evolução do total em ativos, a variação financeira (`Dif. Período R$`) e o percentual (`% Período`) entre datas.
+* **Rentabilidade Anual por Instituição:** Painel dedicado (`DashboardRentabilidadeAnual.vue`) com filtro de ano, tabela mensal comparativa por corretora, consolidado da carteira, rendimento em reais e patrimônio, além de um **gráfico combinado (Chart.js)** com eixo duplo (`%` e `R$`).
 
 ### Carteira de Investimentos
 * **Visão Consolidada:** Tabela detalhada com Corretora, Papel, Tipo de Investimento, Moeda, Quantidade, Custo Médio, Valor Local, Taxa de Câmbio e Valor convertido em Reais (`R$`), além de totalizadores de ativos, saldo em caixa e patrimônio total.
 * **Filtros Dinâmicos:** Filtragem rápida por **Corretora**, **Tipo de Investimento** e **Papel**.
-* **Cadastro e Manutenção de Ativos:** Inclusão, edição e exclusão de posições vinculando corretora, papel, tipo de investimento e moeda de manutenção.
+* **Cadastro e Manutenção de Ativos:** Inclusão, edição e exclusão de posições vinculando `(Corretora, Papel, Tipo de Investimento, Moeda)` sem duplicar o mesmo papel na mesma corretora.
 * **Controle de Caixa por Corretora:**
-  * Visualização do saldo disponível em caixa por corretora e moeda.
-  * Registro de **Aporte / Retirada**, **Transferência** entre contas e consulta de **Extrato**.
+  * Visualização do saldo disponível em caixa separado por corretora e moeda.
+  * Registro de **Aporte / Retirada**, **Transferência** entre contas (na mesma moeda, com vínculo por `idTransferencia`), **Rendimentos / Proventos** (com filtros dinâmicos de papel e moeda por corretora) e consulta de **Extrato**.
 
 ### Movimentações e Atualização de Cotações
-* **Registro de Movimentações (Compra e Venda):** Lançamento de operações com cálculo de saldo previsto em caixa após a operação e suporte tanto a ativos cotizados quanto a renda fixa sem cotas.
-* **Histórico de Movimentações por Ativo:** Consulta cronológica de compras e vendas realizadas no papel selecionado, exibindo quantidade atual, custo médio e valor investido, com opção de exclusão de lançamentos.
+* **Registro de Movimentações (Compra e Venda):** Lançamento de operações com validação de saldo de cotas em vendas, recálculo cronológico de quantidade, custo médio e valor investido, e geração/remoção automática do lançamento correspondente (`COMPRA` / `VENDA`) no caixa da corretora. Suporta tanto ativos cotizados quanto renda fixa sem cotas.
+* **Eventos Corporativos (Desdobramento / Split e Grupamento / Inplit):** Para ativos com controle por cota, permite registrar desdobramentos (`para > de`) e grupamentos (`de > para`) com cálculo automático pelo fator `para / de`, atualizando quantidade, custo médio e valor unitário local na carteira e gravando o evento em `movimento` (`'D'` ou `'G'`) **sem alterar o saldo em caixa**.
+* **Histórico de Movimentações por Ativo:** Consulta cronológica de compras, vendas e eventos de cotas realizados no papel selecionado, com opção de exclusão de lançamentos.
 * **Acompanhamento Individual do Papel:** Histórico de cotações do ativo selecionado com cálculo automático de diferença financeira (`Dif. R$`) e rentabilidade percentual (`%`).
-* **Atualização de Cotações em Lote:** Modal dedicado para fechamento periódico da carteira em uma **Data de Referência**, permitindo informar a taxa de câmbio, editar o **Valor Unitário Local** de todos os ativos ativos (com opção para exibir também ativos com quantidade zerada), visualizar em tempo real a diferença (`Dif. R$`) e variação (`%`) de cada papel e salvar o lote completo — alimentando diretamente a evolução histórica no Dashboard.
+* **Atualização de Cotações em Lote:** Modal dedicado para fechamento periódico da carteira em uma **Data de Referência**, registrando a taxa de câmbio por moeda (`historicoCotacao`) e o **Valor Unitário Local** de cada ativo (`historicoPreco`), exibindo em tempo real a diferença (`Dif. R$`) e variação (`%`) e alimentando diretamente a evolução histórica no Dashboard.
 
 ### Listas (Cadastros Auxiliares)
 * **Corretoras:** Gestão de instituições financeiras e corretoras nacionais e internacionais (ex.: *Itaú, Rico, Avenue, Nomad, INCO, Interactive Brokers*).
 * **Moedas:** Cadastro de moedas de operação e conversão (ex.: *BRL - Real, USD - Dólar, EUR - Euro*).
 * **Papéis:** Cadastro de tickers e ativos financeiros (ex.: *FIIs, ETFs, CDB DI, VGBL*).
 * **Tipos de Investimento:** Classificação por classe de ativo (ex.: *Ação BR, Ação US, FII BR, ETF BR, ETF US, REIT US, CDB, Tesouro Direto, Previdência Privada*).
+* **Atalhos de Teclado e Integridade:** Suporte a atalhos (`Insert`, `Enter`, `Delete`, setas e `Escape`) e bloqueio automático de exclusão quando o registro possui vínculos em `papel`, `investimento`, `saldoCorretora` ou `historicoCotacao`.
 
-### Persistência Local, Backup e Restauração
-* **Armazenamento Local (IndexedDB):** Todos os dados são persistidos localmente no banco de dados nativo do navegador, garantindo rapidez e funcionamento offline sem dependência de servidor externo.
-* **Backup e Restauração em JSON:** Exportação da base completa em formato `.json` — permitindo salvar o arquivo em pastas sincronizadas na nuvem (como Google Drive, OneDrive ou Dropbox) para segurança e portabilidade — e restauração integral do banco de dados a partir de um arquivo de backup JSON.
+### Segurança, Multi-usuário, Backup e Restauração
+* **Autenticação Local e Multi-usuário:** Fluxos de cadastro, login e troca de senha com isolamento de dados por `idUsuario` e hash seguro de senhas (`PBKDF2-SHA256`).
+* **Armazenamento Local (IndexedDB):** Todos os dados são persistidos no banco `FTL-Financeiro` no navegador, garantindo rapidez e funcionamento offline. A camada de persistência é abstraída pela interface `IRepositorioDados`, facilitando uma futura transição para API REST.
+* **Backup e Restauração em JSON:** Exportação da base completa em formato `.json` — ideal para salvar em nuvem (Google Drive, OneDrive, Dropbox) — e restauração integral do banco a partir de um arquivo de backup.
 
 ---
 
 ## Tecnologias Utilizadas
 
-* **Front-end:** Vue 3 (Composition API / `defineComponent`) + TypeScript
-* **Build Tool:** Vite
-* **Gerenciamento de Estado:** Vuex
-* **Estilização e Layout:** HTML5, CSS3 e Bootstrap (Dark Theme)
-* **Persistência e Backup:** IndexedDB + Exportação/Importação JSON
+* **Front-end:** Vue 3 (`^3.5.13` — Composition API / `defineComponent`) + TypeScript (`~5.8.3`)
+* **Roteamento e Estado:** Vue Router (`^4.5.1`) + Vuex (`^4.1.0`)
+* **Interface e Ícones:** Bootstrap (`^5.3.6` — Dark Theme) + Bootstrap Icons (`^1.13.1`)
+* **Gráficos:** Chart.js
+* **Build e Qualidade:** Vite (`^6.3.5`), `vue-tsc` (`^2.2.8`) e ESLint (`^9.26.0`)
+* **Persistência e Backup:** IndexedDB (`FTL-Financeiro`) + Exportação/Importação JSON
+
+---
+
+## Estrutura de Navegação e Pastas
+
+```text
+├── Dashboard                # Visão geral, resumo por corretora, evolução e rentabilidade anual
+├── Listas
+│   ├── Corretora            # CRUD de corretoras e bancos
+│   ├── Moeda                # CRUD de moedas
+│   ├── Papel                # CRUD de ativos/tickers
+│   └── Tipo de Investimento # CRUD de categorias de ativos
+└── Investimentos            # Posição consolidada, caixa, movimentações, eventos de cotas e atualização em lote
+```
+
+### Arquitetura Principal (`src/`)
+```text
+src/
+├── hooks/        # Hooks globais (ex.: notificações)
+├── interfaces/   # Contratos TypeScript (IInvestimento, IMovimento, IRepositorioDados, etc.)
+├── router/       # Definição das rotas da SPA
+├── services/     # banco.ts (IndexedDB), estrutura.ts, calculos.ts, funcoes.ts e criptografia.ts
+├── store/        # Vuex store e módulos por entidade
+├── utils/        # Helpers puros (ex.: rentabilidadeAnual.ts)
+├── views/        # Páginas principais (DashBoard, Investimentos e Listas)
+└── components/   # Formulários, listagens, gráficos e modais operacionais
+```
 
 ---
 
@@ -53,24 +85,11 @@ Aplicação web *Single Page Application* (SPA) desenvolvida para controle pesso
 * Node.js (v18 ou superior)
 * npm ou yarn
 
----
-
-## Estrutura de Navegação
-```bash
-├── Dashboard                # Visão geral, resumo por corretora e evolução por fechamento
-├── Listas
-│   ├── Corretora            # CRUD de corretoras e bancos
-│   ├── Moeda                # CRUD de moedas
-│   ├── Papel                # CRUD de ativos/tickers
-│   └── Tipo de Investimento # CRUD de categorias de ativos
-└── Investimentos            # Posição consolidada, caixa, movimentações e atualização em lote
-```
-
-### Instalação e Execução
+### Instalação e Scripts
 
 ```bash
 # 1. Clone o repositório
-git clone [https://github.com/Fabiano-Lages/ControleFinanceiro.git](https://github.com/Fabiano-Lages/ControleFinanceiro)
+git clone https://github.com/Fabiano-Lages/ControleFinanceiro.git
 
 # 2. Acesse a pasta do projeto
 cd ControleFinanceiro
@@ -78,9 +97,15 @@ cd ControleFinanceiro
 # 3. Instale as dependências
 npm install
 
-# 4. Inicie o servidor de desenvolvimento
+# 4. Inicie o servidor de desenvolvimento (porta 5173)
 npm run dev
 ```
+
+Outros scripts disponíveis:
+* `npm run build` — Executa a checagem de tipos (`vue-tsc -b`) e gera o build de produção (`vite build`).
+* `npm run preview` — Sobe um servidor local para testar o build gerado.
+
+---
 
 ## Autor
 

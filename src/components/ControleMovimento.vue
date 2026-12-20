@@ -36,6 +36,24 @@
       >
          <i class="bi bi-arrow-clockwise"></i>
       </button>
+      <button
+         type="button"
+         class="btn btn-outline-info"
+         title="Desdobramento (Split)"
+         :disabled="!possuiSelecao || !controlePorCota"
+         @click="emitir('desdobramento')"
+      >
+         <i class="bi bi-arrows-expand"></i>
+      </button>
+      <button
+         type="button"
+         class="btn btn-outline-warning"
+         title="Grupamento (Inplit)"
+         :disabled="!possuiSelecao || !controlePorCota"
+         @click="emitir('grupamento')"
+      >
+         <i class="bi bi-arrows-collapse"></i>
+      </button>
    </div>
 </template>
 
@@ -52,11 +70,15 @@
          possuiInvestimentos: {
             type: Boolean,
             default: false
+         },
+         controlePorCota: {
+            type: Boolean,
+            default: false
          }
       },
-      emits: ["novaMovimentacao", "listarMovimentos", "listarCotacoes", "atualizarLote"],
+      emits: ["novaMovimentacao", "listarMovimentos", "listarCotacoes", "atualizarLote", "desdobramento", "grupamento"],
       setup(_props, { emit }) {
-         const emitir = (evento: "novaMovimentacao" | "listarMovimentos" | "listarCotacoes" | "atualizarLote"): void => {
+         const emitir = (evento: "novaMovimentacao" | "listarMovimentos" | "listarCotacoes" | "atualizarLote" | "desdobramento" | "grupamento"): void => {
             emit(evento);
          };
 

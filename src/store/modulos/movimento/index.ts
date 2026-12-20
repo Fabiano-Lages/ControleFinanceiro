@@ -18,6 +18,15 @@ export interface IDadosNovoMovimento {
    nomePapel: string;
 }
 
+export interface IDadosEventoCotas {
+   idInvestimento: number;
+   tipo: 'D' | 'G';
+   data: string;
+   de: number;
+   para: number;
+   descricao: string;
+}
+
 const tabela = "movimento";
 
 export const movimento: Module<IEstadoMovimento, IEstado> = {
@@ -190,6 +199,108 @@ export const movimento: Module<IEstadoMovimento, IEstado> = {
                sucesso: false,
                bloqueado: false,
                mensagem: "Ocorreu um erro ao excluir a movimentação."
+            };
+         }
+
+         return resultado;
+      },
+      async [acaoMovimento.EVENTO_COTAS](context, payload: IDadosEventoCotas): Promise<IResultadoExclusao> {
+         let resultado: IResultadoExclusao = { sucesso: false };
+
+         try {
+            const inv = context.rootState.investimento.investimentos.find(
+               (item) => item.id === payload.idInvestimento
+            );
+
+            if (!inv) {
+               resultado = {
+                  sucesso: false,
+                  bloqueado: true,
+                  mensagem: "Investimento não encontrado."
+               };
+            } else if (inv.quantidade <= 0) {
+               resultado = {
+                  sucesso: false,
+                  bloqueado: true,
+                  mensagem: "Não há quantidade de cotas para aplicar o evento."
+               };
+            } else if (payload.de <= 0 || payload.para <= 0) {
+               resultado = {
+                  sucesso: false,
+                  bloqueado: true,
+                  mensagem: "Os valores da proporção devem ser maiores que zero."
+               };
+            } else if (payload.tipo === 'D' && payload.para <= payload.de) {
+               resultado = {
+                  sucesso: false,
+                  bloqueado: true,
+                  mensagem: "No desdobramento (split), o valor 'Para' deve ser maior que 'De'."
+               };
+            } else if (payload.tipo === 'G' && payload.de <= payload.para) {
+               resultado = {
+                  sucesso: false,
+                  bloqueado: true,
+                  mensagem: "No grupamento (inplit), o valor 'De' deve ser maior que 'Para'."
+               };
+            } else {
+               const fator = payload.para / payload.de;
+               const novaQuantidade = arredondar(inv.quantidade * fator, 6);
+               const novoCustoMedio = novaQuantidade > 0 ? arredondar(inv.valorInvestido / novaQuantidade, 6) : 0;
+               const novoValorUnitarioLocal = inv.valorUnitarioLocal > 0
+                  ? arredondar(inv.valorUnitarioLocal / fator, 4)
+                  : 0;
+               const novoValorLocal = arredondar(novaQuantidade * novoValorUnitarioLocal, 2);
+               const taxa = inv.taxa > 0 ? inv.taxa : 1;
+               const novoValorReal = arredondar(novoValorLocal * taxa, 2);
+               const idUsuario = inv.idUsuario || context.rootState.login.usuario?.id || 0;
+               const rotuloPadrao = payload.tipo === 'D' ? 'Desdobramento' : 'Grupamento';
+               const descricaoFinal = payload.descricao.trim() !== ''
+                  ? payload.descricao.trim()
+                  : `${rotuloPadrao} ${payload.de}:${payload.para}`;
+
+               const novoMovimento: Omit<IMovimento, 'id'> = {
+                  idInvestimento: inv.id,
+                  idUsuario,
+                  data: payload.data,
+                  tipo: payload.tipo,
+                  valor: 0,
+                  quantidade: novaQuantidade,
+                  total: 0,
+                  descricao: descricaoFinal,
+                  proporcaoDe: payload.de,
+                  proporcaoPara: payload.para
+               };
+
+               const idMovimento = await banco.addData(tabela, novoMovimento);
+               context.commit(mutacaoMovimento.ADICIONA, { ...novoMovimento, id: idMovimento });
+
+               await context.dispatch(acaoInvestimento.ALTERA, {
+                  ...inv,
+                  idUsuario,
+                  quantidade: novaQuantidade,
+                  custoMedio: novoCustoMedio,
+                  valorUnitarioLocal: novoValorUnitarioLocal,
+                  valorLocal: novoValorLocal,
+                  valorReal: novoValorReal
+               });
+
+               const possuiHistorico = (context.rootState.historicoPreco.historicoPrecos || []).some(
+                  (h) => h.idInvestimento === inv.id
+               );
+
+               resultado = {
+                  sucesso: true,
+                  mensagem: possuiHistorico
+                     ? "Evento registrado! Este ativo possui histórico de cotações anteriores; lance uma atualização em lote para atualizar o preço unitário."
+                     : undefined
+               };
+            }
+         } catch (error) {
+            console.error("Erro ao registrar desdobramento/grupamento: ", error);
+            resultado = {
+               sucesso: false,
+               bloqueado: false,
+               mensagem: "Ocorreu um erro ao registrar o evento de cotas."
             };
          }
 
