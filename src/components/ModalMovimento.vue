@@ -34,7 +34,6 @@
                   <CampoDecimal
                      id="mov-qtd"
                      :step="1"
-                     :min="0.000001"
                      :nCasas="6"
                      v-model.number="form.quantidade"
                      @update:modelValue="recalcularTotal"
@@ -48,7 +47,7 @@
                   <CampoDecimal
                      id="mov-valor"
                      :step="0.01"
-                     :min="0.0001"
+                     :min="0.0000"
                      :nCasas="4"
                      v-model.number="form.valor"
                      @update:modelValue="recalcularTotal"
@@ -60,7 +59,7 @@
                   <CampoDecimal 
                      id="mov-total"
                      :step="0.01"
-                     :min="0.01"
+                     :min="0.00"
                      v-model.number="form.total" 
                      @update:modelValue="recalcularUnitario" 
                      required
