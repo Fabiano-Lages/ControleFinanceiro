@@ -59,11 +59,20 @@ export const obterDataHoje = (): string => {
 export const formatarDataBR = (dataIso: string): string => {
    let resultado = dataIso;
    if (dataIso && dataIso.includes('-')) {
-      const partes = dataIso.split('-');
-      if (partes.length === 3) {
-         resultado = `${partes[2]}/${partes[1]}/${partes[0]}`;
-      }
+      try {
+         resultado = new Date(dataIso).toLocaleDateString('pt-BR');
+      } catch (error) {
+         console.log(error);
+         const partes = dataIso.split('-');
+         if (partes.length === 3) {
+            const ano = partes[0];
+            const mes = partes[1];
+            const dia = partes[2].substring(0, 2);
+            resultado = `${dia}/${mes}/${ano}`;
+         }
+      }        
    }
+
    return resultado;
 };
 
