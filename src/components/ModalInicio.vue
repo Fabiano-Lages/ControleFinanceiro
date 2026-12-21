@@ -12,6 +12,7 @@
             @alterar-modo="alternarModo"
             @abrir-seletor-backup="abrirSeletorBackup"
             @usuario-conectado="usuarioConectado"
+            :bancoVazio="bancoVazio"
          />
          
          <ModalCadastro 
@@ -31,6 +32,12 @@
 
    export default defineComponent({
       name: "ModalInicio",
+      props: {
+         bancoVazio: {
+            type: Boolean,
+            default: false
+         }
+      },
       components: {
          ModalLogin,
          ModalCadastro

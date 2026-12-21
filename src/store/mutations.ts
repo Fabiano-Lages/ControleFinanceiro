@@ -66,3 +66,10 @@ export const mutacaoUsuario = {
    LOGIN : "LOGIN",
    DESLOGAR : "DESLOGAR"
 };
+
+export const mutacaoChave = {
+   LISTA: "LISTA_CHAVE",
+   ADICIONA: "ADICIONA_CHAVE",
+   ALTERA: "ALTERA_CHAVE",
+   EXCLUI: "EXCLUI_CHAVE"
+};

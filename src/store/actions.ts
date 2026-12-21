@@ -70,3 +70,10 @@ export const acaoUsuario = {
    CONECTA : "CONECTA",
    DESCONECTA: "DESCONECTA"
 };
+
+export const acaoChave = {
+   ADICIONA : "ADICIONAR_CHAVE",
+   LISTA : "LISTAR_CHAVE",
+   ALTERA: "ALTERAR_CHAVE",
+   EXCLUI: "EXCLUIR_CHAVE"
+};

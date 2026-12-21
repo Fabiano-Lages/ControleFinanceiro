@@ -22,6 +22,7 @@
          v-if="!usuario" 
          @abrir-seletor-backup = "abrirSeletorBackup"
          @usuario-conectado="usuarioConectado"
+         :bancoVazio="bancoVazio"
       />
 
       <ModalRestaurarBanco
@@ -33,7 +34,7 @@
 </template>
 
 <script lang="ts">
-   import { defineComponent, computed, ref } from "vue";
+   import { defineComponent, computed, ref, onMounted } from "vue";
    import { useStore } from "./store/index.ts";
    import CabecalhoSite from "./components/CabecalhoSite.vue";
    import MenuSite from "./components/MenuSite.vue";
@@ -41,6 +42,8 @@
    import ModalInicio from "./components/ModalInicio.vue";
    import ModalRestaurarBanco from "./components/ModalRestaurarBanco.vue";
    import ModalTrocarSenha from "./components/ModalTrocarSenha.vue";
+   import { banco } from './services/banco.ts';
+   import { acaoBanco } from './store/actions.ts';
 
    export default defineComponent({
       name: "App",
@@ -57,6 +60,15 @@
          const usuario = computed(() => store.state.login.usuario);
          const exibirModalRestaurar = ref(false);
          const exibirModalSenha = ref(false);
+         const bancoVazio = ref(false);
+
+         const verificarBancoVazio = async (): Promise<void> => {
+            bancoVazio.value = await store.dispatch(acaoBanco.BANCO_VAZIO);
+         };
+
+         onMounted(() => {
+            verificarBancoVazio();
+         });
 
          const abrirSeletorBackup = () => {
             exibirModalRestaurar.value = true;
@@ -65,8 +77,13 @@
          const usuarioConectado = () => {
          };
 
-         const reccaregaBanco = () => {
-
+         const reccaregaBanco = async () => {
+            try {
+               await banco.iniciaBanco();
+               bancoVazio.value = false;
+            } catch(error) {
+               console.error('Erro ao inicializar o banco de dados:', error);
+            }
          };
 
          return({
@@ -75,7 +92,8 @@
             reccaregaBanco,
             usuarioConectado,
             exibirModalRestaurar,
-            exibirModalSenha
+            exibirModalSenha,
+            bancoVazio
          });
       }
    });

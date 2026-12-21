@@ -5,7 +5,7 @@
      :step="step"
      :min="min"
      :max="max"
-     class="form-control text-end"
+     class="form-control form-control-sm text-end"
      :value="textoFormatado"
      @input="aoDigitar"
      @blur="aoSair"

@@ -7,28 +7,13 @@
          </div>
 
          <form @submit.prevent="salvarLote">
-            <div class="row g-3 mb-3 align-items-end">
-               <div class="col-md-3">
-                  <label for="lote-data" class="form-label">Data de Referência:</label>
-                  <input id="lote-data" type="date" class="form-control" v-model="dataReferencia" required />
-               </div>
-
-               <div v-for="cot in cotacoesEditaveis" :key="cot.idMoeda" class="col-md-3">
-                  <label :for="`taxa-${cot.idMoeda}`" class="form-label">
-                     Cotação {{ cot.nomeMoeda }} (em R$):
-                  </label>
-                  <input
-                     :id="`taxa-${cot.idMoeda}`"
-                     type="number"
-                     step="0.0001"
-                     min="0.0001"
-                     class="form-control"
-                     v-model.number="cot.taxa"
-                     :disabled="cot.ehReal"
-                     required
-                  />
-               </div>
-            </div>
+            <ControleCotacoesLote
+               :cotacoes-editaveis="cotacoesEditaveis"
+               :data-referencia="dataReferencia"
+               :carregando-cotacoes="carregandoCotacoes"
+               @atualizarCotacoesOnline="atualizarCotacoesOnline"
+               @update:dataReferencia="atualizaDataReferencia"
+            />
 
             <div class="form-check mb-2">
                <input id="incluir-zerados" type="checkbox" class="form-check-input" v-model="mostrarZerados" />
@@ -56,30 +41,15 @@
                            Nenhum investimento ativo para atualizar.
                         </td>
                      </tr>
-                     <tr v-for="linha in linhasVisiveis" :key="linha.idInvestimento">
-                        <td>{{ linha.nomeCorretora }}</td>
-                        <td>{{ linha.nomePapel }}</td>
-                        <td>{{ linha.nomeMoeda }}</td>
-                        <td class="text-end">{{ formatarNumero(linha.quantidade, 2) }}</td>
-                        <td>
-                           <input
-                              type="number"
-                              step="0.0001"
-                              min="0"
-                              class="form-control form-control-sm text-end"
-                              v-model.number="linha.valorUnitarioLocal"
-                              required
-                           />
-                        </td>
-                        <td class="text-end">{{ formatarNumero(calcularValorLocal(linha), 2) }}</td>
-                        <td class="text-end">{{ formatarNumero(calcularValorReal(linha), 2) }}</td>
-                        <td class="text-end" :class="classeValor(calcularPrevia(linha).diferenca)">
-                           {{ formatarNumero(calcularPrevia(linha).diferenca, 2) }}
-                        </td>
-                        <td class="text-end" :class="classeValor(calcularPrevia(linha).percentual)">
-                           {{ formatarPercentual(calcularPrevia(linha).percentual) }}
-                        </td>
-                     </tr>
+                     <RegistroInvestimentoLote
+                        v-else
+                        v-for="linha in linhasVisiveis"
+                        :key="linha.idInvestimento"
+                        :linha="linha"
+                        :cotacoes-editaveis="cotacoesEditaveis"
+                        :data-referencia="dataReferencia"
+                        @atualizaValorLocal="atualizaValorLocal"
+                     />
                   </tbody>
                </table>
             </div>
@@ -100,40 +70,46 @@
    import { useStore } from "../store/index.ts";
    import {
       arredondar,
-      calcularVariacaoPeriodo,
       ehMoedaReal,
       formatarNumero,
       formatarPercentual,
       obterDataHoje,
       ordenarPorDataAsc
    } from "../services/calculos.ts";
+   import { buscarCotacoesMoedas, buscarCotacoesB3, buscarCotacoesEUA } from "../services/cotacoes.ts";
    import { acaoHistoricoPreco } from "../store/actions.ts";
    import { mensagem } from "../services/funcoes.ts";
-
-   interface ILinhaLote {
-      idInvestimento: number;
-      idMoeda: number;
-      nomeCorretora: string;
-      nomePapel: string;
-      nomeMoeda: string;
-      quantidade: number;
-      valorUnitarioLocal: number;
-   }
-
-   interface ICotacaoEditavel {
-      idMoeda: number;
-      nomeMoeda: string;
-      ehReal: boolean;
-      taxa: number;
-   }
+   import { ILinhaLote } from "../interfaces/ILinhaLote.ts";
+   import { ICotacaoEditavel } from "../interfaces/ICotacaoEditavel.ts";
+   import { IPrecoInvestimento } from "../interfaces/IPrecoInvestimento.ts";
+   import ControleCotacoesLote from "./ControleCotacoesLote.vue";
+   import RegistroInvestimentoLote from "./RegistroInvestimentoLote.vue";
 
    export default defineComponent({
       name: "ModalAtualizacaoLote",
       emits: ["fechar", "salvo"],
+      components: {
+         ControleCotacoesLote,
+         RegistroInvestimentoLote
+      },
       setup(_props, { emit }) {
          const store = useStore();
          const dataReferencia = ref(obterDataHoje());
          const mostrarZerados = ref(false);
+         const tiposComCota = computed(() => store.state.tipoInvestimento.tipoInvestimentos.filter((i) => i.controlePorCota).map((i) => i.id));
+         const idMoedaBR = computed(() => store.state.moeda.moedas.find((m) => m.nome.indexOf("Real") > -1 || m.nome.indexOf("BRL") >-1)?.id);
+         const papeis = computed(() => store.state.papel.papeis);
+         const tickerBR = computed(() => 
+            store.state.investimento.investimentos
+               .filter((i) => tiposComCota.value.includes(i.idTipoInvestimento) && i.idMoeda == idMoedaBR.value)
+               .map(i => i.idPapel)
+         );
+         const tickerUS = computed(() => 
+            store.state.investimento.investimentos
+               .filter((i) => tiposComCota.value.includes(i.idTipoInvestimento) && i.idMoeda != idMoedaBR.value)
+               .map(i => i.idPapel)
+         );
+         const carregandoCotacoes = ref(false);
 
          const moedasUsadasIds = Array.from(
             new Set(store.state.investimento.investimentos.map((inv) => inv.idMoeda))
@@ -146,6 +122,7 @@
                const moedaObj = store.state.moeda.moedas.find((m) => m.id === idMoeda);
                const nomeMoeda = moedaObj ? moedaObj.nome : `Moeda ${idMoeda}`;
                const isReal = ehMoedaReal(nomeMoeda);
+
                const cotsMoeda = cotacoesHistorico.filter((c) => c.idMoeda === idMoeda);
                const ultimaCotacao = cotsMoeda.length > 0 ? cotsMoeda[cotsMoeda.length - 1].taxa : 1;
                const invMoeda = store.state.investimento.investimentos.find(
@@ -165,7 +142,7 @@
          const linhas = reactive<ILinhaLote[]>(
             store.state.investimento.investimentos.map((inv) => {
                const corr = store.state.corretora.corretoras.find((c) => c.id === inv.idCorretora);
-               const papel = store.state.papel.papeis.find((p) => p.id === inv.idPapel);
+               const papel = papeis.value.find((p) => p.id === inv.idPapel);
                const moeda = store.state.moeda.moedas.find((m) => m.id === inv.idMoeda);
 
                return {
@@ -184,57 +161,71 @@
             linhas.filter((l) => mostrarZerados.value || l.quantidade > 0)
          );
 
-         const obterTaxaMoeda = (idMoeda: number): number => {
-            const cot = cotacoesEditaveis.find((c) => c.idMoeda === idMoeda);
-            return cot && cot.taxa > 0 ? cot.taxa : 1;
-         };
-
-         const calcularValorLocal = (linha: ILinhaLote): number =>
-            arredondar(linha.quantidade * (linha.valorUnitarioLocal || 0), 2);
-
-         const calcularValorReal = (linha: ILinhaLote): number =>
-            arredondar(calcularValorLocal(linha) * obterTaxaMoeda(linha.idMoeda), 2);
-
-         const calcularPrevia = (linha: ILinhaLote) => {
-            const taxa = obterTaxaMoeda(linha.idMoeda);
-            const valorReal = calcularValorReal(linha);
-            const historicos = ordenarPorDataAsc(
-               (store.state.historicoPreco.historicoPrecos || []).filter(
-                  (h) => h.idInvestimento === linha.idInvestimento && h.data < dataReferencia.value
-               )
-            );
-            const anterior = historicos.length > 0 ? historicos[historicos.length - 1] : undefined;
-            const movimentosInv = (store.state.movimento.movimentos || []).filter(
-               (m) => m.idInvestimento === linha.idInvestimento
-            );
-
-            const cotacoesMoeda = (store.state.historicoPreco.historicoCotacoes || [])
-               .filter((c) => c.idMoeda === linha.idMoeda && c.data !== dataReferencia.value)
-               .map((c) => ({ data: c.data, taxa: c.taxa }));
-            cotacoesMoeda.push({ data: dataReferencia.value, taxa });
-
-            return calcularVariacaoPeriodo(
-               valorReal,
-               anterior,
-               movimentosInv,
-               dataReferencia.value,
-               cotacoesMoeda,
-               taxa
-            );
-         };
-
-         const classeValor = (valor: number): string => {
-            let classe = '';
-            if (valor > 0) {
-               classe = 'text-success fw-semibold';
-            } else if (valor < 0) {
-               classe = 'text-danger fw-semibold';
-            }
-            return classe;
-         };
-
          const fechar = (): void => {
             emit("fechar");
+         };
+
+         const atualizarCotacoesOnline = async (): Promise<void> => {
+            if (carregandoCotacoes.value) return;
+            carregandoCotacoes.value = true;
+
+            try {
+               const siglasMoedas = cotacoesEditaveis
+                  .filter((i) => !i.ehReal)
+                  .map((i) => i.nomeMoeda.split("-")[0].trim().toUpperCase());
+
+               const idsB3 = new Set(tickerBR.value);
+               const idsUS = new Set(tickerUS.value);
+
+               const tickersB3 = papeis.value
+                  .filter((p) => idsB3.has(p.id))
+                  .map((p) => p.nome.split("-")[0].trim().toUpperCase());
+
+               const tickersUS = papeis.value
+                  .filter((p) => idsUS.has(p.id))
+                  .map((p) => p.nome.split("-")[0].trim().toUpperCase());
+
+               const [cotacoes, cotacoesBR, cotacoesUS] = await Promise.all([
+                  buscarCotacoesMoedas(siglasMoedas),
+                  buscarCotacoesB3(tickersB3),
+                  buscarCotacoesEUA(tickersUS)
+               ]);
+
+               cotacoesEditaveis
+                  .filter((i) => !i.ehReal)
+                  .forEach((item) => {
+                     const sigla = item.nomeMoeda.split("-")[0].trim().toUpperCase();
+                     const moeda = cotacoes[sigla];
+                     if (moeda && moeda.preco !== null) {
+                        item.taxa = arredondar(moeda.preco, 4);
+                     }
+                  });
+
+               linhasVisiveis.value.forEach((ln) => {
+                  const ticker = ln.nomePapel.split("-")[0].trim().toUpperCase();
+                  const ehBrasil = ln.idMoeda === idMoedaBR.value;
+                  const resultado = ehBrasil ? cotacoesBR[ticker] : cotacoesUS[ticker];
+
+                  if (resultado && resultado.preco !== null) {
+                     ln.valorUnitarioLocal = arredondar(resultado.preco, 4);
+                  }
+               });
+
+               mensagem("Sucesso", "Cotações online", "Cotações carregadas! Revise os valores antes de salvar o lote.");
+            } finally {
+               carregandoCotacoes.value = false;
+            }
+         };
+
+         const atualizaValorLocal = (preco: IPrecoInvestimento): void => {
+            const linha = linhas.find((l) => l.idInvestimento === preco.idInvestimento);
+            if (linha) {
+               linha.valorUnitarioLocal = preco.valorUnitarioLocal;
+            }
+         };
+
+         const atualizaDataReferencia = (novaData: string): void => {
+            dataReferencia.value = novaData;
          };
 
          const salvarLote = async (): Promise<void> => {
@@ -246,36 +237,36 @@
                   cotacoesMoedas: cotacoesEditaveis.map((c) => ({
                      idMoeda: c.idMoeda,
                      taxa: c.ehReal ? 1 : c.taxa
-                  })),
+                  })),   
                   itens: linhasVisiveis.value.map((l) => ({
                      idInvestimento: l.idInvestimento,
                      idMoeda: l.idMoeda,
                      valorUnitarioLocal: l.valorUnitarioLocal
-                  }))
-               });
+                  }))   
+               });   
 
                if (resultado.sucesso) {
                   mensagem("Sucesso", "Cotações atualizadas", "Histórico de preços e patrimônio atualizados em lote!");
                   emit("salvo");
                } else {
                   mensagem("Falha", "Erro ao atualizar lote", resultado.mensagem || "Erro ao salvar cotações.");
-               }
-            }
-         };
+               }   
+            }   
+         };   
 
          return {
             dataReferencia,
             mostrarZerados,
             cotacoesEditaveis,
             linhasVisiveis,
-            calcularValorLocal,
-            calcularValorReal,
-            calcularPrevia,
-            classeValor,
             formatarNumero,
             formatarPercentual,
             fechar,
-            salvarLote
+            atualizarCotacoesOnline,
+            salvarLote,
+            carregandoCotacoes,
+            atualizaValorLocal,
+            atualizaDataReferencia
          };
       }
    });

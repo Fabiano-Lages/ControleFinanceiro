@@ -44,7 +44,7 @@ const valorCorresponde = (atual: unknown, esperado: string | number): boolean =>
 export const banco  = {
    db : null as null | IDBDatabase,
    nomeBanco: "FTL-Financeiro" as string,
-   versaoBanco: 5,
+   versaoBanco: 6,
    _inicializando: null as null | Promise<void>,
    iniciaBanco: function() : Promise<void> {
       if (this.db) {

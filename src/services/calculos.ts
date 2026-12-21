@@ -43,7 +43,7 @@ export const arredondar = (valor: number, casas: number = 2): number => {
 
 export const ehMoedaReal = (nomeMoeda: string): boolean => {
    const normalizado = nomeMoeda.trim().toLowerCase();
-   const resultado = normalizado === 'real' || normalizado === 'reais' || normalizado === 'brl' || normalizado === 'r$';
+   const resultado = normalizado.indexOf('real') > -1 || normalizado.indexOf('reais') > -1 || normalizado.indexOf('brl') > -1 || normalizado.indexOf('r$') > -1;
    return resultado;
 };
 

@@ -430,11 +430,11 @@
    }
 
    .controle {
-      width: 95%;
+      width: 97%;
       display: flex;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 16px;
+      gap: 5px;
       margin: auto;
       position: sticky;
       top: 0;

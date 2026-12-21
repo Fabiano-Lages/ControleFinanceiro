@@ -55,33 +55,28 @@
 </template>
 
 <script lang="ts">
-   import { defineComponent, reactive, ref, onMounted } from "vue";
+   import { defineComponent, reactive } from "vue";
    import { useStore } from "../store/index.ts";
    import { mensagem } from "../services/funcoes.ts";
-   import { acaoUsuario, acaoBanco } from "../store/actions.ts";
+   import { acaoUsuario } from "../store/actions.ts";
    import { IUsuario } from "../interfaces/IUsuario.ts";
 
    export default defineComponent({
       name: "ModalLogin",
       props: {
-         login: String
+         login: String,
+         bancoVazio: {
+            type: Boolean,
+            default: false
+         }
       },
       emits: ["alterarModo", "abrirSeletorBackup", "usuarioConectado"], 
       setup(props, {emit}) {
          const store = useStore();
-         const bancoVazio = ref(false);
 
          const formLogin = reactive({
             login: props.login,
             senha: ""
-         });
-
-         const verificarBancoVazio = async (): Promise<void> => {
-            bancoVazio.value = await store.dispatch(acaoBanco.BANCO_VAZIO);
-         };
-
-         onMounted(() => {
-            verificarBancoVazio();
          });
 
          const alternarModo = (paraCadastro: boolean): void => {
@@ -109,8 +104,7 @@
             formLogin,
             alternarModo,
             entrar,
-            abrirSeletorBackup,
-            bancoVazio
+            abrirSeletorBackup
          };
       }
    });

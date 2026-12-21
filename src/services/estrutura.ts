@@ -65,5 +65,10 @@ export const estrutura = [
       tabela: "usuario",
       campos: ["nome", "login", "email", "senha"],
       indices: ["nome", "login", "email"]
+   },
+   {
+      tabela: "chave",
+      campos: ["nome", "valor"],
+      indices: ["nome"]
    }
 ] as IEstrutura[];
