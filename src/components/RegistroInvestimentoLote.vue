@@ -1,9 +1,15 @@
 <template>
     <tr>
         <td>{{ linha.nomeCorretora }}</td>
-        <td>{{ linha.nomePapel }}</td>
-        <td>{{ linha.nomeMoeda }}</td>
+        <td class="papel">{{ linha.nomePapel }}</td>
+        <td>{{ nomeMoeda }}</td>
         <td class="text-end">{{ formatarNumero(linha.quantidade, 2) }}</td>
+        <td class="text-end">
+            {{ valorUnitario }}
+            <i v-if="positivo" class="bi bi-arrow-up positivo"></i>
+            <i v-else-if="negativo" class="bi bi-arrow-down negativo"></i>
+            <i v-else class="bi bi-dash neutro"></i>
+        </td>
         <td>
             <CampoDecimal
                 v-model.number="valorUnitarioLocal"
@@ -16,10 +22,10 @@
         </td>
         <td class="text-end">{{ formatarNumero(calcularValorLocal(linha), 2) }}</td>
         <td class="text-end">{{ formatarNumero(calcularValorReal(linha), 2) }}</td>
-        <td class="text-end" :class="classeValor(calcularPrevia(linha).diferenca)">
+        <td class="text-end diferenca" :class="classeValor(calcularPrevia(linha).diferenca)">
             {{ formatarNumero(calcularPrevia(linha).diferenca, 2) }}
         </td>
-        <td class="text-end" :class="classeValor(calcularPrevia(linha).percentual)">
+        <td class="text-end percDiferenca" :class="classeValor(calcularPrevia(linha).percentual)">
             {{ formatarPercentual(calcularPrevia(linha).percentual) }}
         </td>
     </tr>
@@ -63,6 +69,14 @@
         setup(props, { emit }) {
             const store = useStore();
             const valorUnitarioLocal = ref(props.linha.valorUnitarioLocal || 0);
+            const valorUnitario = formatarNumero(props.linha.valorUnitarioLocal || 0, 4);
+            const nomeMoeda = ref(props.linha.nomeMoeda || '');
+            const positivo = ref(false);
+            const negativo = ref(false);
+
+            if(nomeMoeda.value.indexOf('-') > -1) {
+                nomeMoeda.value = nomeMoeda.value.split('-')[1].trim();
+            }
 
             const calcularValorLocal = (linha: ILinhaLote): number =>
                 arredondar(linha.quantidade * (linha.valorUnitarioLocal || 0), 2);
@@ -114,6 +128,8 @@
             };
 
             const mudaValorLocal = (): void => {
+                positivo.value = valorUnitarioLocal.value > Number(valorUnitario.replace(',', '.'));
+                negativo.value = valorUnitarioLocal.value < Number(valorUnitario.replace(',', '.'));
                 emit("atualizaValorLocal", { 
                     idInvestimento: props.linha.idInvestimento, 
                     valorUnitarioLocal: valorUnitarioLocal.value 
@@ -127,12 +143,38 @@
                 formatarNumero,
                 formatarPercentual,
                 valorUnitarioLocal,
+                valorUnitario,
+                nomeMoeda,
                 classeValor,
-                mudaValorLocal
+                mudaValorLocal,
+                positivo,
+                negativo
             });
         }
     });
 </script>
 
 <style scoped>
+    .positivo {
+        color: green;
+    }
+    .negativo {
+        color: red;
+    }
+    .neutro {
+        color: gray;
+    }
+    .papel {
+        width: 150px;
+    }
+    .diferenca {
+        width: 90px;   
+        min-width: 90px;
+        max-width: 90px;
+    }
+    .percDiferenca {
+        width: 50px;
+        min-width: 50px;
+        max-width: 50px;
+    }
 </style>

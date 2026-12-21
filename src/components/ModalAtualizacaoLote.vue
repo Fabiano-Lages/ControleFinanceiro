@@ -28,7 +28,8 @@
                         <th>Papel</th>
                         <th>Moeda</th>
                         <th class="text-end">Qtd.</th>
-                        <th class="text-end" style="width: 145px;">Vl. Un. Local</th>
+                        <th class="text-end">Vl. Un. loc. Inicial</th>
+                        <th class="text-end" style="width: 145px;">Novo Valor Un. Local</th>
                         <th class="text-end">Valor Local</th>
                         <th class="text-end">Valor R$</th>
                         <th class="text-end">Dif. R$</th>
