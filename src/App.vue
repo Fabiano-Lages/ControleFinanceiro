@@ -3,6 +3,7 @@
       <CabecalhoSite 
          @abrir-seletor-backup = "abrirSeletorBackup"
          @abrir-trocar-senha="exibirModalSenha = true"
+         @abrir-configurar="exibirModalChave = true"
       />
       <div class="main">
          <MenuSite />
@@ -30,6 +31,11 @@
          @fechar="exibirModalRestaurar = false"
          @restaurado="reccaregaBanco"
       />
+
+      <ModalChave
+         v-if="exibirModalChave"
+         @fechar="exibirModalChave = false"
+      />
    </main>
 </template>
 
@@ -42,6 +48,7 @@
    import ModalInicio from "./components/ModalInicio.vue";
    import ModalRestaurarBanco from "./components/ModalRestaurarBanco.vue";
    import ModalTrocarSenha from "./components/ModalTrocarSenha.vue";
+   import ModalChave from "./components/ModalChave.vue";
    import { banco } from './services/banco.ts';
    import { acaoBanco } from './store/actions.ts';
 
@@ -53,13 +60,15 @@
          NotificacoesApp,
          ModalInicio,
          ModalRestaurarBanco,
-         ModalTrocarSenha
+         ModalTrocarSenha,
+         ModalChave
       },
       setup() {
          const store = useStore();
          const usuario = computed(() => store.state.login.usuario);
          const exibirModalRestaurar = ref(false);
          const exibirModalSenha = ref(false);
+         const exibirModalChave = ref(false);
          const bancoVazio = ref(false);
 
          const verificarBancoVazio = async (): Promise<void> => {
@@ -93,6 +102,7 @@
             usuarioConectado,
             exibirModalRestaurar,
             exibirModalSenha,
+            exibirModalChave,
             bancoVazio
          });
       }

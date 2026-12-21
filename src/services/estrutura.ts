@@ -68,7 +68,7 @@ export const estrutura = [
    },
    {
       tabela: "chave",
-      campos: ["nome", "valor"],
-      indices: ["nome"]
+      campos: ["nome", "valor", "idUsuario"],
+      indices: ["nome", "idUsuario"]
    }
 ] as IEstrutura[];

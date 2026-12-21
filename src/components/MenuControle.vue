@@ -21,7 +21,9 @@
                v-on:mouseout="reiniciaFechamento"
             >
                <li class="nav-item">
-                  <a class="nav-link text-start w-100" href="#">Configurar</a>
+                  <a class="nav-link text-start w-100" href="#" @click.prevent="abrirConfigurar">
+                     Configurar
+                  </a>
                </li>
                <li class="nav-item">
                   <a class="nav-link text-start w-100" href="#" @click.prevent="abrirTrocarSenha">
@@ -64,7 +66,7 @@
       props: {
          usuario: {} as PropType<IUsuario>
       },
-      emits: ["abrirSeletorBackup", "abrirTrocarSenha"],
+      emits: ["abrirSeletorBackup", "abrirTrocarSenha", "abrirConfigurar"],
       setup(_, {emit}) {
          const store = useStore();
          const exibeBanco = ref(false);
@@ -94,6 +96,11 @@
          const abrirTrocarSenha = (): void => {
             fecharMenu();
             emit("abrirTrocarSenha");
+         };
+
+         const abrirConfigurar = () => {
+            fecharMenu();
+            emit("abrirConfigurar");
          };
 
          const mostraMenu = () => {
@@ -127,6 +134,7 @@
             reiniciaFechamento,
             abrirSeletorBackup,
             abrirTrocarSenha,
+            abrirConfigurar,
             gerarBackup,
             sair
          });

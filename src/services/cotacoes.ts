@@ -1,3 +1,8 @@
+import { store } from "../store/index.ts";
+import { IChave } from "../interfaces/IChave.ts";
+import { acaoChave } from "../store/actions.ts";
+import { mensagem } from "./funcoes.ts";
+
 export interface IConfiguracaoApiCotacoes {
     tokenBrapi: string;
     tokenFinnhub: string;
@@ -45,23 +50,36 @@ function normalizarSimbolo(simbolo: string): string {
     return simbolo.trim().toUpperCase();
 }
 
-export function obterConfiguracaoApi(): IConfiguracaoApiCotacoes {
-    let config: IConfiguracaoApiCotacoes = {
-        tokenBrapi: '4R3Gpgyx3ddhtJYoJFeUBw',
-        tokenFinnhub: 'dcjlpf1r01ququqoqjb0dcjlpf1r01ququqoqjbg'
+export async function obterConfiguracaoApi(): Promise<IConfiguracaoApiCotacoes> {
+    const config: IConfiguracaoApiCotacoes = {
+        tokenBrapi: '',
+        tokenFinnhub: ''
     };
 
     try {
-        const salvo = localStorage.getItem(CHAVE_STORAGE_CONFIG);
-        if (salvo) {
-            const parsed = JSON.parse(salvo) as Partial<IConfiguracaoApiCotacoes>;
-            config = {
-                tokenBrapi: parsed.tokenBrapi?.trim() ?? '',
-                tokenFinnhub: parsed.tokenFinnhub?.trim() ?? ''
-            };
+        const lista : IChave[] = store.state.chave.chaves;
+
+        if(lista && lista.length == 0) {
+            await store.dispatch(acaoChave.LISTA);
+        }
+
+        if(lista && lista.length > 0) {
+            ["BRAPI", "FinnHub"].forEach(nome => {
+                const chave = lista.find(c => c.nome === nome);
+                if(chave) {
+                    switch(nome) {
+                        case "BRAPI":
+                            config.tokenBrapi = chave.valor.trim();
+                            break;
+                        case "FinnHub":
+                            config.tokenFinnhub = chave.valor.trim();
+                            break;
+                    }
+                }
+            });
         }
     } catch {
-        // Mantém configuração padrão vazia em caso de erro de leitura
+        mensagem("Falha", "Falha ao ler configurações da API", "Mantém configuração padrão vazia em caso de erro de leitura");
     }
 
     return config;
@@ -142,7 +160,7 @@ export async function buscarCotacoesB3(
 ): Promise<Record<string, IResultadoCotacao>> {
     const retorno: Record<string, IResultadoCotacao> = {};
     const unicos = Array.from(new Set(tickers.map(normalizarSimbolo).filter(Boolean)));
-    const tokenFinal = (token ?? obterConfiguracaoApi().tokenBrapi).trim();
+    const tokenFinal = (token ?? (await obterConfiguracaoApi()).tokenBrapi).trim();
 
     if (unicos.length > 0) {
         try {
@@ -189,7 +207,7 @@ export async function buscarCotacoesEUA(
 ): Promise<Record<string, IResultadoCotacao>> {
     const retorno: Record<string, IResultadoCotacao> = {};
     const unicos = Array.from(new Set(tickers.map(normalizarSimbolo).filter(Boolean)));
-    const tokenFinal = (token ?? obterConfiguracaoApi().tokenFinnhub).trim();
+    const tokenFinal = (token ?? (await obterConfiguracaoApi()).tokenFinnhub).trim();
 
     if (unicos.length > 0) {
         if (!tokenFinal) {
@@ -255,7 +273,7 @@ export async function buscarCotacoesLote(params: {
     tickersEUA: string[];
     config?: IConfiguracaoApiCotacoes;
 }): Promise<IRespostaLoteCotacoes> {
-    const cfg = params.config ?? obterConfiguracaoApi();
+    const cfg = params.config ?? await obterConfiguracaoApi();
 
     const [moedas, b3, eua] = await Promise.all([
         buscarCotacoesMoedas(params.moedas),

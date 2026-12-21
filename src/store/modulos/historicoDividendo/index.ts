@@ -39,7 +39,8 @@ export const historicoDividendo: Module<IEstadoHistoricoDividendo, IEstado> = {
    },
    actions: {
       async [acaoHistoricoDividendo.LISTA](context): Promise<void> {
-         const dividendos = (await banco.listaRegistros(tabelaDividendo)) as IHistoricoDividendo[];
+         const idUsuario = context.rootState.login.usuario?.id ?? 0;
+         const dividendos = (await banco.listaRegistrosPorUsuario<IHistoricoDividendo>(tabelaDividendo, idUsuario)) as IHistoricoDividendo[];
          context.commit(mutacaoHistoricoDividendo.LISTA_DIVIDENDO, dividendos);
       },
       async [acaoHistoricoDividendo.ADICIONA_DIVIDENDO](context, lancamento: Omit<IHistoricoDividendo, 'id'>): Promise<IResultadoExclusao> {

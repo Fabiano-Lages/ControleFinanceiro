@@ -38,7 +38,8 @@ export const investimento: Module<IEstadoInvestimento, IEstado> = {
    },
    actions: {
       async [acaoInvestimento.LISTA](context): Promise<void> {
-         const lista = (await banco.listaRegistros(tabela)) as IInvestimento[];
+         const idUsuario = context.rootState.login.usuario?.id ?? 0;
+         const lista = (await banco.listaRegistrosPorUsuario<IInvestimento>(tabela, idUsuario)) as IInvestimento[];
          context.commit(mutacaoInvestimento.LISTA, lista);
       },
       async [acaoInvestimento.ADICIONA](context, novoInvestimento: IInvestimento): Promise<boolean> {

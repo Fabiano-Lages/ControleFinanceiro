@@ -4,7 +4,7 @@ import { banco } from "../../../services/banco.ts";
 import { acaoChave } from "../../actions.ts";
 import { mutacaoChave } from "../../mutations.ts";
 import { Module } from "vuex";
-import { ordenaLista, excluirRegistroComVinculos, IResultadoExclusao } from "../../../services/funcoes.ts";
+import { ordenaLista } from "../../../services/funcoes.ts";
 
 export interface IEstadoChave {
    chaves: IChave[]
@@ -13,19 +13,22 @@ export interface IEstadoChave {
 const tabela = "chave";
 
 export const chave: Module<IEstadoChave, IEstado> = {
+   state: () => ({
+      chaves: []
+   }),
    mutations: {
       [mutacaoChave.LISTA](state, lista: IChave[]) {
          state.chaves = lista;
          ordenaLista(state.chaves);
       },
-      [mutacaoChave.ADICIONA](state, chave: IChave) {
-         state.chaves.push(chave);
+      [mutacaoChave.ADICIONA](state, obj: IChave) {
+         state.chaves.push(obj);
          ordenaLista(state.chaves);
       },
-      [mutacaoChave.ALTERA](state, chave: IChave) {
-         const index = state.chaves.findIndex((c:IChave) => c.id === chave.id);
+      [mutacaoChave.ALTERA](state, obj: IChave) {
+         const index = state.chaves.findIndex((c:IChave) => c.id === obj.id);
          if (index !== -1) {
-            state.chaves[index] = chave;
+            state.chaves[index] = obj;
             ordenaLista(state.chaves);
          }
       },
@@ -40,14 +43,18 @@ export const chave: Module<IEstadoChave, IEstado> = {
       [acaoChave.LISTA](context) {
          return(
             banco
-               .listaRegistros(tabela)
+               .listaRegistrosPorUsuario(tabela, context.rootState.login.usuario?.id ?? 0)
                .then((lista) => {
                   context.commit(mutacaoChave.LISTA, lista);
                })
          );
       },
-      [acaoChave.ADICIONA](context, chave: IChave) {
-         const registro = { ...chave };
+      [acaoChave.ADICIONA](context, obj: IChave) {
+         const registro = { ...obj };
+         if(!registro.idUsuario) {
+            registro.idUsuario = context.rootState.login.usuario?.id ?? 0;
+         }
+
          return(
             banco
                .addData(tabela, registro)
@@ -62,8 +69,8 @@ export const chave: Module<IEstadoChave, IEstado> = {
                })
          );
       },
-      [acaoChave.ALTERA](context, chave: IChave) {
-         const registro = { ...chave };
+      [acaoChave.ALTERA](context, obj: IChave) {
+         const registro = { ...obj };
          return(
             banco
                .updateData(tabela, registro.id, registro)
@@ -77,25 +84,9 @@ export const chave: Module<IEstadoChave, IEstado> = {
                })
          );
       },
-      async [acaoChave.EXCLUI](context, id: number): Promise<IResultadoExclusao> {
-         const resultado = await excluirRegistroComVinculos(tabela, id, [
-            {
-               tabela: "investimento",
-               campo: ["idMoeda", "moeda"],
-               mensagem: "Moeda está vinculada a um investimento."
-            },
-            {
-               tabela: "saldoCorretora",
-               campo: "idMoeda",
-               mensagem: "Moeda possui lançamentos de caixa registrados."
-            },
-            {
-               tabela: "historicoCotacao",
-               campo: "idMoeda",
-               mensagem: "Moeda possui histórico de cotações registrado."
-            }
-         ]);
-         if (resultado.sucesso) {
+      async [acaoChave.EXCLUI](context, id: number): Promise<boolean> {
+         const resultado = await banco.deleteData(tabela, id);
+         if (resultado) {
             context.commit(mutacaoChave.EXCLUI, id);
          }
          return resultado;

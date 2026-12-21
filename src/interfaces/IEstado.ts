@@ -9,6 +9,7 @@ import { IEstadoSaldoCorretora } from '../store/modulos/saldoCorretora/index.ts'
 import { INotificacao } from './INotificacao.ts';
 import { IEstadoHistoricoDividendo } from '../store/modulos/historicoDividendo/index.ts';
 import { IEstadoUsuario } from '../store/modulos/usuario/index.ts';
+import { IEstadoChave } from '../store/modulos/chave/index.ts';
 
 export interface IEstado {
    login: IEstadoUsuario;
@@ -21,5 +22,6 @@ export interface IEstado {
    historicoPreco: IEstadoHistoricoPreco;
    historicoDividendo: IEstadoHistoricoDividendo;
    saldoCorretora: IEstadoSaldoCorretora;
+   chave: IEstadoChave;
    notificacoes: INotificacao[];
 }

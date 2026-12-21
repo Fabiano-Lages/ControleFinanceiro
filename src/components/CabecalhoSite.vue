@@ -6,6 +6,7 @@
          :usuario="usuario"
          @abrir-seletor-backup="abrirSeletorBackup"
          @abrir-trocar-senha="abrirTrocarSenha"
+         @abrir-configurar="abrirConfigurar"
       />
    </header>
 </template>
@@ -20,7 +21,7 @@
       components: {
          MenuControle
       },
-      emits: ["abrirSeletorBackup", "abrirTrocarSenha"],
+      emits: ["abrirSeletorBackup", "abrirTrocarSenha", "abrirConfigurar"],
       setup(_, {emit}) {
          const store = useStore();
          const usuario = computed(() => store.state.login.usuario);
@@ -33,10 +34,15 @@
             emit("abrirTrocarSenha");
          };
 
+         const abrirConfigurar = () => {
+            emit("abrirConfigurar");
+         };
+
          return({
             usuario,
             abrirSeletorBackup,
-            abrirTrocarSenha
+            abrirTrocarSenha,
+            abrirConfigurar
          });
       }
 

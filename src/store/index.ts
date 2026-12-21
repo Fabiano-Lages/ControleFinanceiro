@@ -17,6 +17,7 @@ import { mensagem } from "../services/funcoes.ts";
 import { IEstadoHistoricoDividendo, historicoDividendo } from "./modulos/historicoDividendo/index.ts";
 import { IResultado } from "../interfaces/IResultado.ts";
 import { IEstadoUsuario, usuario as login} from "./modulos/usuario/index.ts";
+import { IEstadoChave, chave } from "./modulos/chave/index.ts";
 
 const segundosNotificacao = 7;
 
@@ -34,7 +35,8 @@ export const store = createStore<IEstado>({
       historicoPreco: {} as IEstadoHistoricoPreco,
       historicoDividendo: {} as IEstadoHistoricoDividendo,
       saldoCorretora: {} as IEstadoSaldoCorretora,
-      notificacoes: []
+      notificacoes: [],
+      chave: {} as IEstadoChave
    },
    mutations: {
       [Notificacao.NOTIFICAR](state, novaNotificacao: INotificacao) {
@@ -71,7 +73,8 @@ export const store = createStore<IEstado>({
       movimento,
       historicoPreco,
       historicoDividendo,
-      saldoCorretora
+      saldoCorretora,
+      chave
    }
 });
 

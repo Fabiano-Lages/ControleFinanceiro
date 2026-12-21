@@ -55,8 +55,8 @@ export const saldoCorretora: Module<IEstadoSaldoCorretora, IEstado> = {
    },
    actions: {
       async [acaoSaldoCorretora.LISTA](context): Promise<void> {
-         const lista = (await banco.listaRegistros(tabela)) as ISaldoCorretora[];
-         //const lista = await banco.listaRegistrosPorUsuario<ISaldoCorretora>(tabela, idUsuario);
+         const idUsuario = context.rootState.login.usuario?.id ?? 0;
+         const lista = await banco.listaRegistrosPorUsuario<ISaldoCorretora>(tabela, idUsuario);
          context.commit(mutacaoSaldoCorretora.LISTA, lista);
       },
       async [acaoSaldoCorretora.ADICIONA](context, lancamento: Omit<ISaldoCorretora, 'id'>): Promise<boolean> {

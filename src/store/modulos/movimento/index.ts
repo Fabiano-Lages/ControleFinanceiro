@@ -50,7 +50,8 @@ export const movimento: Module<IEstadoMovimento, IEstado> = {
    },
    actions: {
       async [acaoMovimento.LISTA](context): Promise<void> {
-         const lista = (await banco.listaRegistros(tabela)) as IMovimento[];
+         const idUsuario = context.rootState.login.usuario?.id ?? 0;
+         const lista = (await banco.listaRegistrosPorUsuario<IMovimento>(tabela, idUsuario)) as IMovimento[];
          context.commit(mutacaoMovimento.LISTA, lista);
       },
       async [acaoMovimento.ADICIONA](context, payload: IDadosNovoMovimento): Promise<IResultadoExclusao> {
