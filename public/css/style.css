@@ -70,6 +70,15 @@ input[type="date"]::-webkit-calendar-picker-indicator {
    cursor: pointer;
 }
 
+.modal-cabecalho {
+   cursor: move;
+}
+
+.modal-cabecalho button,
+.modal-cabecalho a {
+   cursor: pointer;
+}
+
 @media (prefers-color-scheme: light) {
   :root {
     color: #213547;

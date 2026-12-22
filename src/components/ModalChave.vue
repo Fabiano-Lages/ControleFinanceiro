@@ -89,22 +89,30 @@
          };
 
          const salvarChave = async () => {
+            let resultado = false;
             if (novaChave.value) {
-               const novaChaveObj  = { nome: chave.value, valor: valor.value };
-               const resultado = await store.dispatch(acaoChave.ADICIONA, novaChaveObj);
-               if (resultado) {
-                  novaChave.value = false;
-                  chaveSelecionada.value = null;
-                  chave.value = '';
-                  valor.value = '';
+               resultado = await store.dispatch(acaoChave.ADICIONA, { 
+                  nome: chave.value, 
+                  valor: valor.value 
+               });
+            } else if (chaveSelecionada.value !== null) {
+               resultado = await store.dispatch(acaoChave.ALTERA, { 
+                  id: chaveSelecionada.value, 
+                  nome: chave.value, 
+                  valor: valor.value 
+               });
+            }
+
+            if (resultado) {
+               novaChave.value = false;
+               chaveSelecionada.value = null;
+               chave.value = '';
+               valor.value = '';
+            } else {
+               if (chaveSelecionada.value !== null) {
+                  mensagem("Falha", "Erro ao atualizar", "Erro ao atualizar a chave");
                } else {
                   mensagem("Falha", "Erro ao adicionar", "Erro ao adicionar a chave");
-               }
-            } else if (chaveSelecionada.value !== null) {
-               const chaveAtualizada = { id: chaveSelecionada.value, nome: chave.value, valor: valor.value };
-               const resultado = await store.dispatch(acaoChave.ALTERA, chaveAtualizada);
-               if (!resultado) {
-                  mensagem("Falha", "Erro ao atualizar", "Erro ao atualizar a chave");
                }
             }
          };

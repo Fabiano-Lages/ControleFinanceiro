@@ -6,6 +6,7 @@ import { store, key } from './store/index.ts';
 import App from './App.vue';
 import roteador from './router/index.ts';
 import { banco } from './services/banco.ts';
+import { iniciarModaisArrastaveis } from "./services/modalDraggable.ts";
 
 const iniciarAplicacao = async (): Promise<void> => {
    try {
@@ -18,6 +19,8 @@ const iniciarAplicacao = async (): Promise<void> => {
       .use(roteador)
       .use(store, key)
       .mount('#app');
+
+   iniciarModaisArrastaveis();
 };
 
 void iniciarAplicacao();
