@@ -14,7 +14,6 @@
             <CampoDecimal
                 v-model.number="valorUnitarioLocal"
                 :nCasas="2"
-                :min="0.01"
                 :step="0.01"
                 required
                 @update:modelValue="mudaValorLocal"
@@ -32,7 +31,7 @@
 </template>
 
 <script lang="ts">
-    import { defineComponent, PropType, ref } from 'vue';
+    import { defineComponent, PropType, ref, watch, computed } from 'vue';
     import { ILinhaLote } from "../interfaces/ILinhaLote.ts";
     import { ICotacaoEditavel } from "../interfaces/ICotacaoEditavel.ts";
     import { IPrecoInvestimento } from "../interfaces/IPrecoInvestimento.ts";
@@ -69,7 +68,7 @@
         setup(props, { emit }) {
             const store = useStore();
             const valorUnitarioLocal = ref(props.linha.valorUnitarioLocal || 0);
-            const valorUnitario = formatarNumero(props.linha.valorUnitarioLocal || 0, 4);
+            const valorUnitario = computed(() => formatarNumero(props.linha.valorUnitarioInicial || 0, 4));
             const nomeMoeda = ref(props.linha.nomeMoeda || '');
             const positivo = ref(false);
             const negativo = ref(false);
@@ -127,14 +126,23 @@
                 return classe;
             };
 
+            const atualizaSinal = () => {
+                positivo.value = valorUnitarioLocal.value > Number(valorUnitario.value.replace(',', '.'));
+                negativo.value = valorUnitarioLocal.value < Number(valorUnitario.value.replace(',', '.'));
+            };
+
             const mudaValorLocal = (): void => {
-                positivo.value = valorUnitarioLocal.value > Number(valorUnitario.replace(',', '.'));
-                negativo.value = valorUnitarioLocal.value < Number(valorUnitario.replace(',', '.'));
+                atualizaSinal();
                 emit("atualizaValorLocal", { 
                     idInvestimento: props.linha.idInvestimento, 
                     valorUnitarioLocal: valorUnitarioLocal.value 
                 } as IPrecoInvestimento);
             };
+
+            watch(() => props.linha.valorUnitarioLocal, (newValue) => {
+                valorUnitarioLocal.value = newValue || 0;
+                atualizaSinal();
+            });
 
             return ({
                 calcularValorReal,

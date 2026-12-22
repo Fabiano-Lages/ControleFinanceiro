@@ -6,4 +6,5 @@ export interface ILinhaLote {
     nomeMoeda: string;
     quantidade: number;
     valorUnitarioLocal: number;
+    valorUnitarioInicial: number;
 };

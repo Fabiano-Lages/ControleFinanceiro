@@ -71,6 +71,10 @@ export const chave: Module<IEstadoChave, IEstado> = {
       },
       [acaoChave.ALTERA](context, obj: IChave) {
          const registro = { ...obj };
+         if(!registro.idUsuario) {
+            registro.idUsuario = context.rootState.login.usuario?.id ?? 0;
+         }
+
          return(
             banco
                .updateData(tabela, registro.id, registro)

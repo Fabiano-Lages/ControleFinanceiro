@@ -153,7 +153,8 @@
                   nomePapel: papel ? papel.nome : "-",
                   nomeMoeda: moeda ? moeda.nome : "-",
                   quantidade: inv.quantidade,
-                  valorUnitarioLocal: inv.valorUnitarioLocal > 0 ? inv.valorUnitarioLocal : inv.custoMedio
+                  valorUnitarioLocal: inv.valorUnitarioLocal > 0 ? inv.valorUnitarioLocal : inv.custoMedio,
+                  valorUnitarioInicial: inv.valorUnitarioLocal > 0 ? inv.valorUnitarioLocal : inv.custoMedio
                };
             })
          );
@@ -167,54 +168,55 @@
          };
 
          const atualizarCotacoesOnline = async (): Promise<void> => {
-            if (carregandoCotacoes.value) return;
-            carregandoCotacoes.value = true;
+            if (!carregandoCotacoes.value) {
+               carregandoCotacoes.value = true;
 
-            try {
-               const siglasMoedas = cotacoesEditaveis
-                  .filter((i) => !i.ehReal)
-                  .map((i) => i.nomeMoeda.split("-")[0].trim().toUpperCase());
+               try {
+                  const siglasMoedas = cotacoesEditaveis
+                     .filter((i) => !i.ehReal)
+                     .map((i) => i.nomeMoeda.split("-")[0].trim().toUpperCase());
 
-               const idsB3 = new Set(tickerBR.value);
-               const idsUS = new Set(tickerUS.value);
+                  const idsB3 = new Set(tickerBR.value);
+                  const idsUS = new Set(tickerUS.value);
 
-               const tickersB3 = papeis.value
-                  .filter((p) => idsB3.has(p.id))
-                  .map((p) => p.nome.split("-")[0].trim().toUpperCase());
+                  const tickersB3 = papeis.value
+                     .filter((p) => idsB3.has(p.id))
+                     .map((p) => p.nome.split("-")[0].trim().toUpperCase());
 
-               const tickersUS = papeis.value
-                  .filter((p) => idsUS.has(p.id))
-                  .map((p) => p.nome.split("-")[0].trim().toUpperCase());
+                  const tickersUS = papeis.value
+                     .filter((p) => idsUS.has(p.id))
+                     .map((p) => p.nome.split("-")[0].trim().toUpperCase());
 
-               const [cotacoes, cotacoesBR, cotacoesUS] = await Promise.all([
-                  buscarCotacoesMoedas(siglasMoedas),
-                  buscarCotacoesB3(tickersB3),
-                  buscarCotacoesEUA(tickersUS)
-               ]);
+                  const [cotacoes, cotacoesBR, cotacoesUS] = await Promise.all([
+                     buscarCotacoesMoedas(siglasMoedas),
+                     buscarCotacoesB3(tickersB3),
+                     buscarCotacoesEUA(tickersUS)
+                  ]);
 
-               cotacoesEditaveis
-                  .filter((i) => !i.ehReal)
-                  .forEach((item) => {
-                     const sigla = item.nomeMoeda.split("-")[0].trim().toUpperCase();
-                     const moeda = cotacoes[sigla];
-                     if (moeda && moeda.preco !== null) {
-                        item.taxa = arredondar(moeda.preco, 4);
+                  cotacoesEditaveis
+                     .filter((i) => !i.ehReal)
+                     .forEach((item) => {
+                        const sigla = item.nomeMoeda.split("-")[0].trim().toUpperCase();
+                        const moeda = cotacoes[sigla];
+                        if (moeda && moeda.preco !== null) {
+                           item.taxa = arredondar(moeda.preco, 4);
+                        }
+                     });
+
+                  linhasVisiveis.value.forEach((ln) => {
+                     const ticker = ln.nomePapel.split("-")[0].trim().toUpperCase();
+                     const ehBrasil = ln.idMoeda === idMoedaBR.value;
+                     const resultado = ehBrasil ? cotacoesBR[ticker] : cotacoesUS[ticker];
+
+                     if (resultado && resultado.preco !== null) {
+                        ln.valorUnitarioLocal = arredondar(resultado.preco, 4);
                      }
                   });
 
-               linhasVisiveis.value.forEach((ln) => {
-                  const ticker = ln.nomePapel.split("-")[0].trim().toUpperCase();
-                  const ehBrasil = ln.idMoeda === idMoedaBR.value;
-                  const resultado = ehBrasil ? cotacoesBR[ticker] : cotacoesUS[ticker];
-
-                  if (resultado && resultado.preco !== null) {
-                     ln.valorUnitarioLocal = arredondar(resultado.preco, 4);
-                  }
-               });
-
-               mensagem("Sucesso", "Cotações online", "Cotações carregadas! Revise os valores antes de salvar o lote.");
-            } finally {
-               carregandoCotacoes.value = false;
+                  mensagem("Sucesso", "Cotações online", "Cotações carregadas! Revise os valores antes de salvar o lote.");
+               } finally {
+                  carregandoCotacoes.value = false;
+               }
             }
          };
 
