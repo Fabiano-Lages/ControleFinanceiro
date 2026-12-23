@@ -127,8 +127,8 @@
             };
 
             const atualizaSinal = () => {
-                positivo.value = valorUnitarioLocal.value > Number(valorUnitario.value.replace(',', '.'));
-                negativo.value = valorUnitarioLocal.value < Number(valorUnitario.value.replace(',', '.'));
+                positivo.value = valorUnitarioLocal.value > Number(valorUnitario.value.replace(/\./g, '').replace(',', '.'));
+                negativo.value = valorUnitarioLocal.value < Number(valorUnitario.value.replace(/\./g, '').replace(',', '.'));
             };
 
             const mudaValorLocal = (): void => {

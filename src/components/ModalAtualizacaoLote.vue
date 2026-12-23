@@ -210,6 +210,8 @@
 
                      if (resultado && resultado.preco !== null) {
                         ln.valorUnitarioLocal = arredondar(resultado.preco, 4);
+                     } else {
+                        mensagem("Falha", "Cotação não encontrada", `Não foi encontrada a cotação para ${ticker}.`);
                      }
                   });
 
