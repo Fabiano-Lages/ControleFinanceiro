@@ -1,21 +1,25 @@
 <template>
-   <input
-      ref="inputRef"
-      :id="id"
-      type="text"
-      inputmode="decimal"
-      autocomplete="off"
-      class="form-control text-end"
-      :value="textoFormatado"
-      :disabled="disabled"
-      :required="required"
-      @focus="aoFocar"
-      @keydown="aoPressionarTecla"
-      @input="aoDigitar"
-      @paste="aoColar"
-      @wheel="aoRolarMouse"
-      @blur="aoSair"
-   />
+   <div class="d-flex align-items-center">
+      <input
+         ref="inputRef"
+         :id="id"
+         type="text"
+         inputmode="decimal"
+         autocomplete="off"
+         class="form-control text-end"
+         :value="textoFormatado"
+         :disabled="disabled"
+         :required="required"
+         @focus="aoFocar"
+         @keydown="aoPressionarTecla"
+         @input="aoDigitar"
+         @paste="aoColar"
+         @wheel="aoRolarMouse"
+         @blur="aoSair"
+      />
+      <i class="bi bi-arrow-up" :title="`aumentar ${step}`" @click="ajustar(step)"></i>
+      <i class="bi bi-arrow-down" :title="`diminuir ${step}`" @click="ajustar(-step)"></i>
+   </div>
  </template>
  
  <script lang="ts">
@@ -226,13 +230,25 @@
          };
 
          const aoRolarMouse = (event: WheelEvent): void => {
-            if (!emFoco.value || props.disabled) return;
-            event.preventDefault();
+            if (emFoco.value && !props.disabled) {
+               event.preventDefault();
 
+               if(event.deltaY < 0) { 
+                  ajustar(props.step);
+               } else {
+                  ajustar(-props.step);
+               }
+            }
+         };
+
+         const ajustar = (valor:number): void => {
             const atual = parseNumeroPtBr(textoFormatado.value);
-            const delta = event.deltaY < 0 ? props.step : -props.step;
-            const novo = limitarAoIntervalo(atual + delta);
-
+            const novo = limitarAoIntervalo(atual + valor);
+            const dom = event?.target as HTMLElement;
+            if(dom.tagName === "I" && dom.parentNode) {
+               const ancestral = dom.parentNode;
+               (ancestral.childNodes[0] as HTMLElement).focus();
+            }
             textoFormatado.value = String(novo).replace(".", ",");
             validarNativo(novo);
             emit("update:modelValue", novo);
@@ -255,9 +271,32 @@
                aoDigitar,
                aoColar,
                aoRolarMouse,
+               ajustar,
                aoSair
             }
          );
       }
    });
  </script>
+
+ <style scoped>
+   div {
+      background-color: white;;
+      border-radius: 10px;
+      padding-right: 5px;
+   }
+
+   i {
+      cursor: pointer;
+      font-size: 10pt;
+      margin-left: 3px;
+   }
+
+   i.bi-arrow-up {
+      color: blue;
+   }
+   
+   i.bi-arrow-down {
+      color: darkred;
+   }
+ </style>

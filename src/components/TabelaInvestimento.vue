@@ -118,6 +118,9 @@
 
    tfoot {
       background-color: #333;
+      position: sticky;
+      bottom: 10px;
+      z-index: 12;
    }
 
    tfoot th {
