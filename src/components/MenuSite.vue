@@ -8,8 +8,11 @@
                <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/moeda">Moeda</router-link></li>
                <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/papel">Papel</router-link></li>
                <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/tipoinvestimento">Tipo de Investimento</router-link></li>
+               <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/concessionaria">Concessionaria</router-link></li>
+               <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/tipoconsumo">Tipo consumo</router-link></li>
             </ul>
          <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/investimentos">Investimentos</router-link></li>
+         <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/consumo">Consumo</router-link></li>
       </ul>
    </aside>
 </template>

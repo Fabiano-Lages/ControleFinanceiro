@@ -30,9 +30,24 @@ const roteador = createRouter({
             component: () => import("../views/ListaTipoInvestimento.vue")
         },
         {
+            path: "/concessionaria",
+            name: "Concessionaria",
+            component: () => import("../views/ListaConcessionarias.vue")
+        },
+        {
+            path: "/tipoconsumo",
+            name: "TipoConsumo",
+            component: () => import("../views/ListaTipoConsumo.vue")
+        },
+        {
             path: "/investimentos",
             name: "Investimentos",
             component: () => import("../views/Investimentos.vue")
+        },
+        {
+            path: "/consumo",
+            name: "Consumo",
+            component: () => import("../views/Consumo.vue")
         },
     ]
 });
