@@ -21,7 +21,6 @@
          <FormularioGenerico
             v-if="edita || novo"
             :registro="registro"
-            :listaTipo="listaTipo"
             @salvarRegistro="salvarRegistro"
             @fechaFormulario="fechaFormulario"
          />
@@ -30,8 +29,7 @@
 </template>
 
 <script lang="ts">
-   import { defineComponent, ref, computed, onMounted, onBeforeUnmount } from "vue";
-   import { useStore } from "../store/index.ts";
+   import { defineComponent, ref, onMounted, onBeforeUnmount } from "vue";
    import { IGenerico } from "../interfaces/IGenerico.ts";
    import RegistroGenerico from "../components/RegistroGenerico.vue";
    import ControlesEdicao from "../components/ControlesEdicao.vue";
@@ -55,9 +53,6 @@
       },
       emits: ["removeRegistro", "salvarRegistro"],
       setup(props,{emit}) {
-         const store = useStore();
-         const listaTipo = computed(() => store.state.tipoInvestimento.tipoInvestimentos);
-
          const registro = ref({} as IGenerico);
          const novo = ref(false);
          const edita = ref(false);
@@ -154,7 +149,6 @@
             limpaSelecao,
             fechaFormulario,
             salvarRegistro,
-            listaTipo,
             registro,
             novo,
             edita
