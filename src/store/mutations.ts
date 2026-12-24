@@ -73,3 +73,24 @@ export const mutacaoChave = {
    ALTERA: "ALTERA_CHAVE",
    EXCLUI: "EXCLUI_CHAVE"
 };
+
+export const mutacaoConsumo = {
+   LISTA: "LISTA_CONSUMO",
+   ADICIONA: "ADICIONA_CONSUMO",
+   ALTERA: "ALTERA_CONSUMO",
+   EXCLUI: "EXCLUI_CONSUMO"
+};
+
+export const mutacaoConcessionaria = {
+   LISTA: "LISTA_CONCESSIONARIA",
+   EXCLUI : 'EXCLUI_CONCESSIONARIA',
+   ALTERA : 'ALTERA_CONCESSIONARIA',  
+   ADICIONA : 'ADICIONA_CONCESSIONARIA'
+};
+
+export const mutacaoTipoConsumo = {
+   LISTA: "LISTA_TIPOCONSUMO",
+   EXCLUI : 'EXCLUI_TIPOCONSUMO',
+   ALTERA : 'ALTERA_TIPOCONSUMO',  
+   ADICIONA : 'ADICIONA_TIPOCONSUMO'
+};

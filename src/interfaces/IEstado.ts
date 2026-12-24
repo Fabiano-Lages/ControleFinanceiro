@@ -10,6 +10,9 @@ import { INotificacao } from './INotificacao.ts';
 import { IEstadoHistoricoDividendo } from '../store/modulos/historicoDividendo/index.ts';
 import { IEstadoUsuario } from '../store/modulos/usuario/index.ts';
 import { IEstadoChave } from '../store/modulos/chave/index.ts';
+import { IEstadoConcessionaria } from '../store/modulos/concessionaria/index.ts';
+import { IEstadoTipoConsumo } from '../store/modulos/tipoConsumo/index.ts';
+import { IEstadoConsumo } from '../store/modulos/consumo/index.ts';
 
 export interface IEstado {
    login: IEstadoUsuario;
@@ -24,4 +27,7 @@ export interface IEstado {
    saldoCorretora: IEstadoSaldoCorretora;
    chave: IEstadoChave;
    notificacoes: INotificacao[];
+   concessionaria: IEstadoConcessionaria;
+   tipoConsumo: IEstadoTipoConsumo;
+   consumo: IEstadoConsumo
 }

@@ -73,8 +73,8 @@ export const estrutura = [
    },
    {
       tabela: "consumo",
-      campos: ["data", "tipo", "concessionaria", "anterior", "proxima", "inicio", "atual", "minimo", "consumo", "uso_diario", "valor_unitario", "desconto", "total_final", "idUsuario"],
-      indices: ["data", "tipo", "concessionaria", "idUsuario"]
+      campos: ["data", "idTipo", "idConcessionaria", "anterior", "proxima", "inicio", "atual", "minimo", "consumo", "uso_diario", "valor_unitario", "desconto", "total_final", "idUsuario"],
+      indices: ["data", "idTipo", "idConcessionaria", "idUsuario"]
    },
    { 
       tabela: 'concessionaria', 

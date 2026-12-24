@@ -11,7 +11,7 @@
 <script lang="ts">
    import { computed, defineComponent, onMounted } from "vue";
    import { useStore } from "../store/index.ts";
-   import { acaoCorretora } from "../store/actions.ts";
+   import { acaoConcessionaria } from "../store/actions.ts";
    import { IGenerico } from "../interfaces/IGenerico.ts";
    import ListagemGenerica from "../components/ListagemGenerica.vue";
    import { mensagem, notificarSalvamento, notificarExclusao, IResultadoExclusao } from '../services/funcoes.ts';
@@ -23,11 +23,11 @@
       },
       setup() {
          const store = useStore();
-         const lista = computed(() => store.state.corretora.corretoras);
+         const lista = computed(() => store.state.concessionaria.concessionarias);
 
          const loadCorretoras = async () => {
             try {
-               await store.dispatch(acaoCorretora.LISTA);
+               await store.dispatch(acaoConcessionaria.LISTA);
             } catch (error) {
                console.error("Erro ao carregar as corretoras:", error);
                mensagem('Falha', 'Erro ao carregar corretoras', 'Ocorreu um erro ao tentar carregar as corretoras.');
@@ -43,12 +43,12 @@
          const salvarRegistro = async (regTrab: IGenerico) => {
             let resultado = false;
             if (regTrab.id) {
-               resultado = await store.dispatch(acaoCorretora.ALTERA, regTrab);
+               resultado = await store.dispatch(acaoConcessionaria.ALTERA, regTrab);
             } else {
-               resultado = await store.dispatch(acaoCorretora.ADICIONA, regTrab);
+               resultado = await store.dispatch(acaoConcessionaria.ADICIONA, regTrab);
             }
 
-            notificarSalvamento(resultado, 'corretora', 'a');
+            notificarSalvamento(resultado, 'concessionaria', 'a');
          };
 
          const removeRegistro = async (regTrab: IGenerico) => {
@@ -56,8 +56,8 @@
                return;
             }
             if(window.confirm("Deseja realmente excluir?")) {
-               const resultado: IResultadoExclusao = await store.dispatch(acaoCorretora.EXCLUI, regTrab.id);
-               notificarExclusao(resultado, 'corretora', 'a');
+               const resultado: IResultadoExclusao = await store.dispatch(acaoConcessionaria.EXCLUI, regTrab.id);
+               notificarExclusao(resultado, 'concessionaria', 'a');
             }
          };
 

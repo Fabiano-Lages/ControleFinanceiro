@@ -18,6 +18,9 @@ import { IEstadoHistoricoDividendo, historicoDividendo } from "./modulos/histori
 import { IResultado } from "../interfaces/IResultado.ts";
 import { IEstadoUsuario, usuario as login} from "./modulos/usuario/index.ts";
 import { IEstadoChave, chave } from "./modulos/chave/index.ts";
+import { IEstadoConcessionaria, concessionaria } from "./modulos/concessionaria/index.ts";
+import { IEstadoConsumo, consumo } from "./modulos/consumo/index.ts";
+import { IEstadoTipoConsumo, tipoConsumo } from "./modulos/tipoConsumo/index.ts";
 
 const segundosNotificacao = 7;
 
@@ -36,7 +39,10 @@ export const store = createStore<IEstado>({
       historicoDividendo: {} as IEstadoHistoricoDividendo,
       saldoCorretora: {} as IEstadoSaldoCorretora,
       notificacoes: [],
-      chave: {} as IEstadoChave
+      chave: {} as IEstadoChave,
+      concessionaria: {} as IEstadoConcessionaria,
+      tipoConsumo: {} as IEstadoTipoConsumo,
+      consumo: {} as IEstadoConsumo
    },
    mutations: {
       [Notificacao.NOTIFICAR](state, novaNotificacao: INotificacao) {
@@ -74,7 +80,10 @@ export const store = createStore<IEstado>({
       historicoPreco,
       historicoDividendo,
       saldoCorretora,
-      chave
+      chave,
+      concessionaria,
+      tipoConsumo,
+      consumo
    }
 });
 

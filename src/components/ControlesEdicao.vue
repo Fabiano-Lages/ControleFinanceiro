@@ -42,7 +42,7 @@
 
 <style scoped>
    .controle {
-      width: 15%;
+      width: 40%;
       min-width: 250px;
       text-align: end;
       margin-left: 20px;
