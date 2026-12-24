@@ -25,7 +25,7 @@
          const store = useStore();
          const lista = computed(() => store.state.concessionaria.concessionarias);
 
-         const loadCorretoras = async () => {
+         const loadConcessionarias = async () => {
             try {
                await store.dispatch(acaoConcessionaria.LISTA);
             } catch (error) {
@@ -36,7 +36,7 @@
 
          onMounted(() => {
             if(!lista.value || lista.value.length === 0) {
-               loadCorretoras();
+               loadConcessionarias();
             }
          });
 

@@ -1,4 +1,7 @@
 export interface IConsumo {
+   id: number,
+   idConcessionaria: number,
+   idTipo: number,
    data: Date,
    proxima: Date,
    anterior: Date,
