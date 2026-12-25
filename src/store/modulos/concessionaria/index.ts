@@ -1,28 +1,31 @@
-import { IGenerico }  from "../../../interfaces/IGenerico.ts";
 import { IEstado }  from "../../../interfaces/IEstado.ts";
 import { banco } from "../../../services/banco.ts";
 import { acaoConcessionaria } from "../../actions.ts";
 import { mutacaoConcessionaria } from "../../mutations.ts";
 import { Module } from "vuex";
 import { ordenaLista, excluirRegistroComVinculos, IResultadoExclusao } from "../../../services/funcoes.ts";
+import { IConcessionaria } from "../../../interfaces/IConcessionaria.ts";
 
 export interface IEstadoConcessionaria {
-   concessionarias: IGenerico[]
+   concessionarias: IConcessionaria[]
 }
 
 const tabela = "concessionaria";
 
 export const concessionaria: Module<IEstadoConcessionaria, IEstado> = {
+   state: () : IEstadoConcessionaria => ({
+      concessionarias: []
+   }),
    mutations: {
-      [mutacaoConcessionaria.LISTA](state, lista: IGenerico[]) {
+      [mutacaoConcessionaria.LISTA](state, lista: IConcessionaria[]) {
          state.concessionarias = lista;
          ordenaLista(state.concessionarias);
       },
-      [mutacaoConcessionaria.ADICIONA](state, concessionaria: IGenerico) {
+      [mutacaoConcessionaria.ADICIONA](state, concessionaria: IConcessionaria) {
          state.concessionarias.push(concessionaria);
          ordenaLista(state.concessionarias);
       },
-      [mutacaoConcessionaria.ALTERA](state, concessionaria: IGenerico) {
+      [mutacaoConcessionaria.ALTERA](state, concessionaria: IConcessionaria) {
          const index = state.concessionarias.findIndex((c) => c.id === concessionaria.id);
          if (index !== -1) {
             state.concessionarias[index] = concessionaria;
@@ -46,7 +49,7 @@ export const concessionaria: Module<IEstadoConcessionaria, IEstado> = {
                })
          );
       },
-      [acaoConcessionaria.ADICIONA](context, concessionaria: IGenerico) {
+      [acaoConcessionaria.ADICIONA](context, concessionaria: IConcessionaria) {
          const registro = { ...concessionaria };
          return(
             banco
@@ -62,7 +65,7 @@ export const concessionaria: Module<IEstadoConcessionaria, IEstado> = {
                })
          );
       },
-      [acaoConcessionaria.ALTERA](context, concessionaria: IGenerico) {
+      [acaoConcessionaria.ALTERA](context, concessionaria: IConcessionaria) {
          const registro = { ...concessionaria };
          return(
             banco

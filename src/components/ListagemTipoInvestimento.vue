@@ -1,7 +1,7 @@
 <template>
    <div class="principal">
       <header>
-         <TituloListas valor="Papéis" />
+         <TituloListas valor="Tipo de Investimento" />
          <ControlesEdicao
             :registro="registro"
             @criarItem="criarItem"

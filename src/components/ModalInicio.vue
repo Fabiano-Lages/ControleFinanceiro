@@ -1,10 +1,10 @@
 <template>
-      <div class="modal-overlay">
+   <div class="modal-overlay">
       <div class="modal-login-box shadow-lg">
          <div class="modal-cabecalho">
-            <h5 class="mb-0">
+            <h3 class="mb-0">
                {{ modoCadastro ? "Cadastrar Usuário" : "Acesso ao Sistema" }}
-            </h5>
+            </h3>
          </div>
 
          <ModalLogin 
@@ -76,29 +76,13 @@
 </script>
 
 <style scoped>
-   .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background-color: rgba(0, 0, 0, 0.65);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 1050;
-   }
-
    .modal-login-box {
-      background-color: #2f2f2f;
-      color: whitesmoke;
-      border: 1px solid #494949;
-      border-radius: 8px;
-      width: 100%;
-      max-width: 420px;
-      padding: 1.5rem;
+      background: #444;
+      padding: 30px;
+      border-radius: 15px;
    }
 
-   .modal-cabecalho {
-      border-bottom: 1px solid #494949;
-      padding-bottom: 0.75rem;
-      margin-bottom: 1.25rem;
+   h3 {
+      color: white;
    }
 </style>

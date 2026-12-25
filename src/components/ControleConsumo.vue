@@ -10,7 +10,7 @@
             </li>
       </ul>
       <div class="botoes position-absolute">
-         <button type="button" class="btn btn-success" title="Iniciar o controle"><i class="bi bi-star-fill"></i></button>
+         <button v-if="exibeBotaoInicio" type="button" class="btn btn-success" title="Iniciar o controle" @click="iniciaControle"><i class="bi bi-star-fill"></i></button>
          <button v-if="ultimoSelecionado" type="button" class="btn btn-danger" title="Excluir o controle"><i class="bi bi-trash-fill"></i></button>
          <button type="button" class="btn btn-info" title="Editar o controle"><i class="bi bi-pen-fill"></i></button>
          <button type="button" class="btn btn-warning" title="Marcar leitura"><i class="bi bi-clock"></i></button>
@@ -21,8 +21,9 @@
 </template>
 
 <script lang="ts">
-   import { defineComponent, PropType } from 'vue';
+   import { defineComponent, PropType, ref, watch } from 'vue';
    import { IGenerico } from '../interfaces/IGenerico.ts';
+   import { IConcessionariaIniciada } from '../views/Consumo.vue';
 
    export default defineComponent({
       name: "ControleConsumo",
@@ -38,17 +39,37 @@
          ultimoSelecionado: {
             type: Boolean,
             defalt: false
+         },
+         naoIniciado: {
+            type: Array as PropType<IConcessionariaIniciada[]>,
+            defalt: true
          }
       },
-      emits: ["selecionaAba"],
-      setup(_, {emit}) {
-
+      emits: ["selecionaAba", "iniciaControle"],
+      setup(props, {emit}) {
+         const exibeBotaoInicio = ref(false);
          const selecionaAba = (concessionaria: IGenerico) => {
             emit("selecionaAba", concessionaria);
          };
 
+         const iniciaControle = () => {
+            emit("iniciaControle");
+         };
+
+         console.log(exibeBotaoInicio.value);
+
+         watch(
+            () => props.idAbaSelecionado,
+            (novoValor) => {
+               const item : IConcessionariaIniciada | undefined = props.naoIniciado?.find(it => it.idConcessionaria == novoValor) ?? undefined;
+               exibeBotaoInicio.value = !(item?.iniciada ?? false);
+            }
+         );
+
          return({
-            selecionaAba
+            selecionaAba,
+            iniciaControle,
+            exibeBotaoInicio
          });
       }
    });

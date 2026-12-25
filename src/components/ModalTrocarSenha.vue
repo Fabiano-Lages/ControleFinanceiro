@@ -159,16 +159,6 @@
 </script>
 
 <style scoped>
-   .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background-color: rgba(0, 0, 0, 0.65);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 1060;
-   }
-
    .modal-senha-box {
       background-color: #2f2f2f;
       color: whitesmoke;
@@ -177,11 +167,5 @@
       width: 100%;
       max-width: 420px;
       padding: 1.5rem;
-   }
-
-   .modal-cabecalho {
-      border-bottom: 1px solid #494949;
-      padding-bottom: 0.75rem;
-      margin-bottom: 1.25rem;
    }
 </style>

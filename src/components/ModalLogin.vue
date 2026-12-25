@@ -111,4 +111,7 @@
 </script>
 
 <style scoped>
+   label {
+      color: white;
+   }
 </style>

@@ -158,40 +158,6 @@
 </script>
 
 <style scoped>
-   .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.65);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 1050;
-   }
-
-   .modal-caixa {
-      background: #333;
-      color: #f5f5f5;
-      border: 1px solid #555;
-      border-radius: 8px;
-      padding: 20px 24px;
-      width: 95%;
-      max-width: 560px;
-   }
-
-   .modal-cabecalho {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      border-bottom: 1px solid #555;
-      padding-bottom: 8px;
-   }
-
-   .modal-cabecalho h3 {
-      margin: 0;
-      font-size: 1.25rem;
-   }
-
    select {
       height: 175px;
    }

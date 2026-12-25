@@ -1,8 +1,7 @@
 <template>
-   <ListagemGenerica 
+   <ListagemConcessionaria 
       :lista="lista" 
       v-if="lista"
-      nomeLista="Concessionarias" 
       @removeRegistro="removeRegistro"
       @salvarRegistro="salvarRegistro"
    />
@@ -13,13 +12,13 @@
    import { useStore } from "../store/index.ts";
    import { acaoConcessionaria } from "../store/actions.ts";
    import { IGenerico } from "../interfaces/IGenerico.ts";
-   import ListagemGenerica from "../components/ListagemGenerica.vue";
    import { mensagem, notificarSalvamento, notificarExclusao, IResultadoExclusao } from '../services/funcoes.ts';
+   import ListagemConcessionaria from "../components/ListagemConcessionaria.vue";
 
    export default defineComponent({
       name: "ListaConcessionarias",
       components: {
-         ListagemGenerica
+         ListagemConcessionaria
       },
       setup() {
          const store = useStore();
