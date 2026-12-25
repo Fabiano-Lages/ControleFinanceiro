@@ -3,15 +3,11 @@
       <header>
          <TituloListas valor="Consumo" />
       </header>
-      <ul class="nav nav-tabs">
-         <li class="nav-item" 
-            v-for="concessionaria in listaConcessionaria" 
-            :key="concessionaria.id" 
-            @click="selecionaAba(concessionaria)"
-         >
-            <a class="nav-link" :class="idAbaSelecionado == concessionaria.id ? 'active' : ''" aria-current="page" href="#">{{ concessionaria.nome }}</a>
-         </li>
-      </ul>
+      <ControleConsumo
+         :lista="listaConcessionaria"
+         :idAbaSelecionado="idAbaSelecionado"
+         @selecionaAba="selecionaAba"
+      />
 
       <div class="trabalho">
          <PainelConcessionaria
@@ -39,11 +35,13 @@
    import TituloListas from "../components/TituloListas.vue";
    import { IGenerico } from "../interfaces/IGenerico.ts";
    import PainelConcessionaria from "../components/PainelConcessionaria.vue";
+   import ControleConsumo from "../components/ControleConsumo.vue";
 
    export default defineComponent({
       name: "Consumo",
       components: {
          TituloListas,
+         ControleConsumo,
          PainelConcessionaria
       },
       setup() {
@@ -91,11 +89,4 @@
 </script>
 
 <style scoped>
-   div.trabalho>div {
-      display: none;
-   }
-   
-   div.trabalho>div.active {
-      display: block;
-   }
 </style>

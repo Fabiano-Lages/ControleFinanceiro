@@ -32,4 +32,11 @@
 </script>
 
 <style scoped>
+   div {
+      display: none;
+   }
+   
+   div.active {
+      display: block;
+   }
 </style>
