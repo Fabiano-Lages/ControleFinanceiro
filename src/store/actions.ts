@@ -81,8 +81,7 @@ export const acaoChave = {
 export const acaoConsumo = {
    LISTA : "LISTA_CONSUMO",
    ADICIONA : "ADICIONA_CONSUMO",
-   ATUALIZA_MES: "ATUALIZA_MES_CONSUMO",
-   FECHA_MES: "FECHA_MES_CONSUMO",
+   ALTERA : "ALTERA_CONSUMO",
    EXCLUI: "EXCLUI_CONSUMO"
 };
 

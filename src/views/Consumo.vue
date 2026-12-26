@@ -7,8 +7,10 @@
          :lista="listaConcessionaria"
          :idAbaSelecionado="concessionariaSelecionada?.id ?? 0"
          :naoIniciado="naoIniciado"
+         :registroSelecionado="registroSelecionado"
          @selecionaAba="selecionaAba"
          @iniciaControle="exibeFormularioInicio = true"
+         @marcaLeitura="exibeFormularioLeitura = true"
       />
 
       <div class="trabalho">
@@ -16,17 +18,26 @@
             v-for="concessionaria in listaConcessionaria" 
             :key="concessionaria.id" 
             :concessionaria="concessionaria"
+            :idSelecionado="registroSelecionado.id"
             :class="concessionariaSelecionada.id == concessionaria.id ? 'active' : ''"
+            @selecionarItem="selecionaRegistro"
          />
       </div>
 
       <ModalInicioConsumo 
          v-if="exibeFormularioInicio"
          :listaTipo="listaTipo"
-         :registro="registro"
+         :registro="registroSelecionado"
          :concessionaria="concessionariaSelecionada"
-         @fechaFormulario="fechaFormularioInicio"
+         @fechaFormulario="fechaFormulario"
          @salvarRegistro="salvaFormularioInicio"
+      />
+
+      <ModalLeituraConsumo 
+         v-if="exibeFormularioLeitura"
+         :concessionaria="concessionariaSelecionada"
+         :registro="registroSelecionado"
+         @fechaFormulario="fechaFormulario"
       />
    </div>
 </template>
@@ -42,13 +53,14 @@
    import {
       formatarNumero,
    } from "../services/calculos.ts";
-   import { mensagem } from "../services/funcoes.ts";
+   import { mensagem, notificarSalvamento } from "../services/funcoes.ts";
    import TituloListas from "../components/TituloListas.vue";
    import { IConsumo } from "../interfaces/IConsumo.ts";
    import PainelConcessionaria from "../components/PainelConcessionaria.vue";
    import ControleConsumo from "../components/ControleConsumo.vue";
    import ModalInicioConsumo from "../components/ModalInicioConsumo.vue";
    import { IConcessionaria } from "../interfaces/IConcessionaria.ts";
+   import ModalLeituraConsumo from "../components/ModalLeituraConsumo.vue";
 
    export interface IConcessionariaIniciada {
       idConcessionaria: number,
@@ -61,16 +73,18 @@
          TituloListas,
          ControleConsumo,
          PainelConcessionaria,
-         ModalInicioConsumo
+         ModalInicioConsumo,
+         ModalLeituraConsumo
       },
       setup() {
          const store = useStore();
          const listaConcessionaria = computed(() => store.state.concessionaria.concessionarias);
          const listaConsumo =  computed(() => store.state.consumo.consumos);
          const listaTipo =  computed(() => store.state.tipoConsumo.tipoConsumo);
-         const registro = ref({} as IConsumo);
+         const registroSelecionado = ref({} as IConsumo);
          const concessionariaSelecionada = ref({} as IConcessionaria);
          const exibeFormularioInicio = ref(false);
+         const exibeFormularioLeitura = ref(false);
 
          const naoIniciado = ref([] as IConcessionariaIniciada[]);
 
@@ -90,7 +104,7 @@
                const mesPassado = new Date();
                mesPassado.setMonth(mesPassado.getMonth() - 1);
 
-               lst = listaConsumo.value.filter(it => it.idConcessionaria = conc.id);
+               lst = listaConsumo.value.filter(it => it.idConcessionaria === conc.id);
                if(lst && lst.length) {
                   aux.iniciada = lst[lst.length - 1].proxima.getTime() > mesPassado.getTime();
                }
@@ -115,6 +129,10 @@
             }
          };
 
+         const selecionaRegistro = (registro : IConsumo) => {
+            registroSelecionado.value = registro;
+         };
+
          if(!listaConcessionaria.value || !listaConcessionaria.value.length) {
             onMounted(() => {
                carregarDados();
@@ -124,13 +142,25 @@
             montaEstadoInicialAbas();
          }
 
-         const fechaFormularioInicio = () => {
+         const fechaFormulario = () => {
             exibeFormularioInicio.value = false;
-            registro.value = {} as IConsumo;
+            exibeFormularioLeitura.value = false;
+            registroSelecionado.value = {} as IConsumo;
          };
 
-         const salvaFormularioInicio = (registro: IConsumo) => {
-            console.log(registro);
+         const salvaFormularioInicio = async (registro: IConsumo) => {
+            let resultado = false;
+            if (registro.id) {
+               resultado = await store.dispatch(acaoConsumo.ALTERA, registro);
+            } else {
+               const registroSemId: Partial<IConsumo> = Object.assign({}, registro);
+               delete registroSemId.id;
+               resultado = await store.dispatch(acaoConsumo.ADICIONA, registroSemId);
+            }
+            notificarSalvamento(resultado, "consumo", "o");
+            if (resultado) {
+               exibeFormularioInicio.value = false;
+            }
          };
 
          return {
@@ -140,10 +170,12 @@
             listaConcessionaria,
             concessionariaSelecionada,
             listaTipo,
-            registro,
+            selecionaRegistro,
+            registroSelecionado,
             exibeFormularioInicio,
-            fechaFormularioInicio,
-            salvaFormularioInicio
+            fechaFormulario,
+            salvaFormularioInicio,
+            exibeFormularioLeitura
          };
       }
    });

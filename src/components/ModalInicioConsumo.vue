@@ -77,6 +77,7 @@
 
          const salvarRegistro = () => {
             if(formConsumo.value.idTipo && formConsumo.value.data && formConsumo.value.proxima && formConsumo.value.anterior && formConsumo.value.inicio) {
+               formConsumo.value.idConcessionaria = props.concessionaria.id;
                emit('salvarRegistro', formConsumo.value);
             } else {
                mensagem('Atenção', 'Campos obrigatórios', 'Todos os campos são obrigatórios.');

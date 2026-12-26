@@ -1,5 +1,5 @@
 <template>
-   <table class="mt-3">
+   <table class="mt-3" :role="concessionaria?.id.toString()">
       <thead>
          <tr>
             <th>Data</th>
@@ -23,6 +23,8 @@
          <RegistroConsumo
             :lista="lista"
             :nomeConcessionaria="concessionaria?.nome ?? ''"
+            :idSelecionado="idSelecionado"
+            @selecionar="selecionarItem"
          />
       </tbody>
       <tfoot>
@@ -50,9 +52,14 @@
          concessionaria: {
             type: Object as PropType<IGenerico>,
             requiored: true
+         },
+         idSelecionado: {
+            type: Number,
+            default: 0
          }
       },
-      setup(props) {
+      emits:["selecionarItem"],
+      setup(props, {emit}) {
          const store = useStore();
 
          const listaTipo = computed<IGenerico[]>(() => store.state.tipoConsumo.tipoConsumo);
@@ -60,15 +67,22 @@
          const lista = computed<IConsumoExibicao[]>(() => {
             const retorno : IConsumoExibicao[] = [];
             const origem = store.state.consumo.consumos.filter(it => it.idConcessionaria === (props.concessionaria ? props.concessionaria.id : 0));
+
             origem.forEach(it => {
                const nomeTipo = listaTipo.value.find(tp => tp.id == it.idTipo)?.nome;
                retorno.push({ ...it, nomeTipo: nomeTipo ?? "" });
             });
             return(retorno);
          });
-         
+
+         const selecionarItem = (item : IConsumoExibicao) => {
+            const consumo : IConsumo = item;
+            emit("selecionarItem", consumo);
+         };
+
          return({
-            lista
+            lista,
+            selecionarItem
          });
       }
    });

@@ -16,5 +16,7 @@ export interface IConsumo {
    totalEstimado: number,
    valorUnitario: number,
    desconto: number,
-   total: number
+   total: number,
+   idUsuario: number,
+   fechado: boolean
 };
