@@ -13,18 +13,18 @@
       <td>{{ formatarDataBR(item.data.toISOString()) }}</td>
       <td>{{ formatarDataBR(item.proxima.toISOString()) }}</td>
       <td>{{ formatarDataBR(item.anterior.toISOString()) }}</td>
-      <td>{{ item.dias }}</td>
-      <td>{{ item.inicio }}</td>
-      <td>{{ item.leitura }}</td>
-      <td>{{ item.minimo }}</td>
-      <td>{{ item.consumo }}</td>
-      <td>{{ item.diasFaltante }}</td>
-      <td class="num">{{ formatarNumero(item.consumo, 4) }}</td>
-      <td class="num">{{ formatarNumero(item.consumoPrevisto, 4) }}</td>
-      <td class="num">{{ formatarNumero(item.totalEstimado, 4) }}</td>
-      <th class="num">{{ formatarNumero(item.valorUnitario, 4) }}</th>
-      <th class="num">{{ formatarNumero(item.desconto, 2) }}</th>
-      <th class="num">{{ formatarNumero(item.total, 2) }}</th>
+      <td class="num text-center">{{ item.dias }}</td>
+      <td class="num text-center">{{ item.inicio }}</td>
+      <td class="num text-center">{{ item.leitura }}</td>
+      <td class="num text-center">{{ item.minimo }}</td>
+      <td class="num text-end">{{ item.consumo }}</td>
+      <td class="num text-center">{{ item.diasFaltante }}</td>
+      <td class="num text-end">{{ formatarNumero(item.consumo, 4) }}</td>
+      <td class="num text-end">{{ formatarNumero(item.consumoPrevisto, 4) }}</td>
+      <td class="num text-end">{{ formatarNumero(item.totalEstimado, 4) }}</td>
+      <th class="num text-end">{{ formatarNumero(item.valorUnitario, 4) }}</th>
+      <th class="num text-end">{{ formatarNumero(item.desconto, 2) }}</th>
+      <th class="num text-end">{{ formatarNumero(item.total, 2) }}</th>
    </tr>
 </template>
 

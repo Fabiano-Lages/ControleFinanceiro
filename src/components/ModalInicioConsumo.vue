@@ -23,7 +23,7 @@
             </div>
             <div class="d-flex justify-content-around mt-4">
                <div>
-                  <label for="tipo">Tipo de investimento:</label>
+                  <label for="tipo">Tipo de consumo:</label>
                   <select id="tipo" class="form-control" v-model="formConsumo.idTipo" required>
                      <option value="">Selecione um tipo</option>
                      <option v-for="tipo in listaTipo" :key="tipo.id" :value="tipo.id">
@@ -33,7 +33,11 @@
                </div>
                <div>
                   <label for="cs-ultimaLeitura">Última leitura:</label>
-                  <input id="cs-ultimaLeitura" type="number" class="form-control" v-model="formConsumo.inicio" required />
+                  <input id="cs-ultimaLeitura" type="number" class="form-control text-end" v-model="formConsumo.inicio" required />
+               </div>         
+               <div>
+                  <label for="cs-minimo">Consumo mínimo:</label>
+                  <input id="cs-minimo" type="number" class="form-control text-end" v-model="formConsumo.minimo" required />
                </div>         
             </div>
             <div class="modal-rodape">
@@ -76,7 +80,7 @@
          Object.assign(formConsumo.value, props.registro);
 
          const salvarRegistro = () => {
-            if(formConsumo.value.idTipo && formConsumo.value.data && formConsumo.value.proxima && formConsumo.value.anterior && formConsumo.value.inicio) {
+            if(formConsumo.value.idTipo && formConsumo.value.data && formConsumo.value.proxima && formConsumo.value.anterior && formConsumo.value.inicio && formConsumo.value.minimo) {
                formConsumo.value.idConcessionaria = props.concessionaria.id;
                emit('salvarRegistro', formConsumo.value);
             } else {

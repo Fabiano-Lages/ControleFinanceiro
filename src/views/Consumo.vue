@@ -30,7 +30,7 @@
          :registro="registroSelecionado"
          :concessionaria="concessionariaSelecionada"
          @fechaFormulario="fechaFormulario"
-         @salvarRegistro="salvaFormularioInicio"
+         @salvarRegistro="salvaFormulario"
       />
 
       <ModalLeituraConsumo 
@@ -38,6 +38,7 @@
          :concessionaria="concessionariaSelecionada"
          :registro="registroSelecionado"
          @fechaFormulario="fechaFormulario"
+         @salvarLeitura="salvaFormulario"
       />
    </div>
 </template>
@@ -148,7 +149,7 @@
             registroSelecionado.value = {} as IConsumo;
          };
 
-         const salvaFormularioInicio = async (registro: IConsumo) => {
+         const salvaFormulario = async (registro: IConsumo) => {
             let resultado = false;
             if (registro.id) {
                resultado = await store.dispatch(acaoConsumo.ALTERA, registro);
@@ -159,7 +160,7 @@
             }
             notificarSalvamento(resultado, "consumo", "o");
             if (resultado) {
-               exibeFormularioInicio.value = false;
+               fechaFormulario();
             }
          };
 
@@ -174,7 +175,7 @@
             registroSelecionado,
             exibeFormularioInicio,
             fechaFormulario,
-            salvaFormularioInicio,
+            salvaFormulario,
             exibeFormularioLeitura
          };
       }

@@ -5,10 +5,10 @@
             <th>Data</th>
             <th>Próxima</th>
             <th>Anterior</th>
-            <th>Dias</th>
-            <th>Início</th>
-            <th>Leitura</th>
-            <th>Mínimo</th>
+            <th class="text-center">Dias</th>
+            <th class="text-center">Início</th>
+            <th class="text-center">Leitura</th>
+            <th class="text-center">Mínimo</th>
             <th>Consumo</th>
             <th>Dias Faltantes</th>
             <th>Consumo Dia</th>

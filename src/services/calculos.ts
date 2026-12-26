@@ -35,6 +35,23 @@ export interface ISaldoAgrupado {
    saldo: number;
 };
 
+export interface IPreviaEventoCotas {
+   fator: number;
+   novaQuantidade: number;
+   novoCustoMedio: number;
+   valorTotal: number;
+};
+
+interface IFaixaTarifa {
+   Limite: number;
+   Taxa: number;
+}
+
+interface IConfigTarifa {
+   Adicional: number;
+   Tabela: IFaixaTarifa[];
+}
+
 export const arredondar = (valor: number, casas: number = 2): number => {
    const fator = Math.pow(10, casas);
    const resultado = Math.round((valor + Number.EPSILON) * fator) / fator;
@@ -275,13 +292,6 @@ export const calcularSaldosAgrupados = (lancamentos: ISaldoCorretora[]): ISaldoA
    return resultado;
 };
 
-export interface IPreviaEventoCotas {
-   fator: number;
-   novaQuantidade: number;
-   novoCustoMedio: number;
-   valorTotal: number;
-};
-
 export const calcularPreviaEventoCotas = (
    quantidadeAtual: number,
    custoMedioAtual: number,
@@ -327,3 +337,56 @@ export const obterTaxaMoedaAtual = (
    }
    return taxa;
 };
+
+const MS_POR_DIA = 1000 * 60 * 60 * 24;
+
+export const diasEntreDatas = (dataInicio: string | Date, dataFim: string | Date) : number => {
+   const inicio = dataInicio instanceof Date ? dataInicio : new Date(`${dataInicio}T00:00:00`);
+   const fim = dataFim instanceof Date ? dataFim : new Date(`${dataFim}T00:00:00`);
+
+   const utcInicio = Date.UTC(inicio.getFullYear(), inicio.getMonth(), inicio.getDate());
+   const utcFim = Date.UTC(fim.getFullYear(), fim.getMonth(), fim.getDate());
+
+   return Math.round((utcFim - utcInicio) / MS_POR_DIA);
+};
+
+export const calculaValorUnitario = (consumo : number, regra: string) : number => {
+   let retorno : number = 0;
+
+   if (regra && regra.trim() !== "") {
+      try {
+         const regraCalculo = JSON.parse(regra);
+
+         if (regraCalculo && typeof regraCalculo.Valor === "number") {
+            retorno = regraCalculo.Valor;
+         } else if (regraCalculo &&  typeof regraCalculo.ValorFixo === "number") {
+            retorno = regraCalculo.ValorFixo / consumo;
+         } else if (regraCalculo && Array.isArray(regraCalculo.Tabela)) {
+            retorno = calcularConsumoDiario(consumo, regraCalculo as IConfigTarifa);
+         }
+      } catch {
+         // Mantém retorno = 0 caso a string JSON esteja malformada
+      }
+   }
+
+   return(retorno);
+};
+
+export function calcularConsumoDiario(consumo: number, config: IConfigTarifa): number {
+   let resultado = 0;
+
+   if (consumo > 0 && config.Tabela.length > 0) {
+      let totalRateado = 0;
+      let limiteAnterior = 0;
+
+      for (const faixa of config.Tabela) {
+         const qtdNaFaixa = Math.max(0, Math.min(consumo, faixa.Limite) - limiteAnterior);
+         totalRateado += qtdNaFaixa * faixa.Taxa;
+         limiteAnterior = faixa.Limite;
+      }
+
+      resultado = (totalRateado / consumo) + config.Adicional;
+   }
+
+   return resultado;
+}
