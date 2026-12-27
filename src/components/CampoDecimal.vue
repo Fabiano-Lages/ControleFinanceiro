@@ -17,8 +17,8 @@
          @wheel="aoRolarMouse"
          @blur="aoSair"
       />
-      <i class="bi bi-arrow-up" :title="`aumentar ${step}`" @click="ajustar(step)"></i>
-      <i class="bi bi-arrow-down" :title="`diminuir ${step}`" @click="ajustar(-step)"></i>
+      <i v-if="!disabled" class="bi bi-arrow-up" :title="`aumentar ${step}`" @click="ajustar(step)"></i>
+      <i v-if="!disabled" class="bi bi-arrow-down" :title="`diminuir ${step}`" @click="ajustar(-step)"></i>
    </div>
  </template>
  

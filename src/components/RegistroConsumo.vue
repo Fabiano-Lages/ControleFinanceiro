@@ -5,10 +5,7 @@
    <tr
       v-for="item in lista"
       :key="item.id"
-      :class="{ selecionado: item.id === idSelecionado }"
       :role="item.nomeTipo"
-      @click="selecionar(item)"
-      @dblclick="editar(item)"
    >
       <td>{{ formatarDataBR(item.data.toISOString()) }}</td>
       <td>{{ formatarDataBR(item.proxima.toISOString()) }}</td>
@@ -43,27 +40,12 @@
          nomeConcessionaria: {
             type: String,
             required: true
-         },
-         idSelecionado: {
-            type: Number,
-            default: 0
          }
       },
-      emits: ["selecionar", "editar"],
-      setup(_props, { emit }) {
-         const selecionar = (item: IConsumoExibicao): void => {
-            emit("selecionar", item);
-         };
-
-         const editar = (item: IConsumoExibicao): void => {
-            emit("editar", item);
-         };
-
+      setup() {
          return {
             formatarNumero,
-            formatarDataBR,
-            selecionar,
-            editar
+            formatarDataBR
          };
       }
    });

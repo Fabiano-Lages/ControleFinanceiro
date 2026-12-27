@@ -63,10 +63,6 @@
             type: Object as PropType<IConcessionaria>,
             required: true
          },
-         registro: {
-            type: Object as PropType<IConsumo>,
-            required: true
-         },
          listaTipo: {
             type: Array as PropType<IGenerico[]>,
             required: true
@@ -77,7 +73,6 @@
       emits: ['salvarRegistro', 'fechaFormulario'],
       setup(props, {emit}) {
          const formConsumo = ref({} as IConsumo);
-         Object.assign(formConsumo.value, props.registro);
 
          const salvarRegistro = () => {
             if(formConsumo.value.idTipo && formConsumo.value.data && formConsumo.value.proxima && formConsumo.value.anterior && formConsumo.value.inicio && formConsumo.value.minimo) {

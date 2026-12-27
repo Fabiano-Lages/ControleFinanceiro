@@ -14,8 +14,7 @@
          <button v-if="ultimoSelecionado" type="button" class="btn btn-danger" title="Excluir o controle" :disabled="registroSelecionado == null"><i class="bi bi-trash-fill"></i></button>
          <button v-if="exibeBotao" type="button" class="btn btn-info" title="Editar o controle" :disabled="registroSelecionado == null"><i class="bi bi-pen-fill"></i></button>
          <button v-if="exibeBotao" type="button" class="btn btn-warning" title="Marcar leitura" @click="marcaLeitura"><i class="bi bi-clock"></i></button>
-         <button v-if="exibeBotao" type="button" class="btn btn-secondary" title="Fechar o mês"><i class="bi bi-door-closed-fill"></i></button>
-         <button v-if="exibeBotao" type="button" class="btn btn-dark" title="Encerrar o controle"><i class="bi bi-sign-stop-fill"></i></button>
+         <button v-if="exibeBotao" type="button" class="btn btn-secondary" title="Fechar o mês" @click="fechaMes"><i class="bi bi-door-closed-fill"></i></button>
       </div>
    </div>
 </template>
@@ -50,7 +49,7 @@
             default: null
          }
       },
-      emits: ["selecionaAba", "iniciaControle", "marcaLeitura"],
+      emits: ["selecionaAba", "iniciaControle", "marcaLeitura", "fechaMes"],
       setup(props, {emit}) {
          const exibeBotao = ref(false);
          const selecionaAba = (concessionaria: IGenerico) => {
@@ -63,6 +62,10 @@
 
          const marcaLeitura = () => {
             emit("marcaLeitura");
+         };
+
+         const fechaMes = () => {
+            emit("fechaMes");
          };
 
          exibeBotao.value = props.naoIniciado?.find(it => it.idConcessionaria == props.idAbaSelecionado)?.iniciada ?? false;
@@ -79,6 +82,7 @@
             selecionaAba,
             iniciaControle,
             marcaLeitura,
+            fechaMes,
             exibeBotao
          });
       }

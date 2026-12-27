@@ -11,6 +11,7 @@
          @selecionaAba="selecionaAba"
          @iniciaControle="exibeFormularioInicio = true"
          @marcaLeitura="exibeFormularioLeitura = true"
+         @fechaMes="exibeFormularioFechamentoMes = true"
       />
 
       <div class="trabalho">
@@ -18,23 +19,28 @@
             v-for="concessionaria in listaConcessionaria" 
             :key="concessionaria.id" 
             :concessionaria="concessionaria"
-            :idSelecionado="registroSelecionado.id"
             :class="concessionariaSelecionada.id == concessionaria.id ? 'active' : ''"
-            @selecionarItem="selecionaRegistro"
          />
       </div>
 
       <ModalInicioConsumo 
          v-if="exibeFormularioInicio"
          :listaTipo="listaTipo"
-         :registro="registroSelecionado"
          :concessionaria="concessionariaSelecionada"
          @fechaFormulario="fechaFormulario"
          @salvarRegistro="salvaFormulario"
       />
 
       <ModalLeituraConsumo 
-         v-if="exibeFormularioLeitura"
+         v-if="exibeFormularioLeitura && registroSelecionado"
+         :concessionaria="concessionariaSelecionada"
+         :registro="registroSelecionado"
+         @fechaFormulario="fechaFormulario"
+         @salvarLeitura="salvaFormulario"
+      />
+
+      <ModalFechaMesConsumo 
+         v-if="exibeFormularioFechamentoMes && registroSelecionado"
          :concessionaria="concessionariaSelecionada"
          :registro="registroSelecionado"
          @fechaFormulario="fechaFormulario"
@@ -62,6 +68,7 @@
    import ModalInicioConsumo from "../components/ModalInicioConsumo.vue";
    import { IConcessionaria } from "../interfaces/IConcessionaria.ts";
    import ModalLeituraConsumo from "../components/ModalLeituraConsumo.vue";
+   import ModalFechaMesConsumo from "../components/ModalFechaMesConsumo.vue";
 
    export interface IConcessionariaIniciada {
       idConcessionaria: number,
@@ -75,22 +82,25 @@
          ControleConsumo,
          PainelConcessionaria,
          ModalInicioConsumo,
-         ModalLeituraConsumo
+         ModalLeituraConsumo,
+         ModalFechaMesConsumo
       },
       setup() {
          const store = useStore();
          const listaConcessionaria = computed(() => store.state.concessionaria.concessionarias);
          const listaConsumo =  computed(() => store.state.consumo.consumos);
          const listaTipo =  computed(() => store.state.tipoConsumo.tipoConsumo);
-         const registroSelecionado = ref({} as IConsumo);
+         const registroSelecionado = ref({} as IConsumo | undefined);
          const concessionariaSelecionada = ref({} as IConcessionaria);
          const exibeFormularioInicio = ref(false);
          const exibeFormularioLeitura = ref(false);
+         const exibeFormularioFechamentoMes = ref(false);
 
          const naoIniciado = ref([] as IConcessionariaIniciada[]);
 
          const selecionaAba = (concessionaria : IConcessionaria) => {
             concessionariaSelecionada.value = concessionaria;
+            registroSelecionado.value = listaConsumo.value.find(it => it.idConcessionaria == concessionaria.id && !it.fechado);
          };
 
          const montaEstadoInicialAbas = () => {
@@ -130,10 +140,6 @@
             }
          };
 
-         const selecionaRegistro = (registro : IConsumo) => {
-            registroSelecionado.value = registro;
-         };
-
          if(!listaConcessionaria.value || !listaConcessionaria.value.length) {
             onMounted(() => {
                carregarDados();
@@ -146,6 +152,7 @@
          const fechaFormulario = () => {
             exibeFormularioInicio.value = false;
             exibeFormularioLeitura.value = false;
+            exibeFormularioFechamentoMes.value = false;
             registroSelecionado.value = {} as IConsumo;
          };
 
@@ -171,12 +178,12 @@
             listaConcessionaria,
             concessionariaSelecionada,
             listaTipo,
-            selecionaRegistro,
             registroSelecionado,
-            exibeFormularioInicio,
             fechaFormulario,
             salvaFormulario,
-            exibeFormularioLeitura
+            exibeFormularioInicio,
+            exibeFormularioLeitura,
+            exibeFormularioFechamentoMes
          };
       }
    });

@@ -360,7 +360,7 @@ export const calculaValorUnitario = (consumo : number, regra: string) : number =
          if (regraCalculo && typeof regraCalculo.Valor === "number") {
             retorno = regraCalculo.Valor;
          } else if (regraCalculo &&  typeof regraCalculo.ValorFixo === "number") {
-            retorno = regraCalculo.ValorFixo / consumo;
+            retorno = consumo > 0 ? regraCalculo.ValorFixo / consumo : 0;
          } else if (regraCalculo && Array.isArray(regraCalculo.Tabela)) {
             retorno = calcularConsumoDiario(consumo, regraCalculo as IConfigTarifa);
          }

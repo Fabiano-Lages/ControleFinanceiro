@@ -23,8 +23,6 @@
          <RegistroConsumo
             :lista="lista"
             :nomeConcessionaria="concessionaria?.nome ?? ''"
-            :idSelecionado="idSelecionado"
-            @selecionar="selecionarItem"
          />
       </tbody>
       <tfoot>
@@ -52,14 +50,9 @@
          concessionaria: {
             type: Object as PropType<IGenerico>,
             requiored: true
-         },
-         idSelecionado: {
-            type: Number,
-            default: 0
          }
       },
-      emits:["selecionarItem"],
-      setup(props, {emit}) {
+      setup(props) {
          const store = useStore();
 
          const listaTipo = computed<IGenerico[]>(() => store.state.tipoConsumo.tipoConsumo);
@@ -75,14 +68,8 @@
             return(retorno);
          });
 
-         const selecionarItem = (item : IConsumoExibicao) => {
-            const consumo : IConsumo = item;
-            emit("selecionarItem", consumo);
-         };
-
          return({
-            lista,
-            selecionarItem
+            lista
          });
       }
    });
