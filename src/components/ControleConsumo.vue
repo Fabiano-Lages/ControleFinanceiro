@@ -10,9 +10,9 @@
             </li>
       </ul>
       <div class="botoes position-absolute">
-         <button v-if="exibeBotao" type="button" class="btn btn-success" title="Iniciar o controle" @click="iniciaControle"><i class="bi bi-star-fill"></i></button>
-         <button v-if="ultimoSelecionado" type="button" class="btn btn-danger" title="Excluir o controle" :disabled="registroSelecionado == null"><i class="bi bi-trash-fill"></i></button>
-         <button v-if="exibeBotao" type="button" class="btn btn-info" title="Editar o controle" :disabled="registroSelecionado == null"><i class="bi bi-pen-fill"></i></button>
+         <button v-if="!exibeBotao" type="button" class="btn btn-success" title="Iniciar o controle" @click="iniciaControle"><i class="bi bi-star-fill"></i></button>
+         <button v-if="exibeBotao" type="button" class="btn btn-danger" title="Excluir o controle" :disabled="registroSelecionado == null" @click="excluirControle"><i class="bi bi-trash-fill"></i></button>
+         <button v-if="exibeBotao" type="button" class="btn btn-info" title="Editar o controle" :disabled="registroSelecionado == null" @click="editarControle"><i class="bi bi-pen-fill"></i></button>
          <button v-if="exibeBotao" type="button" class="btn btn-warning" title="Marcar leitura" @click="marcaLeitura"><i class="bi bi-clock"></i></button>
          <button v-if="exibeBotao" type="button" class="btn btn-secondary" title="Fechar o mês" @click="fechaMes"><i class="bi bi-door-closed-fill"></i></button>
       </div>
@@ -20,7 +20,7 @@
 </template>
 
 <script lang="ts">
-   import { defineComponent, PropType, ref, watch } from 'vue';
+   import { defineComponent, PropType, computed } from 'vue';
    import { IGenerico } from '../interfaces/IGenerico.ts';
    import { IConcessionariaIniciada } from '../views/Consumo.vue';
    import { IConsumo } from '../interfaces/IConsumo.ts';
@@ -40,7 +40,7 @@
             type: Boolean,
             defalt: false
          },
-         naoIniciado: {
+         iniciado: {
             type: Array as PropType<IConcessionariaIniciada[]>,
             defalt: true
          },
@@ -49,15 +49,22 @@
             default: null
          }
       },
-      emits: ["selecionaAba", "iniciaControle", "marcaLeitura", "fechaMes"],
+      emits: ["selecionaAba", "iniciaControle", "editarControle", "excluirControle", "marcaLeitura", "fechaMes"],
       setup(props, {emit}) {
-         const exibeBotao = ref(false);
          const selecionaAba = (concessionaria: IGenerico) => {
             emit("selecionaAba", concessionaria);
          };
 
          const iniciaControle = () => {
             emit("iniciaControle");
+         };
+
+         const editarControle = () => {
+            emit("editarControle");
+         };
+
+         const excluirControle = () => {
+            emit("excluirControle");
          };
 
          const marcaLeitura = () => {
@@ -68,19 +75,18 @@
             emit("fechaMes");
          };
 
-         exibeBotao.value = props.naoIniciado?.find(it => it.idConcessionaria == props.idAbaSelecionado)?.iniciada ?? false;
-
-         watch(
-            () => props.idAbaSelecionado,
-            (novoValor) => {
-               const item : IConcessionariaIniciada | undefined = props.naoIniciado?.find(it => it.idConcessionaria == novoValor) ?? undefined;
-               exibeBotao.value = !(item?.iniciada ?? false);
-            }
-         );
+         const exibeBotao = computed(() => {
+            const item = props.iniciado?.find(
+               (it) => it.idConcessionaria == props.idAbaSelecionado
+            );
+            return item?.valor ?? false;
+         });
 
          return({
             selecionaAba,
             iniciaControle,
+            editarControle,
+            excluirControle,
             marcaLeitura,
             fechaMes,
             exibeBotao

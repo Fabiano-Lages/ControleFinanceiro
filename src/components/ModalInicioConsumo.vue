@@ -10,15 +10,15 @@
             <div class="d-flex justify-content-around">
                <div>
                   <label for="cs-data">Data:</label>
-                  <input id="cs-data" type="date" class="form-control" v-model="formConsumo.data" required />
+                  <input id="cs-data" type="date" class="form-control" v-model="data" required />
                </div>
                <div>
                   <label for="cs-proxima">Proxima:</label>
-                  <input id="cs-proxima" type="date" class="form-control" v-model="formConsumo.proxima" required />
+                  <input id="cs-proxima" type="date" class="form-control" v-model="proxima" required />
                </div>
                <div>
                   <label for="cs-ultima">Anterior:</label>
-                  <input id="cs-ultima" type="date" class="form-control" v-model="formConsumo.anterior" required />
+                  <input id="cs-ultima" type="date" class="form-control" v-model="anterior" required />
                </div>
             </div>
             <div class="d-flex justify-content-around mt-4">
@@ -66,6 +66,10 @@
          listaTipo: {
             type: Array as PropType<IGenerico[]>,
             required: true
+         },
+         registro: {
+            type: Object as PropType<IConsumo>,
+            default: undefined
          }
       },
       components: {
@@ -73,10 +77,25 @@
       emits: ['salvarRegistro', 'fechaFormulario'],
       setup(props, {emit}) {
          const formConsumo = ref({} as IConsumo);
+         const data = ref("");
+         const proxima = ref("");
+         const anterior = ref("");
+
+         if(props.registro) {
+            formConsumo.value = {...props.registro};
+
+            data.value = formConsumo.value.data.toISOString().split('T')[0];
+            proxima.value = formConsumo.value.proxima.toISOString().split('T')[0];
+            anterior.value = formConsumo.value.anterior.toISOString().split('T')[0];
+         }
 
          const salvarRegistro = () => {
-            if(formConsumo.value.idTipo && formConsumo.value.data && formConsumo.value.proxima && formConsumo.value.anterior && formConsumo.value.inicio && formConsumo.value.minimo) {
+            if(formConsumo.value.idTipo && data.value && proxima.value && anterior.value && formConsumo.value.inicio && formConsumo.value.minimo) {
                formConsumo.value.idConcessionaria = props.concessionaria.id;
+               formConsumo.value.data = new Date(data.value + "T00:00:00");
+               formConsumo.value.proxima = new Date(proxima.value + "T00:00:00");
+               formConsumo.value.anterior = new Date(anterior.value + "T00:00:00");
+
                emit('salvarRegistro', formConsumo.value);
             } else {
                mensagem('Atenção', 'Campos obrigatórios', 'Todos os campos são obrigatórios.');
@@ -107,6 +126,9 @@
 
          return {
             formConsumo,
+            data,
+            proxima,
+            anterior,
             salvarRegistro,
             fechaFormulario
          };

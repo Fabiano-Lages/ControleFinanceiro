@@ -6,10 +6,12 @@
       <ControleConsumo
          :lista="listaConcessionaria"
          :idAbaSelecionado="concessionariaSelecionada?.id ?? 0"
-         :naoIniciado="naoIniciado"
+         :iniciado="iniciado"
          :registroSelecionado="registroSelecionado"
          @selecionaAba="selecionaAba"
          @iniciaControle="exibeFormularioInicio = true"
+         @editarControle="exibeFormularioInicio = true"
+         @excluirControle="excluir"
          @marcaLeitura="exibeFormularioLeitura = true"
          @fechaMes="exibeFormularioFechamentoMes = true"
       />
@@ -27,6 +29,7 @@
          v-if="exibeFormularioInicio"
          :listaTipo="listaTipo"
          :concessionaria="concessionariaSelecionada"
+         :registro="registroSelecionado"
          @fechaFormulario="fechaFormulario"
          @salvarRegistro="salvaFormulario"
       />
@@ -44,7 +47,7 @@
          :concessionaria="concessionariaSelecionada"
          :registro="registroSelecionado"
          @fechaFormulario="fechaFormulario"
-         @salvarLeitura="salvaFormulario"
+         @salvarLeitura="salvaFormularioMes"
       />
    </div>
 </template>
@@ -59,6 +62,7 @@
    } from "../store/actions.ts";
    import {
       formatarNumero,
+      diasEntreDatas
    } from "../services/calculos.ts";
    import { mensagem, notificarSalvamento } from "../services/funcoes.ts";
    import TituloListas from "../components/TituloListas.vue";
@@ -72,7 +76,7 @@
 
    export interface IConcessionariaIniciada {
       idConcessionaria: number,
-      iniciada : boolean
+      valor : boolean
    }
 
    export default defineComponent({
@@ -96,30 +100,22 @@
          const exibeFormularioLeitura = ref(false);
          const exibeFormularioFechamentoMes = ref(false);
 
-         const naoIniciado = ref([] as IConcessionariaIniciada[]);
+         const iniciado = ref([] as IConcessionariaIniciada[]);
 
          const selecionaAba = (concessionaria : IConcessionaria) => {
             concessionariaSelecionada.value = concessionaria;
             registroSelecionado.value = listaConsumo.value.find(it => it.idConcessionaria == concessionaria.id && !it.fechado);
+            const aux = iniciado.value.find(it => it.idConcessionaria == concessionaria.id);
+            if(aux) {
+               aux.valor = registroSelecionado.value != null;
+            }
          };
 
          const montaEstadoInicialAbas = () => {
-            listaConcessionaria.value.forEach(conc => {
-               let aux : IConcessionariaIniciada;
-               let lst : IConsumo[];
-               naoIniciado.value.push(aux = {
-                  idConcessionaria : conc.id,
-                  iniciada : false
-               } as IConcessionariaIniciada);
-
-               const mesPassado = new Date();
-               mesPassado.setMonth(mesPassado.getMonth() - 1);
-
-               lst = listaConsumo.value.filter(it => it.idConcessionaria === conc.id);
-               if(lst && lst.length) {
-                  aux.iniciada = lst[lst.length - 1].proxima.getTime() > mesPassado.getTime();
-               }
-            });
+            iniciado.value = listaConcessionaria.value.map(conc => ({
+               idConcessionaria: conc.id,
+               valor: listaConsumo.value.some(it => it.idConcessionaria === conc.id && !it.fechado)
+            }));
          };
 
          const carregarDados = async (): Promise<void> => {
@@ -153,7 +149,16 @@
             exibeFormularioInicio.value = false;
             exibeFormularioLeitura.value = false;
             exibeFormularioFechamentoMes.value = false;
-            registroSelecionado.value = {} as IConsumo;
+         };
+
+         const excluir = async () => {
+            if(registroSelecionado.value && window.confirm(`Confirma a exclusão deste controle de ${concessionariaSelecionada.value?.nome}?`)) {
+               const resultado = await store.dispatch(acaoConsumo.EXCLUI, registroSelecionado.value.id);
+               if(resultado) {
+                  mensagem("Sucesso", "Controle removido", "Controle removido com sucesso");
+                  selecionaAba(concessionariaSelecionada.value);
+               }
+            }
          };
 
          const salvaFormulario = async (registro: IConsumo) => {
@@ -168,11 +173,55 @@
             notificarSalvamento(resultado, "consumo", "o");
             if (resultado) {
                fechaFormulario();
+               selecionaAba(concessionariaSelecionada.value);
+            }
+         };
+
+         const salvaFormularioMes = async ({ registro, novaData, continua }: { registro: IConsumo; novaData: Date, continua: boolean }) => {
+            let resultado = false;
+            const registroFechado: IConsumo = {
+               ...registro,
+               fechado: true
+            };
+
+            resultado = await store.dispatch(acaoConsumo.ALTERA, registroFechado);
+
+            if (resultado && continua) {
+               const novoRegistro: Partial<IConsumo> = {
+                  idConcessionaria: registro.idConcessionaria,
+                  idTipo: registro.idTipo,
+                  idUsuario: registro.idUsuario,
+                  minimo: registro.minimo,
+                  valorUnitario: registro.valorUnitario,
+                  desconto: 0,
+                  anterior: registro.data,
+                  data: registro.data,
+                  proxima: novaData,
+                  inicio: registro.leitura,
+                  leitura: registro.leitura,
+                  dias: 0,
+                  consumo: 0,
+                  diasFaltante: diasEntreDatas(registro.data, novaData),
+                  taxaDiaria: 0,
+                  consumoPrevisto: registro.minimo,
+                  totalEstimado: registro.minimo,
+                  total: registro.minimo * registro.valorUnitario,
+                  fechado: false
+               };
+
+               resultado = await store.dispatch(acaoConsumo.ADICIONA, novoRegistro);
+            }
+
+            notificarSalvamento(resultado, "consumo", "o");
+
+            if (resultado) {
+               fechaFormulario();
+               selecionaAba(concessionariaSelecionada.value);
             }
          };
 
          return {
-            naoIniciado,
+            iniciado,
             selecionaAba,
             formatarNumero,
             listaConcessionaria,
@@ -180,7 +229,9 @@
             listaTipo,
             registroSelecionado,
             fechaFormulario,
+            excluir,
             salvaFormulario,
+            salvaFormularioMes,
             exibeFormularioInicio,
             exibeFormularioLeitura,
             exibeFormularioFechamentoMes

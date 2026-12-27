@@ -62,17 +62,6 @@
       color: #000;
    }
 
-   tr:hover {
-      background-color: rgb(62, 70, 143);
-      color: #eee;
-      cursor: pointer;
-   }
-
-   tr.selecionado {
-      background-color: rgb(172, 106, 25);
-      color: #eee;
-   }
-
    td {
       padding: 5px 12px;
       text-align: center;

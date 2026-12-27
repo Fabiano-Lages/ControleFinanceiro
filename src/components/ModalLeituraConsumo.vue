@@ -10,7 +10,7 @@
             <div class="d-flex justify-content-around">
                <div>
                   <label for="cs-data">Data:</label>
-                  <input id="cs-data" type="date" class="form-control" v-model="formConsumo.data" required />
+                  <input id="cs-data" type="date" class="form-control" v-model="data" required />
                </div>
                <div>
                   <label for="cs-leitura">Leitura:</label>
@@ -50,10 +50,14 @@
       emits: ['salvarLeitura', 'fechaFormulario'],
       setup(props, {emit}) {
          const formConsumo = ref({} as IConsumo);
+         const data = ref("");
+
          Object.assign(formConsumo.value, props.registro);
+         data.value = formConsumo.value.data.toISOString().split('T')[0];
 
          const salvarLeitura = () => {
-            if(formConsumo.value.data && formConsumo.value.leitura) {
+            if(data.value && formConsumo.value.leitura) {
+               formConsumo.value.data = new Date(data.value + "T00:00:00");
                formConsumo.value.consumo = formConsumo.value.leitura - formConsumo.value.inicio;
 
                formConsumo.value.dias = diasEntreDatas(formConsumo.value.anterior, formConsumo.value.data);
@@ -100,6 +104,7 @@
 
          return {
             formConsumo,
+            data,
             salvarLeitura,
             fechaFormulario
          };
