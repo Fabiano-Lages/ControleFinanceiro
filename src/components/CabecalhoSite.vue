@@ -1,6 +1,6 @@
 <template>
    <header>
-      <a class="aLogo" href="/"><img src="/img/logo.png" alt="logo" class="logo vue" /></a>
+      <router-link class="aLogo" aria-current="page" to="/"><img src="/img/logo.png" alt="logo" class="logo vue" /></router-link>
       <h1>Controle Financeiro</h1>
       <MenuControle
          :usuario="usuario"
@@ -45,7 +45,6 @@
             abrirConfigurar
          });
       }
-
    });
 </script>
 

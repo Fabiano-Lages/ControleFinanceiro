@@ -21,6 +21,7 @@
                   <CampoDecimal 
                      id="cs-valor-unitario" 
                      v-model="formConsumo.valorUnitario" 
+                     :n-casas="4"
                      required 
                   />
                </div>         

@@ -123,7 +123,7 @@
    section {
       background-color: #555;
       color: whitesmoke;
-      width: 90%;
+      width: 100%;
       overflow-y: auto;
    }
 </style>

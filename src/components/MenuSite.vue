@@ -1,6 +1,13 @@
 <template>
-   <aside class="sidebar">
-      <ul v-if="usuario">
+   <aside class="sidebar" :class="{reduzido : reduzido}">
+      <div class="d-flex botoes flex-wrap">
+         <button v-if="!reduzido" type="button" class="btn esconde"><i class="bi bi-arrow-bar-left" @click="reduzido = true"></i></button>
+         <button v-else type="button" class="btn exibeMenu"><i class="bi bi-arrow-bar-right" @click="reduzido = false"></i></button>
+         <div class="w-100">
+            <button v-if="reduzido" type="button" class="btn abreMenu"><i class="bi bi-list" @click="exibeMenu = !exibeMenu"></i></button>
+         </div>
+      </div>
+      <ul v-if="usuario" :class="{show: exibeMenu}" @mouseleave="exibeMenu = false">
          <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/">DashBoard</router-link></li>
          <li>Listas</li>
             <ul>
@@ -18,7 +25,7 @@
 </template>
 
 <script lang="ts">
-   import { defineComponent, computed } from "vue";
+   import { defineComponent, computed, ref } from "vue";
    import { useStore } from "../store/index.ts";
 
    export default defineComponent({
@@ -26,9 +33,13 @@
       setup() {
          const store = useStore();
          const usuario = computed(() => store.state.login.usuario);
+         const reduzido = ref(false);
+         const exibeMenu = ref(false);
 
          return({
-            usuario
+            usuario,
+            reduzido,
+            exibeMenu
          });
       }
    });
@@ -43,12 +54,31 @@
       padding-left: 1em;
       padding-top: 50px;
       padding-right: 50px;
+      transition: width 0.4s ease;
+   }
+
+   aside.reduzido {
+      width: 50px;
    }
 
    aside ul {
       list-style: none;
       padding: 0;
       margin: 0 0 0 20px;
+   }
+
+   aside.reduzido>ul {
+      position: absolute;
+      background-color: #242424;
+      z-index: 500;
+      padding: 15px;
+      border-radius: 15px;
+      display: none;
+      transition: display 0.8s ease;
+   }
+
+   aside.reduzido>ul.show {
+      display: block;
    }
 
    li {
@@ -63,6 +93,24 @@
 
    li>a:hover {
       color: yellow;
+   }
+
+   div.botoes {
+      justify-content: end;
+      margin-right: -40px;
+      
+   }
+
+   div.botoes button {
+      border: solid 1px whitesmoke;
+      color: white;
+      opacity: .2;
+      transition: opacity 0.4s ease;
+   }
+
+   
+   div.botoes button:hover {
+      opacity: 1;
    }
 
    @media screen and (max-width: 1024px) {

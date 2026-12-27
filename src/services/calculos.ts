@@ -364,6 +364,7 @@ export const calculaValorUnitario = (consumo : number, regra: string) : number =
          } else if (regraCalculo && Array.isArray(regraCalculo.Tabela)) {
             retorno = calcularConsumoDiario(consumo, regraCalculo as IConfigTarifa);
          }
+         retorno = arredondar(retorno, 4);
       } catch {
          // Mantém retorno = 0 caso a string JSON esteja malformada
       }
