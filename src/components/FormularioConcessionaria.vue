@@ -8,7 +8,7 @@
          </div>
          <div>
             <label for="regra">Regra de preço:</label>
-            <input ref="regraInput" type="text" id="regra" class="form-control" v-model="regTrab.regraDePreco" required />
+            <input type="text" id="regra" class="form-control" v-model="regTrab.regraDePreco" required />
          </div>
          <p>
             <button class="btn btn-primary" type="submit">Salvar</button>
@@ -35,7 +35,6 @@
       setup(props, {emit}) {
          const regTrab = ref({} as IConcessionaria);
          const nomeInput = ref<HTMLInputElement | null>(null);
-         const regraInput = ref<HTMLInputElement | null>(null);
 
          Object.assign(regTrab.value, props.registro);
 
@@ -77,7 +76,6 @@
          return {
             regTrab,
             nomeInput,
-            regraInput,
             salvarRegistro,
             limpaSelecao
          };

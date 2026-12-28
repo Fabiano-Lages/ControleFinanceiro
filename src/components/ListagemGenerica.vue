@@ -105,26 +105,28 @@
          };
 
          const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === "Insert") {
-               event.preventDefault();
-               criarItem();
-            } else if (event.key === "Enter") {
-               event.preventDefault();
-               editarItem();
-            } else if (event.key === "Delete") {
-               event.preventDefault();
-               removeRegistro();
-            } else if(event.key == "ArrowUp") {
-               event.preventDefault();
-               const index = props.lista.findIndex(item => item.id === registro.value.id);
-               if(index > 0) {
-                  selecionaRegistro(props.lista[index - 1]);
-               }
-            } else if(event.key == "ArrowDown") {
-               event.preventDefault();
-               const index = props.lista.findIndex(item => item.id === registro.value.id);
-               if(index < props.lista.length - 1) {
-                  selecionaRegistro(props.lista[index + 1]);
+            if (!edita.value && !novo.value) {
+               if (event.key === "Insert") {
+                  event.preventDefault();
+                  criarItem();
+               } else if (event.key === "Enter") {
+                  event.preventDefault();
+                  editarItem();
+               } else if (event.key === "Delete") {
+                  event.preventDefault();
+                  removeRegistro();
+               } else if(event.key == "ArrowUp") {
+                  event.preventDefault();
+                  const index = props.lista.findIndex(item => item.id === registro.value.id);
+                  if(index > 0) {
+                     selecionaRegistro(props.lista[index - 1]);
+                  }
+               } else if(event.key == "ArrowDown") {
+                  event.preventDefault();
+                  const index = props.lista.findIndex(item => item.id === registro.value.id);
+                  if(index < props.lista.length - 1) {
+                     selecionaRegistro(props.lista[index + 1]);
+                  }
                }
             }
          };

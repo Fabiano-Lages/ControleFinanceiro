@@ -1,10 +1,10 @@
 <template>
    <aside class="sidebar" :class="{reduzido : reduzido}">
       <div class="d-flex botoes flex-wrap">
-         <button v-if="!reduzido" type="button" class="btn esconde"><i class="bi bi-arrow-bar-left" @click="reduzido = true"></i></button>
-         <button v-else type="button" class="btn exibeMenu"><i class="bi bi-arrow-bar-right" @click="reduzido = false"></i></button>
+         <button v-if="!reduzido" type="button" class="btn esconde" @click="reduzido = true"><i class="bi bi-arrow-bar-left" ></i></button>
+         <button v-else type="button" class="btn exibeMenu" @click="reduzido = false"><i class="bi bi-arrow-bar-right"></i></button>
          <div class="w-100">
-            <button v-if="reduzido" type="button" class="btn abreMenu"><i class="bi bi-list" @click="exibeMenu = !exibeMenu"></i></button>
+            <button v-if="reduzido" type="button" class="btn abreMenu" @click="exibeMenu = !exibeMenu"><i class="bi bi-list"></i></button>
          </div>
       </div>
       <ul v-if="usuario" :class="{show: exibeMenu}" @mouseleave="exibeMenu = false">
