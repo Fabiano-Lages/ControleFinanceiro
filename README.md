@@ -11,6 +11,8 @@ Aplicação web **Single Page Application (SPA)** *local-first* desenvolvida par
 * **Resumo por Corretora / Banco:** Distribuição do saldo em caixa, valor em ativos, total consolidado, detalhamento por classe de ativo e percentual de participação no portfólio (`% Portfólio`).
 * **Evolução por Data de Fechamento (Lotes):** Histórico consolidado dos fechamentos periódicos realizados em lote, exibindo a evolução do total em ativos, a variação financeira (`Dif. Período R$`) e o percentual (`% Período`) entre datas.
 * **Rentabilidade Anual por Instituição:** Painel dedicado (`DashboardRentabilidadeAnual.vue`) com filtro de ano, tabela mensal comparativa por corretora, consolidado da carteira, rendimento em reais e patrimônio, além de um **gráfico combinado (Chart.js)** com eixo duplo (`%` e `R$`).
+**Controle de Consumo:** Cartão de resumo com visão mensal e acumulada de consumo de serviços públicos (energia, água, gás, internet etc.), exibindo total mensal por concessionária.
+
 
 ### Carteira de Investimentos
 * **Visão Consolidada:** Tabela detalhada com Corretora, Papel, Tipo de Investimento, Moeda, Quantidade, Custo Médio, Valor Local, Taxa de Câmbio e Valor convertido em Reais (`R$`), além de totalizadores de ativos, saldo em caixa e patrimônio total.
@@ -33,6 +35,15 @@ Aplicação web **Single Page Application (SPA)** *local-first* desenvolvida par
 * **Papéis:** Cadastro de tickers e ativos financeiros (ex.: *FIIs, ETFs, CDB DI, VGBL*).
 * **Tipos de Investimento:** Classificação por classe de ativo (ex.: *Ação BR, Ação US, FII BR, ETF BR, ETF US, REIT US, CDB, Tesouro Direto, Previdência Privada*).
 * **Atalhos de Teclado e Integridade:** Suporte a atalhos (`Insert`, `Enter`, `Delete`, setas e `Escape`) e bloqueio automático de exclusão quando o registro possui vínculos em `papel`, `investimento`, `saldoCorretora` ou `historicoCotacao`.
+* **Concessionárias:** Gestão de concessionárias de serviços públicos (ex.: *Light, Enel, Águas de Jurtunaíba etc*).
+* **Tipos de Consumo:** Gestão de tipos de consumo dos serviços das concessionárias contratadas (ex.: *Energia Elétrica, Água, Gás, Internet,unaíba etc*).
+
+### Gestão de consumo de serviços
+* **Abas por Concessionária:** Organização do acompanhamento em abas individuais por concessionária (`Consumo.vue`), exibindo o painel de controle e a tabela de registros históricos.
+* **Início e Manutenção de Controle:** Abertura de ciclo de acompanhamento (`ModalInicioConsumo.vue`) vinculando concessionária, tipo de consumo, datas de referência (`anterior` e `próxima`), leitura inicial e consumo mínimo, com suporte a edição e exclusão.
+* **Leituras Parciais e Previsão:** Registro de leituras intermediárias (`ModalLeituraConsumo.vue`) com cálculo automático de consumo acumulado, dias decorridos e faltantes, taxa diária, consumo previsto e valor total estimado.
+* **Fechamento Mensal:** Encerramento do período (`ModalFechaMesConsumo.vue`) com registro de valor unitário, desconto, total final e flag `fechado`, isolado por `idUsuario` e integrado ao KPI **Controle de Consumo** no Dashboard.
+
 
 ### Segurança, Multi-usuário, Backup e Restauração
 * **Autenticação Local e Multi-usuário:** Fluxos de cadastro, login e troca de senha com isolamento de dados por `idUsuario` e hash seguro de senhas (`PBKDF2-SHA256`).
@@ -59,9 +70,12 @@ Aplicação web **Single Page Application (SPA)** *local-first* desenvolvida par
 ├── Listas
 │   ├── Corretora            # CRUD de corretoras e bancos
 │   ├── Moeda                # CRUD de moedas
-│   ├── Papel                # CRUD de ativos/tickers
-│   └── Tipo de Investimento # CRUD de categorias de ativos
-└── Investimentos            # Posição consolidada, caixa, movimentações, eventos de cotas e atualização em lote
+│   ├── Papel                # CRUD de ativos/ticke├s
+│   ├── Tipo de Investimento # CRUD de categorias de ativos
+│   ├── Concessionária       # CRUD de Concessionária dos serviços de consumo
+│   └── Tipo de Consumo      # CRUD de categorias dos serviços de consumo
+├── Investimentos            # Posição consolidada, caixa, movimentações, eventos de cotas e atualização em lote
+└── Consumo                  # Controle de consumo dos serviços das concessionárias contratadas
 ```
 
 ### Arquitetura Principal (`src/`)
