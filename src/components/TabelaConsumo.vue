@@ -59,12 +59,17 @@
 
          const lista = computed<IConsumoExibicao[]>(() => {
             const retorno : IConsumoExibicao[] = [];
-            const origem = store.state.consumo.consumos.filter(it => it.idConcessionaria === (props.concessionaria ? props.concessionaria.id : 0));
+            const origem = store.state.consumo.consumos
+                              .filter(it => it.idConcessionaria === (props.concessionaria ? props.concessionaria.id : 0))
+                              .sort((a, b) => new Date(b.data).getTime() - new Date(a.data).getTime())
+                              .slice(0, 12)
+                              .reverse();
 
             origem.forEach(it => {
                const nomeTipo = listaTipo.value.find(tp => tp.id == it.idTipo)?.nome;
                retorno.push({ ...it, nomeTipo: nomeTipo ?? "" });
             });
+
             return(retorno);
          });
 

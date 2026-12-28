@@ -1,7 +1,19 @@
 <template>
    <div class="kpi-consumo mt-4">
       <div class="grafico-card">
-         <h5 class="grafico-titulo">Controle de Consumo</h5>
+         <div class="d-flex justify-content-end align-items-center">
+            <h5 class="grafico-titulo w-75 me-4">Controle de Consumo</h5>
+            <div class="d-flex align-items-center gap-2">
+               <label for="filtro-ano-rentabilidade" class="form-label mb-0 small text-light">Ano:</label>
+               <select
+                  id="filtro-ano-rentabilidade"
+                  class="form-select form-select-sm bg-dark text-light border-secondary seletor-ano"
+                  v-model.number="anoSelecionado"
+               >
+                  <option v-for="ano in anosDisponiveis" :key="ano" :value="ano">{{ ano }}</option>
+               </select>
+            </div>
+         </div>
          <div class="grafico-container">
             <canvas ref="canvasGrafico"></canvas>
          </div>
@@ -72,14 +84,10 @@
       rotulo: string;
    }
 
-   const obterUltimos12Meses = (): IMesReferencia[] => {
-      const hoje = new Date();
+   const obterMesesDoAno = (ano: number): IMesReferencia[] => {
       const meses: IMesReferencia[] = [];
 
-      for (let i = 11; i >= 0; i--) {
-         const data = new Date(hoje.getFullYear(), hoje.getMonth() - i, 1);
-         const ano = data.getFullYear();
-         const mes = data.getMonth() + 1;
+      for (let mes = 1; mes <= 12; mes++) {
          const chave = `${ano}-${String(mes).padStart(2, "0")}`;
          const rotulo = `${NOMES_MESES_CURTOS[mes - 1]}/${ano}`;
          meses.push({ chave, rotulo });
@@ -107,11 +115,16 @@
          const store = useStore();
          const canvasGrafico = ref<HTMLCanvasElement | null>(null);
          let chartInstancia: Chart | null = null;
+         const anoSelecionado = ref<number>(new Date().getFullYear());
+         const anosDisponiveis : number[] = [];
+         for(let a = anoSelecionado.value; a >= anoSelecionado.value - 5; a--) {
+            anosDisponiveis.push(a);
+         }
 
          const idUsuario = computed(() => store.state.login.usuario?.id || 0);
 
          const dadosGrafico = computed(() => {
-            const meses = obterUltimos12Meses();
+            const meses = obterMesesDoAno(anoSelecionado.value);
             const chavesValidas = new Set(meses.map((m) => m.chave));
             const consumos = (store.state.consumo?.consumos || []).filter(
                (c) => c.idUsuario === idUsuario.value
@@ -122,7 +135,7 @@
             const totalPorMes = new Map<string, number>();
 
             for (const c of consumos) {
-               const chaveMes = extrairChaveAnoMes(c.data);
+               const chaveMes = extrairChaveAnoMes(c.proxima);
                if (chavesValidas.has(chaveMes)) {
                   const valor = c.fechado
                      ? (c.total || 0)
@@ -272,7 +285,9 @@
          });
 
          return {
-            canvasGrafico
+            canvasGrafico,
+            anoSelecionado,
+            anosDisponiveis
          };
       }
    });

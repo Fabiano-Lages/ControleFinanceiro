@@ -16,7 +16,7 @@
       <td class="num text-center">{{ item.minimo }}</td>
       <td class="num text-end">{{ item.consumo }}</td>
       <td class="num text-center">{{ item.diasFaltante }}</td>
-      <td class="num text-end">{{ formatarNumero(item.consumo, 4) }}</td>
+      <td class="num text-end">{{ formatarNumero(item.taxaDiaria, 4) }}</td>
       <td class="num text-end">{{ formatarNumero(item.consumoPrevisto, 4) }}</td>
       <td class="num text-end">{{ formatarNumero(item.totalEstimado, 4) }}</td>
       <th class="num text-end">{{ formatarNumero(item.valorUnitario, 4) }}</th>

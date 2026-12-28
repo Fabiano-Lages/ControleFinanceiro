@@ -197,6 +197,10 @@
                if (ok) {
                   mensagem("Sucesso", "Caixa atualizado", "Rendimento registrado com sucesso!");
                   formRendimento.valor = 0;
+                  formRendimento.rendimento = 0;
+                  formRendimento.imposto = 0;
+                  formRendimento.idPapel = -1;
+                  formRendimento.idMoeda = -1;
                   formRendimento.descricao = '';
                } else {
                   mensagem("Falha", "Erro ao lançar", "Não foi possível registrar o rendimento.");
