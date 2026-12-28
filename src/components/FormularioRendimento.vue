@@ -52,21 +52,41 @@
          </div>
       </div>
       <div class="row g-3 mb-3">
-         <div class="col-md-3">
+         <div class="col-md-4">
             <label for="rd-data" class="form-label">Data:</label>
             <input id="rd-data" type="date" class="form-control" v-model="formRendimento.data" required />
          </div>
+         <div class="col-md-4">
+            <label for="rd-rendimento" class="form-label">Rendimento:</label>
+            <CampoDecimal
+               id="rd-rendimento"
+               :step="0.01"
+               :min="0.01"
+               v-model="formRendimento.rendimento"
+               required
+            />
+         </div>
+         <div class="col-md-4">
+            <label for="rd-imposto" class="form-label">Imposto:</label>
+            <CampoDecimal
+               id="rd-imposto"
+               :step="0.01"
+               :min="0.01"
+               v-model="formRendimento.imposto"
+               required
+            />
+         </div>
+      </div>
+      <div class="row g-3 mb-3">
          <div class="col-md-3">
             <label for="rd-valor" class="form-label">Valor:</label>
             <CampoDecimal
                id="rd-valor"
-               :step="0.01"
-               :min="0.01"
                v-model="formRendimento.valor"
-               required
+               :disabled="true"
             />
          </div>
-         <div class="col-md-6">
+         <div class="col-md-9">
             <label for="rd-desc" class="form-label">Descrição:</label>
             <input
                id="rd-desc"
@@ -119,6 +139,8 @@
             idMoeda: 0,
             tipo: 'DIVIDENDO',
             data: obterDataHoje(),
+            rendimento: 0,
+            imposto: 0,
             valor: 0,
             descricao: ''
          });
@@ -166,6 +188,8 @@
                   idUsuario: props.usuario?.id,
                   tipo: formRendimento.tipo,
                   data: formRendimento.data,
+                  rendimento: arredondar(formRendimento.valor, 2),
+                  imposto: arredondar(formRendimento.valor, 2),
                   valor: arredondar(formRendimento.valor, 2),
                   descricao: desc
                });
@@ -209,6 +233,20 @@
                      formRendimento.idMoeda = inv.idMoeda;
                   }
                }
+            }
+         );
+
+         watch(
+            () => formRendimento.rendimento,
+            (novoValor) => {
+               formRendimento.valor = novoValor - formRendimento.imposto;
+            }
+         );
+
+         watch(
+            () => formRendimento.imposto,
+            (novoValor) => {
+               formRendimento.valor = formRendimento.rendimento - novoValor;
             }
          );
 

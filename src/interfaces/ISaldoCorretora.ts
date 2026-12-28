@@ -14,6 +14,8 @@ export interface ISaldoCorretora {
    idMoeda: number;
    data: string;
    tipo: TipoLancamentoSaldo;
+   rendimento?:number;
+   imposto?: number;
    valor: number;
    descricao: string;
    idInvestimento?: number;

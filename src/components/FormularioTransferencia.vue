@@ -1,6 +1,6 @@
 <template>
    <form  @submit.prevent="salvarTransferencia">
-      <div class="row g-3 mb-3">
+      <div class="row g-3 mb-3 align-items-baseline">
          <div class="col-md-4">
             <label for="tr-origem" class="form-label">Corretora / Banco Origem:</label>
             <select id="tr-origem" class="form-select" v-model.number="formTransf.idCorretoraOrigem" required>

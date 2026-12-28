@@ -38,6 +38,6 @@
         bottom: 0;
         width: 300px;
         padding: 8px;
-        z-index: 5;
+        z-index: 5000;
     }
 </style>

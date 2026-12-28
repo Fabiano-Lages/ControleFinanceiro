@@ -6,5 +6,7 @@ export interface IHistoricoDividendo {
    idPapel: number;
    idMoeda: number;
    descricao: string;
+   rendimento: number;
+   imposto: number;
    valor: number;
 };

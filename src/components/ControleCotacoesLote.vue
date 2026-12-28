@@ -13,6 +13,7 @@
             :id="`taxa-${cot.idMoeda}`"
             :step="0.0001"
             :min="0.0001"
+            :n-casas="cot.ehReal ? 0 : 4"
             v-model.number="cot.taxa"
             :disabled="cot.ehReal"
             required

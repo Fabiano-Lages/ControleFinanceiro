@@ -38,7 +38,7 @@ export const estrutura = [
    },
    {
       tabela: 'historicoDividendos',
-      campos: ["data", "idCorretora", "idSaldo", "idPapel", "idMoeda", "descricao", "valor", "idUsuario"],
+      campos: ["data", "idCorretora", "idSaldo", "idPapel", "idMoeda", "descricao", "rendimento", "imposto", "valor", "idUsuario"],
       indices: ["idSaldo", "data", "idUsuario"]
    },
    {

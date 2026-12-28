@@ -62,7 +62,7 @@ export const saldoCorretora: Module<IEstadoSaldoCorretora, IEstado> = {
       async [acaoSaldoCorretora.ADICIONA](context, lancamento: Omit<ISaldoCorretora, 'id'>): Promise<boolean> {
          let sucesso = false;
          try {
-            const registro = { ...lancamento, valor: arredondar(lancamento.valor, 2) } as ISaldoCorretora;
+            const registro = { ...lancamento, valor: arredondar(lancamento.valor, 2), imposto: undefined, rendimento: undefined } as ISaldoCorretora;
             if(!registro.idUsuario) {
                registro.idUsuario = context.rootState.login.usuario?.id || 0;
             }
@@ -80,6 +80,8 @@ export const saldoCorretora: Module<IEstadoSaldoCorretora, IEstado> = {
                      idPapel: lancamento.idPapel ? lancamento.idPapel : 0,
                      idMoeda: lancamento.idMoeda,
                      descricao: lancamento.descricao,
+                     rendimento: lancamento.rendimento ?? 0,
+                     imposto: lancamento.imposto ?? 0,
                      valor: lancamento.valor
                   };
 
