@@ -93,6 +93,8 @@
       </div>
 
       <DashboardRentabilidadeAnual />
+
+      <DashboardControleConsumo />
    </div>
 </template>
 
@@ -100,6 +102,8 @@
    import { computed, defineComponent, onMounted } from "vue";
    import { useStore } from "../store/index.ts";
    import {
+      acaoConcessionaria,
+      acaoConsumo,
       acaoCorretora,
       acaoHistoricoPreco,
       acaoInvestimento,
@@ -120,12 +124,14 @@
    } from "../services/calculos.ts";
    import TituloListas from "../components/TituloListas.vue";
    import DashboardRentabilidadeAnual from "../components/DashboardRentabilidadeAnual.vue";
+   import DashboardControleConsumo from "../components/DashboardControleConsumo.vue";
 
    export default defineComponent({
       name: "DashBoard",
       components: {
          TituloListas,
-         DashboardRentabilidadeAnual
+         DashboardRentabilidadeAnual,
+         DashboardControleConsumo
       },
       setup() {
          const store = useStore();
@@ -141,7 +147,9 @@
                   store.dispatch(acaoInvestimento.LISTA),
                   store.dispatch(acaoMovimento.LISTA),
                   store.dispatch(acaoHistoricoPreco.LISTA),
-                  store.dispatch(acaoSaldoCorretora.LISTA)
+                  store.dispatch(acaoSaldoCorretora.LISTA),
+                  store.dispatch(acaoConcessionaria.LISTA),
+                  store.dispatch(acaoConsumo.LISTA)
                ]);
             } catch (error) {
                console.error("Erro ao carregar dados do dashboard:", error);

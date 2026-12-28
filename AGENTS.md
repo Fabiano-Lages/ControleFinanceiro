@@ -50,7 +50,7 @@ ControleFinanceiro/
     ├── main.ts                 # Inicializa IndexedDB (await banco.iniciaBanco()), Router e Store
     ├── App.vue                 # Shell principal (CabecalhoSite + MenuSite + router-view + NotificacoesApp)
     ├── router/
-    │   └── index.ts            # Rotas: /, /corretora, /moeda, /papel, /tipoinvestimento, /investimentos
+    │   └── index.ts            # Rotas: /, /corretora, /moeda, /papel, /tipoinvestimento, /concessionaria, /tipoconsumo, /investimentos, /consumo
     ├── hooks/
     │   └── Notificador.ts      # Hook para disparo de notificações globais
     ├── interfaces/             # Contratos TypeScript do domínio e estado
@@ -65,6 +65,9 @@ ControleFinanceiro/
     │   ├── IHistoricoRendimento.ts
     │   ├── ISaldoCorretora.ts  # Lançamentos de caixa por (Corretora + Moeda)
     │   ├── IPapel.ts / ITipoInvestimento.ts / IUsuario.ts
+    │   ├── IConcessionaria.ts  # Concessionária com regraDePreco
+    │   ├── IConsumo.ts         # Leitura, previsão, taxa diária, mínimo, desconto e fechamento mensal
+    │   ├── IChave.ts           # Chaves/parâmetros por usuário
     │   ├── INotificacao.ts / IResultado.ts / IItemSaldo.ts / IRepositorioDados.ts
     ├── services/
     │   ├── banco.ts            # Abstração IndexedDB (CRUD, cursor findData, garanteTabela, import/export JSON)
@@ -88,25 +91,34 @@ ControleFinanceiro/
     │       ├── historicoPreco/
     │       ├── historicoDividendo/
     │       ├── saldoCorretora/
+    │       ├── tipoinvestimento/
+    │       ├── concessionaria/
+    │       ├── tipoConsumo/
+    │       ├── consumo/
+    │       ├── chave/
     │       └── usuario/
     ├── views/
     │   ├── DashBoard.vue       # Consolidado patrimonial, resumo por corretora e evolução por data
     │   ├── Investimentos.vue   # Carteira de ativos, filtros, caixa das corretoras e modais operacionais
+    │   ├── Consumo.vue         # Controle de consumo por concessionária (leitura, previsão e fechamento mensal)
+    │   ├── ListaConcessionarias.vue
     │   ├── ListaCorretoras.vue
     │   ├── ListaMoedas.vue
     │   ├── ListaPapel.vue
+    │   ├── ListaTipoConsumo.vue
     │   └── ListaTipoInvestimento.vue
     └── components/
         ├── CabecalhoSite.vue / MenuSite.vue / MenuControle.vue / TituloListas.vue / NotificacoesApp.vue
-        ├── ListagemGenerica.vue / ListagemPapeis.vue / ListagemTipoInvestimento.vue
-        ├── RegistroGenerico.vue / ControlesEdicao.vue
-        ├── FormularioGenerico.vue / FormularioPapel.vue / FormularioTipoInvestimento.vue
+        ├── ListagemGenerica.vue / ListagemPapeis.vue / ListagemTipoInvestimento.vue / ListagemConcessionaria.vue / ListagemTipoConsumo.vue
+        ├── RegistroGenerico.vue / RegistroConsumo.vue / RegistroInvestimentoLote.vue / ControlesEdicao.vue
+        ├── FormularioGenerico.vue / FormularioPapel.vue / FormularioTipoInvestimento.vue / FormularioConcessionaria.vue
         ├── FormularioAporte.vue / FormularioRendimento.vue / FormularioTransferencia.vue
-        ├── ControleFiltroInvestimento.vue / ControleInvestimento.vue / ControleMovimento.vue / ControleCash.vue
-        ├── TabelaInvestimento.vue / RegistroInvestimento.vue / ListaSaldos.vue / PainelExtratoCorretora.vue
-        ├── CampoDecimal.vue / DashboardRentabilidadeAnual.vue
+        ├── ControleFiltroInvestimento.vue / ControleInvestimento.vue / ControleMovimento.vue / ControleCash.vue / ControleConsumo.vue / ControleCotacoesLote.vue
+        ├── TabelaInvestimento.vue / TabelaConsumo.vue / RegistroInvestimento.vue / ListaSaldos.vue / PainelExtratoCorretora.vue / PainelConcessionaria.vue
+        ├── CampoDecimal.vue / DashboardRentabilidadeAnual.vue / DashboardControleConsumo.vue
         └── Modais: ModalInvestimento.vue, ModalMovimento.vue, ModalListaMovimentos.vue,
             ModalEventoCotas.vue, ModalHistoricoPapel.vue, ModalAtualizacaoLote.vue, ModalSaldoCorretora.vue,
+            ModalInicioConsumo.vue, ModalLeituraConsumo.vue, ModalFechaMesConsumo.vue, ModalChave.vue,
             ModalInicio.vue, ModalLogin.vue, ModalCadastro.vue, ModalTrocarSenha.vue, ModalRestaurarBanco.vue
 ```
 
@@ -133,4 +145,9 @@ ControleFinanceiro/
 
 5. **Atualização em Lote e Dashboard (`historicoPreco`, `historicoCotacao`, `DashBoard.vue`):**
    - A atualização em lote registra a taxa de câmbio por moeda na data (`historicoCotacao`) e o preço unitário local de cada ativo (`historicoPreco`), calculando `valorAtual`, `diferenca` e `percentual` descontando aportes/resgates do período.
-   - O `DashBoard.vue` consolida patrimônio total (ativos + caixa em R$), distribuição por corretora/tipo de investimento, evolução por data de fechamento e o painel `DashboardRentabilidadeAnual.vue` (tabela anual com filtro de ano + gráfico combinado Chart.js com eixo duplo `%` e `R$`).
+   - O `DashBoard.vue` consolida patrimônio total (ativos + caixa em R$), distribuição por corretora/tipo de investimento, evolução por data de fechamento, o painel `DashboardRentabilidadeAnual.vue` (tabela anual com filtro de ano + gráfico combinado Chart.js com eixo duplo `%` e `R$`) e o KPI `DashboardControleConsumo.vue` (gráfico de colunas por concessionária + linha `Total` nos últimos 12 meses).
+
+6. **Controle de Consumo (`Concessionária`, `Tipo de Consumo`, `Consumo.vue`):**
+   - **Cadastros auxiliares:** `ListaConcessionarias.vue` (com `regraDePreco`) e `ListaTipoConsumo.vue` gerenciam concessionárias e tipos de consumo com persistência em IndexedDB.
+   - **Acompanhamento por concessionária (`Consumo.vue`):** Organizado em abas por concessionária (`ControleConsumo.vue` + `PainelConcessionaria.vue` + `TabelaConsumo.vue`).
+   - **Ciclo de leitura e fechamento:** Permite iniciar/editar/excluir o controle (`ModalInicioConsumo.vue`), registrar leituras parciais (`ModalLeituraConsumo.vue`) calculando consumo acumulado, taxa diária, consumo previsto e total estimado, e realizar o fechamento mensal (`ModalFechaMesConsumo.vue`) com registro de valor unitário, desconto, total e flag `fechado`, isolado por `idUsuario`.
