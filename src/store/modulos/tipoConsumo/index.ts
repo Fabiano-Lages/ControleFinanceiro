@@ -1,5 +1,5 @@
-import { IGenerico }  from "../../../interfaces/IGenerico.ts";
-import { IEstado }  from "../../../interfaces/IEstado.ts";
+import { IGenerico } from "../../../interfaces/IGenerico.ts";
+import { IEstado } from "../../../interfaces/IEstado.ts";
 import { banco } from "../../../services/banco.ts";
 import { acaoTipoConsumo } from "../../actions.ts";
 import { mutacaoTipoConsumo } from "../../mutations.ts";
@@ -13,6 +13,9 @@ export interface IEstadoTipoConsumo {
 const tabela = "tipoConsumo";
 
 export const tipoConsumo: Module<IEstadoTipoConsumo, IEstado> = {
+   state: () => ({
+      tipoConsumo: []
+   }),
    mutations: {
       [mutacaoTipoConsumo.LISTA](state, lista: IGenerico[]) {
          state.tipoConsumo = lista;
@@ -38,7 +41,7 @@ export const tipoConsumo: Module<IEstadoTipoConsumo, IEstado> = {
    },
    actions: {
       [acaoTipoConsumo.LISTA](context) {
-         return(
+         return (
             banco
                .listaRegistros(tabela)
                .then((lista) => {
@@ -48,32 +51,32 @@ export const tipoConsumo: Module<IEstadoTipoConsumo, IEstado> = {
       },
       [acaoTipoConsumo.ADICIONA](context, tipoConsumo: IGenerico) {
          const registro = { ...tipoConsumo };
-         return(
+         return (
             banco
                .addData(tabela, registro)
                .then((id) => {
                   registro.id = id;
                   context.commit(mutacaoTipoConsumo.ADICIONA, registro);
-                  return(true);
+                  return (true);
                })
                .catch((error) => {
                   console.error("Erro ao adicionar tipo de consumo: ", error);
-                  return(false);
+                  return (false);
                })
          );
       },
       [acaoTipoConsumo.ALTERA](context, tipoConsumo: IGenerico) {
          const registro = { ...tipoConsumo };
-         return(
+         return (
             banco
                .updateData(tabela, registro.id, registro)
                .then(() => {
                   context.commit(mutacaoTipoConsumo.ALTERA, registro);
-                  return(true);
+                  return (true);
                })
                .catch((error) => {
                   console.error("Erro ao alterar tipo de consumo: ", error);
-                  return(false);
+                  return (false);
                })
          );
       },

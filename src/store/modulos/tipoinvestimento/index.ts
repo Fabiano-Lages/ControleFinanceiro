@@ -1,5 +1,5 @@
-import { ITipoInvestimento }  from "../../../interfaces/ITipoInvestimento.ts";
-import { IEstado }  from "../../../interfaces/IEstado.ts";
+import { ITipoInvestimento } from "../../../interfaces/ITipoInvestimento.ts";
+import { IEstado } from "../../../interfaces/IEstado.ts";
 import { banco } from "../../../services/banco.ts";
 import { acaoTipoInvestimento } from "../../actions.ts";
 import { mutacaoTipoInvestimento } from "../../mutations.ts";
@@ -13,6 +13,9 @@ export interface IEstadoTipoInvestimento {
 const tabela = "tipoInvestimento";
 
 export const tipoInvestimento: Module<IEstadoTipoInvestimento, IEstado> = {
+   state: () => ({
+      tipoInvestimentos: []
+   }),
    mutations: {
       [mutacaoTipoInvestimento.LISTA](state, lista: ITipoInvestimento[]) {
          state.tipoInvestimentos = lista;
@@ -38,7 +41,7 @@ export const tipoInvestimento: Module<IEstadoTipoInvestimento, IEstado> = {
    },
    actions: {
       [acaoTipoInvestimento.LISTA](context) {
-         return(
+         return (
             banco
                .listaRegistros(tabela)
                .then((lista) => {
@@ -48,32 +51,32 @@ export const tipoInvestimento: Module<IEstadoTipoInvestimento, IEstado> = {
       },
       [acaoTipoInvestimento.ADICIONA](context, tipoInvestimento: ITipoInvestimento) {
          const registro = { ...tipoInvestimento };
-         return(
+         return (
             banco
                .addData(tabela, registro)
                .then((id) => {
                   registro.id = id;
                   context.commit(mutacaoTipoInvestimento.ADICIONA, registro);
-                  return(true);
+                  return (true);
                })
                .catch((error) => {
                   console.error("Erro ao adicionar tipo de investimento: ", error);
-                  return(false);
+                  return (false);
                })
          );
       },
       [acaoTipoInvestimento.ALTERA](context, tipoInvestimento: ITipoInvestimento) {
          const registro = { ...tipoInvestimento };
-         return(
+         return (
             banco
                .updateData(tabela, registro.id, registro)
                .then(() => {
                   context.commit(mutacaoTipoInvestimento.ALTERA, registro);
-                  return(true);
+                  return (true);
                })
                .catch((error) => {
                   console.error("Erro ao alterar tipo de investimento: ", error);
-                  return(false);
+                  return (false);
                })
          );
       },

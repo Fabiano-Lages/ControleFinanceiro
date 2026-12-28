@@ -23,6 +23,10 @@
          />
       </tbody>
       <tfoot>
+         <tr v-for="item in listaTotalAtivos" :key="item.nomeMoeda">
+            <th colspan="9">Total dos Ativos ({{ item.nomeMoeda }}):</th>
+            <th>{{ formatarNumero(item.total, 2) }}</th>
+         </tr>
          <tr>
             <th colspan="9">Total em Ativos (R$):</th>
             <th>{{ formatarNumero(totalAtivosReal, 2) }}</th>
@@ -43,6 +47,11 @@
    import { computed, defineComponent, PropType } from "vue";
    import RegistroInvestimento, { IInvestimentoExibicao } from "./RegistroInvestimento.vue";
    import { arredondar, formatarNumero } from "../services/calculos.ts";
+
+   interface ITotalPorMoeda {
+      nomeMoeda: string;
+      total: number;
+   }
 
    export default defineComponent({
       name: "TabelaInvestimento",
@@ -65,6 +74,24 @@
       },
       emits: ["selecionar", "editar"],
       setup(props, { emit }) {
+         const listaTotalAtivos = computed<ITotalPorMoeda[]>(() => {
+            const agrupado: Record<string, number> = {};
+
+            for (const item of props.lista) {
+               const moeda = item.nomeMoeda || "-";
+               if (moeda.toUpperCase().includes("BRL")) {
+                  continue;
+               }
+
+               agrupado[moeda] = arredondar((agrupado[moeda] || 0) + (item.valorLocal || 0), 2);
+            }
+
+            return Object.entries(agrupado).map(([nomeMoeda, total]) => ({
+               nomeMoeda,
+               total
+            }));
+         });
+
          const totalAtivosReal = computed(() => {
             let soma = 0;
             for (const item of props.lista) {
@@ -83,6 +110,7 @@
 
          return {
             totalAtivosReal,
+            listaTotalAtivos,
             formatarNumero,
             selecionar,
             editar
