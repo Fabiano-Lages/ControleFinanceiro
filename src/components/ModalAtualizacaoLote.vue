@@ -187,6 +187,7 @@
                      .filter((p) => idsUS.has(p.id))
                      .map((p) => p.nome.split("-")[0].trim().toUpperCase());
 
+
                   const [cotacoes, cotacoesBR, cotacoesUS] = await Promise.all([
                      buscarCotacoesMoedas(siglasMoedas),
                      buscarCotacoesB3(tickersB3),
@@ -203,17 +204,21 @@
                         }
                      });
 
-                  linhasVisiveis.value.forEach((ln) => {
-                     const ticker = ln.nomePapel.split("-")[0].trim().toUpperCase();
-                     const ehBrasil = ln.idMoeda === idMoedaBR.value;
-                     const resultado = ehBrasil ? cotacoesBR[ticker] : cotacoesUS[ticker];
+                  const allTickers : Set<string> = new Set([...tickersB3, ...tickersUS].map(t => t.trim().toUpperCase()));
+                  linhasVisiveis.value
+                     .forEach((ln) => {
+                        const ticker = ln.nomePapel.split("-")[0].trim().toUpperCase();
+                        if(allTickers.has(ticker)) {
+                           const ehBrasil = ln.idMoeda === idMoedaBR.value;
+                           const resultado = ehBrasil ? cotacoesBR[ticker] : cotacoesUS[ticker];
 
-                     if (resultado && resultado.preco !== null) {
-                        ln.valorUnitarioLocal = arredondar(resultado.preco, 4);
-                     } else {
-                        mensagem("Falha", "Cotação não encontrada", `Não foi encontrada a cotação para ${ticker}.`);
-                     }
-                  });
+                           if (resultado?.preco != null) {
+                              ln.valorUnitarioLocal = arredondar(resultado.preco, 4);
+                           } else {
+                              mensagem("Falha", "Cotação não encontrada", `Não foi encontrada a cotação para ${ticker}.`);
+                           }
+                        }
+                     });
 
                   mensagem("Sucesso", "Cotações online", "Cotações carregadas! Revise os valores antes de salvar o lote.");
                } finally {
