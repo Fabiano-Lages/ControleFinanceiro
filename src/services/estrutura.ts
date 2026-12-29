@@ -85,5 +85,20 @@ export const estrutura = [
       tabela: 'tipoConsumo', 
       campos: ["nome"],
       indices: ["nome"]
+   },
+   {
+      tabela: 'cartao',
+      campos: ["idUsuario", "nome", "diaVencimento", "melhorDia", "ativo"],
+      indices: ["nome", "idUsuario"]
+   },
+   {
+      tabela: 'lancamentoCartao',
+      campos: ["idUsuario", "idCartao", "descricao", "valor", "valorTotal", "dataInicio", "parcelas", "recorrente", "dataFim", "mesesConferidos"],
+      indices: ["idCartao", "dataInicio", "idUsuario"]
+   },
+   {
+      tabela: 'itemOrcamento',
+      campos: ["idUsuario", "tipo", "descricao", "dia", "valorPadrao", "periodicidade", "dataInicio", "dataFim", "realizados"],
+      indices: ["tipo", "dataInicio", "idUsuario"]
    }
 ] as IEstrutura[];

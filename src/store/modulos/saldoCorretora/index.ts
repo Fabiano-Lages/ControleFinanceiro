@@ -62,13 +62,14 @@ export const saldoCorretora: Module<IEstadoSaldoCorretora, IEstado> = {
       async [acaoSaldoCorretora.ADICIONA](context, lancamento: Omit<ISaldoCorretora, 'id'>): Promise<boolean> {
          let sucesso = false;
          try {
-            const registro = { ...lancamento, valor: arredondar(lancamento.valor, 2), imposto: undefined, rendimento: undefined } as ISaldoCorretora;
+            const { imposto, rendimento, ...resto } = lancamento;
+            const registro : Omit<ISaldoCorretora, 'id'> = { ...resto };
             if(!registro.idUsuario) {
                registro.idUsuario = context.rootState.login.usuario?.id || 0;
             }
             const id = await banco.addData(tabela, registro);
-            registro.id = id;
-            context.commit(mutacaoSaldoCorretora.ADICIONA, registro);
+            const registroSalvo: ISaldoCorretora = { ...registro, id };
+            context.commit(mutacaoSaldoCorretora.ADICIONA, registroSalvo);
             sucesso = true;
 
             if(sucesso) {
@@ -76,12 +77,12 @@ export const saldoCorretora: Module<IEstadoSaldoCorretora, IEstado> = {
                   const novoItem : Omit<IHistoricoDividendo, 'id'> = {
                      data: lancamento.data,
                      idCorretora: lancamento.idCorretora,
-                     idSaldo: registro.id,
+                     idSaldo: id,
                      idPapel: lancamento.idPapel ? lancamento.idPapel : 0,
                      idMoeda: lancamento.idMoeda,
                      descricao: lancamento.descricao,
-                     rendimento: lancamento.rendimento ?? 0,
-                     imposto: lancamento.imposto ?? 0,
+                     rendimento: rendimento ?? 0,
+                     imposto: imposto ?? 0,
                      valor: lancamento.valor
                   };
 
