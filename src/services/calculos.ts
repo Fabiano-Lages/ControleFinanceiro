@@ -77,6 +77,7 @@ export const formatarDataBR = (dataIso: string): string => {
    let resultado = dataIso;
    if (dataIso && dataIso.includes('-')) {
       try {
+         dataIso += dataIso.length == 10 ? "T00:00:00": "";
          resultado = new Date(dataIso).toLocaleDateString('pt-BR');
       } catch (error) {
          console.log(error);

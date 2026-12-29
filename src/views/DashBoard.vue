@@ -181,6 +181,7 @@
             return Array.from(porData.entries()).map(([data, vals]) => {
                const base = arredondar(vals.totalAtivos - vals.diferenca, 2);
                const percentual = base > 0 ? arredondar((vals.diferenca / base) * 100, 2) : 0;
+
                return {
                   data,
                   totalAtivos: vals.totalAtivos,
