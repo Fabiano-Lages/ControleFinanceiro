@@ -5,6 +5,7 @@ import { acaoUsuario } from "../../actions.ts";
 import { mutacaoUsuario } from "../../mutations.ts";
 import { Module } from "vuex";
 import { gerarHashSenha, verificarSenha } from "../../../services/criptografia.ts";
+import { IGooglePayload } from "../../../utils/googleAuth.ts";
 
 export interface IEstadoUsuario {
    usuario?: IUsuario
@@ -46,6 +47,54 @@ export const usuario: Module<IEstadoUsuario, IEstado> = {
                   } else {
                      context.commit(mutacaoUsuario.LOGIN, usuarioEncontrado);
                   }
+               }
+            }
+         } catch (error) {
+            console.error("Erro ao realizar login: ", error);
+            retorno = false;
+         }
+
+         return(retorno);
+      },
+      async [acaoUsuario.LOGIN_GOOGLE](context, credenciais: IGooglePayload) {
+         let retorno = true;
+         try {
+            if (!credenciais.email) {
+               retorno = false;
+            } else {
+               const usuarios = (await banco.listaRegistros(tabela)) as IUsuario[];
+   
+               const usuarioEncontrado = usuarios.find(
+                  (u) => u.email?.trim().toLowerCase() === credenciais.email?.trim().toLowerCase()
+               );
+   
+               if (!usuarioEncontrado) {
+                  const loginNormalizado = credenciais.email.trim().split('@')[0];
+                  const jaExiste = usuarios.some(
+                     (u) => u.login?.trim().toLowerCase() === loginNormalizado.toLowerCase()
+                  );
+
+                  if (jaExiste) {
+                     console.warn("Login já cadastrado.");
+                     retorno = false;
+                  } else {
+                     const senhaCriptografada = await gerarHashSenha(credenciais.sub);
+                     
+                     const registro: Partial<IUsuario> = {
+                        nome: credenciais.name,
+                        email: credenciais.email,
+                        login: loginNormalizado,
+                        senha: senhaCriptografada,
+                        foto: credenciais?.picture
+                     };
+         
+                     const id = await banco.addData(tabela, registro);
+                     registro.id = id;
+         
+                     context.commit(mutacaoUsuario.LOGIN, registro);
+                  }
+               } else {
+                  context.commit(mutacaoUsuario.LOGIN, usuarioEncontrado);
                }
             }
          } catch (error) {

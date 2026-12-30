@@ -68,7 +68,8 @@ export const acaoBanco = {
 export const acaoUsuario = {
    NOVO_USUARIO : "NOVO_USUARIO",
    CONECTA : "CONECTA",
-   DESCONECTA: "DESCONECTA"
+   DESCONECTA: "DESCONECTA",
+   LOGIN_GOOGLE: "LOGIN_GOOGLE"
 };
 
 export const acaoChave = {

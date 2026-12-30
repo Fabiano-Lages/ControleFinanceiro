@@ -25,10 +25,11 @@
          />
       </div>
 
-      <div class="d-grid mt-4">
+      <div class="d-grid mt-4 gap-3">
          <button type="submit" class="btn btn-primary">
-            Entrar
+            Entrar com senha
          </button>
+         <BotaoGoogle />
       </div>
 
       <div class="text-center mt-3 pt-2 border-top border-secondary">
@@ -60,6 +61,7 @@
    import { mensagem } from "../services/funcoes.ts";
    import { acaoUsuario } from "../store/actions.ts";
    import { IUsuario } from "../interfaces/IUsuario.ts";
+   import BotaoGoogle from "./BotaoGoogle.vue";
 
    export default defineComponent({
       name: "ModalLogin",
@@ -70,6 +72,7 @@
             default: false
          }
       },
+      components: { BotaoGoogle },
       emits: ["alterarModo", "abrirSeletorBackup", "usuarioConectado"], 
       setup(props, {emit}) {
          const store = useStore();
