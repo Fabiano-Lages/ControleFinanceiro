@@ -1,5 +1,5 @@
 <template>
-   <div class="controle me-4">
+   <div class="controle me-5">
       <nav class="navbar">
          <div v-if="usuario">
             <a class="navbar-brand" href="#" @click.prevent="mostraMenu">
