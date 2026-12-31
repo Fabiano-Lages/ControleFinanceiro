@@ -61,7 +61,7 @@
             const retorno : IConsumoExibicao[] = [];
             const origem = store.state.consumo.consumos
                               .filter(it => it.idConcessionaria === (props.concessionaria ? props.concessionaria.id : 0))
-                              .sort((a, b) => new Date(b.data).getTime() - new Date(a.data).getTime())
+                              .sort((a, b) => new Date(b.proxima).getTime() - new Date(a.proxima).getTime())
                               .slice(0, 12)
                               .reverse();
 

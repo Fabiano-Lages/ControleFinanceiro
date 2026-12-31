@@ -136,7 +136,7 @@
             }
          };
 
-         if(!listaConcessionaria.value || !listaConcessionaria.value.length) {
+         if(!listaConcessionaria.value || !listaConcessionaria.value.length || !listaTipo.value.length) {
             onMounted(() => {
                carregarDados();
             });

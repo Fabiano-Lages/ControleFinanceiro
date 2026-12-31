@@ -76,7 +76,10 @@ ControleFinanceiro/
     │   ├── funcoes.ts          # Ordenação, notificações (mensagem, notificarSalvamento, notificarExclusao) e exclusão com vínculos
     │   └── criptografia.ts     # Utilitários de criptografia/hash (ex.: autenticação local)
     ├── utils/
-    │   └── rentabilidadeAnual.ts # Cálculo puro de rentabilidade mensal por instituição e carteira
+    │   ├── rentabilidadeAnual.ts # Cálculo puro de rentabilidade mensal por instituição e carteira
+    │   └── googleAuth.ts         # Integração com Google Identity Services (login OAuth)
+    ├── types/
+    │   └── google.d.ts           # Declarações TypeScript para Google Identity Services
     ├── store/
     │   ├── index.ts            # Store Vuex raiz + registro dos módulos
     │   ├── actions.ts          # Constantes de actions por módulo
@@ -115,7 +118,7 @@ ControleFinanceiro/
         ├── FormularioAporte.vue / FormularioRendimento.vue / FormularioTransferencia.vue
         ├── ControleFiltroInvestimento.vue / ControleInvestimento.vue / ControleMovimento.vue / ControleCash.vue / ControleConsumo.vue / ControleCotacoesLote.vue
         ├── TabelaInvestimento.vue / TabelaConsumo.vue / RegistroInvestimento.vue / ListaSaldos.vue / PainelExtratoCorretora.vue / PainelConcessionaria.vue
-        ├── CampoDecimal.vue / DashboardRentabilidadeAnual.vue / DashboardControleConsumo.vue
+        ├── CampoDecimal.vue / DashboardRentabilidadeAnual.vue / DashboardControleConsumo.vue / BotaoGoogle.vue
         └── Modais: ModalInvestimento.vue, ModalMovimento.vue, ModalListaMovimentos.vue,
             ModalEventoCotas.vue, ModalHistoricoPapel.vue, ModalAtualizacaoLote.vue, ModalSaldoCorretora.vue,
             ModalInicioConsumo.vue, ModalLeituraConsumo.vue, ModalFechaMesConsumo.vue, ModalChave.vue,
@@ -126,9 +129,10 @@ ControleFinanceiro/
 
 ## 4. Fluxos Principais
 
-1. **Inicialização (`src/main.ts` -> `src/services/banco.ts`):**
+1. **Inicialização e Autenticação (`src/main.ts` -> `src/services/banco.ts`):**
    - `banco.iniciaBanco()` solicita persistência (`navigator.storage.persist()` quando disponível) e abre o banco `FTL-Financeiro` antes da montagem da aplicação Vue.
    - `garanteTabela(tabela)` cria automaticamente *object stores* novas definidas em `estrutura.ts` incrementando a versão do IndexedDB.
+   - Suporta autenticação local (`ModalLogin.vue`, `ModalCadastro.vue`, `criptografia.ts`) e login com Google via Google Identity Services (`BotaoGoogle.vue`, `googleAuth.ts`), exibindo nome/foto do usuário no cabeçalho/menu.
 
 2. **Cadastros Auxiliares (`Corretora`, `Moeda`, `Tipo de Investimento`, `Papel`):**
    - Views de listagem carregam dados via Vuex (`LISTA`) e permitem inclusão, edição, exclusão e atalhos de teclado (`Insert`, `Enter`, `Delete`, setas, `Escape`).
