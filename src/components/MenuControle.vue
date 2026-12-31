@@ -3,7 +3,8 @@
       <nav class="navbar">
          <div v-if="usuario">
             <a class="navbar-brand" href="#" @click.prevent="mostraMenu">
-               <i class="bi bi-person-fill"></i>
+               <img v-if="usuario.foto" class='fotoUsuario' :src="usuario?.foto" />
+               <i v-else class="bi bi-person-fill"></i>
                <span class="usuario ms-2">{{ usuario?.nome }}</span>
             </a>
          </div>
@@ -31,9 +32,9 @@
                   </a>
                </li>
                <li class="nav-item dropdown">
-                  <a class="nav-link d-flex justify-content-between align-items-end w-100" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" @click.prevent="exibeBanco = !exibeBanco">
+                  <a class="nav-link w-100 text-start" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" @click.prevent="exibeBanco = !exibeBanco">
                      <span>Banco</span>
-                     <i class="bi bi-caret-right-fill"></i>
+                     <i class="ms-2 bi" :class="exibeBanco ? 'bi-caret-down-fill' : 'bi-caret-right-fill'"></i>
                   </a>
                   <ul class="dropdown-menu dropdown-menu-dark bg-dark ms-4" :class="exibeBanco ? 'show' : ''">
                      <li>
@@ -168,5 +169,11 @@
 
    #navbarSupportedContent ul {
       box-shadow: 5px 5px 5px black;
+   }
+
+   img.fotoUsuario {
+      height: 35px;
+      border-radius: 25px;
+      border: solid white 1px;
    }
 </style>

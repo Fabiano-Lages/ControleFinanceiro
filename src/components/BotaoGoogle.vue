@@ -1,5 +1,7 @@
 <template>
-   <div ref="googleBtn"></div>
+   <div class="d-flex justify-content-center w-100">
+      <div class="google-btn-wrapper" ref="googleBtn"></div>
+   </div>
 </template>
 
 <script lang="ts">
@@ -43,3 +45,12 @@
       }
    });
 </script>
+
+<style scoped>
+   .google-btn-wrapper {
+      border-radius: 7px;
+      overflow: hidden;
+      display: inline-flex;
+      line-height: 0;
+   }
+</style>

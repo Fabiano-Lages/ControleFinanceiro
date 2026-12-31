@@ -9,8 +9,8 @@
       </div>
       <ul v-if="usuario" :class="{show: exibeMenu}" @mouseleave="exibeMenu = false">
          <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/">DashBoard</router-link></li>
-         <li>Listas</li>
-            <ul>
+         <li><a href="#" @click.prevent="subMenuListas = !subMenuListas;">Listas<i class="ms-2 bi" :class="subMenuListas ? 'bi bi-caret-down-fill' : 'bi bi-caret-right-fill'"></i></a>
+            <ul :class="{escondido: !subMenuListas}">
                <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/corretora">Corretora</router-link></li>
                <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/moeda">Moeda</router-link></li>
                <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/papel">Papel</router-link></li>
@@ -18,6 +18,7 @@
                <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/concessionaria">Concessionaria</router-link></li>
                <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/tipoconsumo">Tipo consumo</router-link></li>
             </ul>
+         </li>
          <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/investimentos">Investimentos</router-link></li>
          <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/consumo">Consumo</router-link></li>
       </ul>
@@ -35,11 +36,13 @@
          const usuario = computed(() => store.state.login.usuario);
          const reduzido = ref(false);
          const exibeMenu = ref(false);
+         const subMenuListas = ref(false);
 
          return({
             usuario,
             reduzido,
-            exibeMenu
+            exibeMenu,
+            subMenuListas
          });
       }
    });
@@ -67,6 +70,10 @@
       margin: 0 0 0 20px;
    }
 
+   ul.escondido {
+      display: none;
+   }
+
    aside.reduzido>ul {
       position: absolute;
       background-color: #242424;
@@ -89,6 +96,7 @@
    li>a {
       color: white;
       text-wrap: nowrap;
+      text-decoration: none;
    }
 
    li>a:hover {

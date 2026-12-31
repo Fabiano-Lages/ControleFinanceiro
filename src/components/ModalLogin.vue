@@ -25,7 +25,7 @@
          />
       </div>
 
-      <div class="d-grid mt-4 gap-3">
+      <div class="d-flex mt-4 gap-3 flex-column align-items-stretch">
          <button type="submit" class="btn btn-primary">
             Entrar com senha
          </button>

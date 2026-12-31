@@ -20,6 +20,24 @@
             @alterar-modo="alternarModo"
             @usuario-cadastrado="usuarioCadastrado"
          />
+
+         <div class="aviso-privacidade small mt-3 p-3 rounded-2">
+            <div class="mb-2">
+               <i class="bi bi-shield-lock-fill text-success me-1"></i>
+               <strong class="text-white">Privacidade local:</strong>
+               <span class="texto-aviso">
+                  todos os seus dados financeiros ficam salvos exclusivamente no seu navegador (IndexedDB).
+                  A <strong class="text-white">FTLSofts</strong> não coleta, não armazena e não tem acesso
+                  às suas informações nem a quem utiliza o sistema.
+               </span>
+            </div>
+            <div class="d-flex align-items-start gap-2 pt-2 border-top border-secondary border-opacity-50 texto-alerta">
+               <i class="bi bi-exclamation-triangle-fill mt-1"></i>
+               <span>
+                  Faça backups em JSON regularmente — limpar o cache ou os dados do navegador apaga os registros.
+               </span>
+            </div>
+         </div>
       </div>
    </div>
 </template>
@@ -84,5 +102,19 @@
 
    h3 {
       color: white;
+   }
+   .aviso-privacidade {
+      background-color: #2b2d30;
+      border: 1px solid #4e5058;
+      line-height: 1.45;
+      max-width: 450px;
+   }
+
+   .texto-aviso {
+      color: #d8dee9;
+   }
+
+   .texto-alerta {
+      color: #ffd166;
    }
 </style>

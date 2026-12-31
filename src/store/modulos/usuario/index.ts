@@ -90,10 +90,15 @@ export const usuario: Module<IEstadoUsuario, IEstado> = {
          
                      const id = await banco.addData(tabela, registro);
                      registro.id = id;
-         
+                     
                      context.commit(mutacaoUsuario.LOGIN, registro);
                   }
                } else {
+                  if(credenciais.picture && usuarioEncontrado.foto != credenciais.picture) {
+                     usuarioEncontrado.foto = credenciais.picture;
+                     await banco.updateData(tabela, usuarioEncontrado.id, usuarioEncontrado);
+                  }
+
                   context.commit(mutacaoUsuario.LOGIN, usuarioEncontrado);
                }
             }
