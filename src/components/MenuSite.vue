@@ -34,9 +34,9 @@
                </li>
             </ul>
          </li>
-         <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/investimentos">Investimentos</router-link></li>
          <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/consumo">Consumo</router-link></li>
          <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/fatura">Fatura</router-link></li>
+         <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/investimentos">Investimentos</router-link></li>
          <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/orcamento">Orçamento</router-link></li>
       </ul>
    </aside>

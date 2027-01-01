@@ -13,6 +13,12 @@ import { IEstadoChave } from '../store/modulos/chave/index.ts';
 import { IEstadoConcessionaria } from '../store/modulos/concessionaria/index.ts';
 import { IEstadoTipoConsumo } from '../store/modulos/tipoConsumo/index.ts';
 import { IEstadoConsumo } from '../store/modulos/consumo/index.ts';
+import { IEstadoFornecedor } from '../store/modulos/fornecedor/index.ts';
+import { IEstadoBandeira } from '../store/modulos/bandeira/index.ts';
+import { IEstadoCartao } from '../store/modulos/cartao/index.ts';
+import { IEstadoFaturaCartao } from '../store/modulos/faturaCartao/index.ts';
+import { IEstadoLancamentoCartao } from '../store/modulos/lancamentoCartao/index.ts';
+import { IEstadoItemOrcamento } from '../store/modulos/itemOrcamento/index.ts';
 
 export interface IEstado {
    login: IEstadoUsuario;
@@ -29,5 +35,11 @@ export interface IEstado {
    notificacoes: INotificacao[];
    concessionaria: IEstadoConcessionaria;
    tipoConsumo: IEstadoTipoConsumo;
-   consumo: IEstadoConsumo
+   consumo: IEstadoConsumo,
+   fornecedor: IEstadoFornecedor,
+   bandeira: IEstadoBandeira,
+   cartao: IEstadoCartao,
+   faturaCartao: IEstadoFaturaCartao,
+   lancamentoCartao: IEstadoLancamentoCartao,
+   itemOrcamento: IEstadoItemOrcamento
 }

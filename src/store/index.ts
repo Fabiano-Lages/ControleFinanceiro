@@ -16,11 +16,17 @@ import { INotificacao } from "../interfaces/INotificacao.ts";
 import { mensagem } from "../services/funcoes.ts";
 import { IEstadoHistoricoDividendo, historicoDividendo } from "./modulos/historicoDividendo/index.ts";
 import { IResultado } from "../interfaces/IResultado.ts";
-import { IEstadoUsuario, usuario as login} from "./modulos/usuario/index.ts";
+import { IEstadoUsuario, usuario as login } from "./modulos/usuario/index.ts";
 import { IEstadoChave, chave } from "./modulos/chave/index.ts";
 import { IEstadoConcessionaria, concessionaria } from "./modulos/concessionaria/index.ts";
 import { IEstadoConsumo, consumo } from "./modulos/consumo/index.ts";
 import { IEstadoTipoConsumo, tipoConsumo } from "./modulos/tipoConsumo/index.ts";
+import { IEstadoFornecedor, fornecedor } from "./modulos/fornecedor/index.ts";
+import { IEstadoBandeira, bandeira } from "./modulos/bandeira/index.ts";
+import { IEstadoCartao, cartao } from "./modulos/cartao/index.ts";
+import { IEstadoFaturaCartao, faturaCartao } from "./modulos/faturaCartao/index.ts";
+import { IEstadoLancamentoCartao, lancamentoCartao } from "./modulos/lancamentoCartao/index.ts";
+import { IEstadoItemOrcamento, itemOrcamento } from "./modulos/itemOrcamento/index.ts";
 
 const segundosNotificacao = 7;
 
@@ -42,7 +48,13 @@ export const store = createStore<IEstado>({
       chave: {} as IEstadoChave,
       concessionaria: {} as IEstadoConcessionaria,
       tipoConsumo: {} as IEstadoTipoConsumo,
-      consumo: {} as IEstadoConsumo
+      consumo: {} as IEstadoConsumo,
+      fornecedor: {} as IEstadoFornecedor,
+      bandeira: {} as IEstadoBandeira,
+      cartao: {} as IEstadoCartao,
+      faturaCartao: {} as IEstadoFaturaCartao,
+      lancamentoCartao: {} as IEstadoLancamentoCartao,
+      itemOrcamento: {} as IEstadoItemOrcamento
    },
    mutations: {
       [Notificacao.NOTIFICAR](state, novaNotificacao: INotificacao) {
@@ -50,21 +62,21 @@ export const store = createStore<IEstado>({
          state.notificacoes.push(novaNotificacao);
 
          setTimeout(() => {
-               state.notificacoes.splice(state.notificacoes.findIndex(ntf => ntf.id == novaNotificacao.id), 1);
+            state.notificacoes.splice(state.notificacoes.findIndex(ntf => ntf.id == novaNotificacao.id), 1);
          }, segundosNotificacao * 1000);
       }
    },
    actions: {
       async [acaoBanco.EXPORTAR_BANCO]() {
-         const resultado : IResultado = await banco.exportDatabase();
+         const resultado: IResultado = await banco.exportDatabase();
          mensagem(resultado.sucesso ? "Sucesso" : "Falha", "Exportação do Banco", resultado.mensagem);
       },
       async [acaoBanco.IMPORTAR_BANCO](_, jsonData) {
-         const resultado : IResultado = await banco.importDatabase(jsonData);
+         const resultado: IResultado = await banco.importDatabase(jsonData);
          mensagem(resultado.sucesso ? "Sucesso" : "Falha", "Exportação do Banco", resultado.mensagem);
       },
       async [acaoBanco.BANCO_VAZIO]() {
-         return(
+         return (
             await banco.estaVazio()
          );
       }
@@ -83,10 +95,16 @@ export const store = createStore<IEstado>({
       chave,
       concessionaria,
       tipoConsumo,
-      consumo
+      consumo,
+      bandeira,
+      cartao,
+      fornecedor,
+      faturaCartao,
+      lancamentoCartao,
+      itemOrcamento
    }
 });
 
-export function useStore() : Store<IEstado> {
+export function useStore(): Store<IEstado> {
    return vuexUseStore(key);
 };

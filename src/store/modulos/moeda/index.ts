@@ -1,5 +1,5 @@
-import { IGenerico }  from "../../../interfaces/IGenerico.ts";
-import { IEstado }  from "../../../interfaces/IEstado.ts";
+import { IGenerico } from "../../../interfaces/IGenerico.ts";
+import { IEstado } from "../../../interfaces/IEstado.ts";
 import { banco } from "../../../services/banco.ts";
 import { acaoMoeda } from "../../actions.ts";
 import { mutacaoMoeda } from "../../mutations.ts";
@@ -23,14 +23,14 @@ export const moeda: Module<IEstadoMoeda, IEstado> = {
          ordenaLista(state.moedas);
       },
       [mutacaoMoeda.ALTERA](state, moeda: IGenerico) {
-         const index = state.moedas.findIndex((c:IGenerico) => c.id === moeda.id);
+         const index = state.moedas.findIndex((c: IGenerico) => c.id === moeda.id);
          if (index !== -1) {
             state.moedas[index] = moeda;
             ordenaLista(state.moedas);
          }
       },
       [mutacaoMoeda.EXCLUI](state, id: number) {
-         const index = state.moedas.findIndex((c:IGenerico) => c.id === id);
+         const index = state.moedas.findIndex((c: IGenerico) => c.id === id);
          if (index !== -1) {
             state.moedas.splice(index, 1);
          }
@@ -38,7 +38,7 @@ export const moeda: Module<IEstadoMoeda, IEstado> = {
    },
    actions: {
       [acaoMoeda.LISTA](context) {
-         return(
+         return (
             banco
                .listaRegistros(tabela)
                .then((lista) => {
@@ -48,32 +48,32 @@ export const moeda: Module<IEstadoMoeda, IEstado> = {
       },
       [acaoMoeda.ADICIONA](context, moeda: IGenerico) {
          const registro = { ...moeda };
-         return(
+         return (
             banco
                .addData(tabela, registro)
                .then((id) => {
                   registro.id = id;
                   context.commit(mutacaoMoeda.ADICIONA, registro);
-                  return(true);
+                  return (true);
                })
                .catch((error) => {
                   console.error("Erro ao adicionar moeda: ", error);
-                  return(false);
+                  return (false);
                })
          );
       },
       [acaoMoeda.ALTERA](context, moeda: IGenerico) {
          const registro = { ...moeda };
-         return(
+         return (
             banco
                .updateData(tabela, registro.id, registro)
                .then(() => {
                   context.commit(mutacaoMoeda.ALTERA, registro);
-                  return(true);
+                  return (true);
                })
                .catch((error) => {
                   console.error("Erro ao alterar moeda: ", error);
-                  return(false);
+                  return (false);
                })
          );
       },
@@ -93,6 +93,16 @@ export const moeda: Module<IEstadoMoeda, IEstado> = {
                tabela: "historicoCotacao",
                campo: "idMoeda",
                mensagem: "Moeda possui histórico de cotações registrado."
+            },
+            {
+               tabela: "historicoDividendos",
+               campo: "idMoeda",
+               mensagem: "Moeda possui histórico de dividendos registrado."
+            },
+            {
+               tabela: "lancamentoCartao",
+               campo: "idMoeda",
+               mensagem: "Moeda possui lançamentos de cartão registrados."
             }
          ]);
          if (resultado.sucesso) {

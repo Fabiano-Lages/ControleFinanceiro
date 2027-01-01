@@ -102,9 +102,14 @@ export const estrutura = [
       indices: ["nome", "idUsuario"]
    },
    {
+      tabela: 'faturaCartao',
+      campos: ["idUsuario", "idCartao", "vencimento", "dataPagamento", "valor", "valorConferido", "valorPago", "multa", "pago"],
+      indices: ["idCartao", "vencimento", "idUsuario"]
+   },
+   {
       tabela: 'lancamentoCartao',
-      campos: ["idUsuario", "idCartao", "idFornecedor", "descricao", "valor", "valorTotal", "dataInicio", "parcelas", "recorrente", "dataFim", "mesesConferidos"],
-      indices: ["idCartao", "dataInicio", "idUsuario", "idFornecedor"]
+      campos: ["idUsuario", "idFornecedor", "idFatura", "idMoeda", "data", "descricao", "valorLocal", "taxaConversao", "valor", "parcelado", "totalParcelas", "parcela", "conferido"],
+      indices: ["idFatura", "data", "idUsuario", "idFornecedor"]
    },
    {
       tabela: 'itemOrcamento',
