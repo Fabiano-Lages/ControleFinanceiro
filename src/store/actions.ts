@@ -114,6 +114,13 @@ export const acaoFornecedor = {
    ADICIONA: 'ADICIONAR_FORNECEDOR'
 };
 
+export const acaoCartao = {
+   LISTA: "LISTAR_CARTAO",
+   EXCLUI: 'EXCLUIR_CARTAO',
+   ALTERA: 'ALTERAR_CARTAO',
+   ADICIONA: 'ADICIONAR_CARTAO'
+};
+
 export const acaoFaturaCartao = {
    LISTA: "LISTAR_FATURACARTAO",
    EXCLUI: 'EXCLUIR_FATURACARTAO',

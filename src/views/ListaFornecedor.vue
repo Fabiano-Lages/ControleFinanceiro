@@ -17,7 +17,10 @@
    import { mensagem, notificarSalvamento, notificarExclusao, IResultadoExclusao } from '../services/funcoes.ts';
 
     export default defineComponent({
-        name: 'ListaFornecedor',    
+        name: 'ListaFornecedor',
+        components: {
+         ListagemGenerica
+        },
         setup() {
             const store = useStore();
          const lista = computed(() => store.state.moeda.moedas);
