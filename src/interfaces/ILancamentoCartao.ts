@@ -2,6 +2,7 @@ export interface ILancamentoCartao {
    id: number;
    idUsuario: number;
    idCartao: number;
+   idFornecedor: number | null,
    descricao: string;       // Ex: "Amazon Marketplace", "Tim Online"
    valor: number;           // Valor da parcela ou do mês
    valorTotal?: number;     // Valor total da compra (útil para parcelamentos)

@@ -11,16 +11,33 @@
          <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/">DashBoard</router-link></li>
          <li><a href="#" @click.prevent="subMenuListas = !subMenuListas;">Listas<i class="ms-2 bi" :class="subMenuListas ? 'bi bi-caret-down-fill' : 'bi bi-caret-right-fill'"></i></a>
             <ul :class="{escondido: !subMenuListas}">
-               <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/corretora">Corretora</router-link></li>
-               <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/moeda">Moeda</router-link></li>
-               <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/papel">Papel</router-link></li>
-               <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/tipoinvestimento">Tipo de Investimento</router-link></li>
-               <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/concessionaria">Concessionaria</router-link></li>
-               <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/tipoconsumo">Tipo consumo</router-link></li>
+               <li><a href="#" @click.prevent="subMenuConsumo = !subMenuConsumo;">Consumo<i class="ms-2 bi" :class="subMenuConsumo ? 'bi bi-caret-down-fill' : 'bi bi-caret-right-fill'"></i></a>
+                  <ul :class="{escondido: !subMenuConsumo}">
+                     <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/concessionaria">Concessionaria</router-link></li>
+                     <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/tipoconsumo">Tipo consumo</router-link></li>
+                  </ul>
+               </li>
+               <li><a href="#" @click.prevent="subMenuInvestimento = !subMenuInvestimento;">Invvestimento<i class="ms-2 bi" :class="subMenuInvestimento ? 'bi bi-caret-down-fill' : 'bi bi-caret-right-fill'"></i></a>
+                  <ul :class="{escondido: !subMenuInvestimento}">
+                     <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/corretora">Corretora</router-link></li>
+                     <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/moeda">Moeda</router-link></li>
+                     <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/papel">Papel</router-link></li>
+                     <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/tipoinvestimento">Tipo de Investimento</router-link></li>
+                  </ul>
+               </li>
+               <li><a href="#" @click.prevent="subMenuOrcamento = !subMenuOrcamento;">Orçamento<i class="ms-2 bi" :class="subMenuOrcamento ? 'bi bi-caret-down-fill' : 'bi bi-caret-right-fill'"></i></a>
+                  <ul :class="{escondido: !subMenuOrcamento}">
+                     <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/bandeira">Bandeira</router-link></li>
+                     <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/cartao">Cartão</router-link></li>
+                     <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/fornecedor">Fornecedor</router-link></li>
+                  </ul>
+               </li>
             </ul>
          </li>
          <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/investimentos">Investimentos</router-link></li>
          <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/consumo">Consumo</router-link></li>
+         <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/fatura">Fatura</router-link></li>
+         <li class="nav-item"><router-link class="nav-link" aria-current="page" to="/orcamento">Orçamento</router-link></li>
       </ul>
    </aside>
 </template>
@@ -37,12 +54,18 @@
          const reduzido = ref(false);
          const exibeMenu = ref(false);
          const subMenuListas = ref(false);
+         const subMenuConsumo = ref(false);
+         const subMenuInvestimento = ref(false);
+         const subMenuOrcamento = ref(false);
 
          return({
             usuario,
             reduzido,
             exibeMenu,
-            subMenuListas
+            subMenuListas,
+            subMenuConsumo,
+            subMenuInvestimento,
+            subMenuOrcamento
          });
       }
    });

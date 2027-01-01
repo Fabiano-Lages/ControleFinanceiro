@@ -1,28 +1,28 @@
 import { IEstrutura } from "../interfaces/IEstrutura.ts";
 
 export const estrutura = [
-   { 
-      tabela: 'corretora', 
+   {
+      tabela: 'corretora',
       campos: ["nome"],
       indices: ["nome"]
    },
-   { 
-      tabela: 'tipoInvestimento', 
+   {
+      tabela: 'tipoInvestimento',
       campos: ["nome", "controlePorCota"],
       indices: ["nome"]
    },
-   { 
-      tabela: 'papel', 
+   {
+      tabela: 'papel',
       campos: ["nome", "idTipoInvestimento"],
       indices: ["nome"]
    },
-   { 
-      tabela: 'moeda', 
+   {
+      tabela: 'moeda',
       campos: ["nome"],
       indices: ["nome"]
    },
-   { 
-      tabela: 'investimento', 
+   {
+      tabela: 'investimento',
       campos: ["idCorretora", "idPapel", "idTipoInvestimento", "idMoeda", "quantidade", "custoMedio", "valorInvestido", "valorUnitarioLocal", "valorLocal", "taxa", "valorReal", "idUsuario"],
       indices: ["idCorretora", "idPapel", "*idCorretora,idPapel,idUsuario", "idUsuario"]
    },
@@ -76,29 +76,39 @@ export const estrutura = [
       campos: ["data", "idTipo", "idConcessionaria", "anterior", "proxima", "inicio", "atual", "minimo", "consumo", "uso_diario", "valor_unitario", "desconto", "total_final", "idUsuario", "fechado"],
       indices: ["data", "idTipo", "idConcessionaria", "idUsuario"]
    },
-   { 
-      tabela: 'concessionaria', 
+   {
+      tabela: 'concessionaria',
       campos: ["nome"],
       indices: ["nome"]
    },
-   { 
-      tabela: 'tipoConsumo', 
+   {
+      tabela: 'tipoConsumo',
+      campos: ["nome"],
+      indices: ["nome"]
+   },
+   {
+      tabela: 'bandeira',
+      campos: ["nome"],
+      indices: ["nome"]
+   },
+   {
+      tabela: 'fornecedor',
       campos: ["nome"],
       indices: ["nome"]
    },
    {
       tabela: 'cartao',
-      campos: ["idUsuario", "nome", "diaVencimento", "melhorDia", "ativo"],
+      campos: ["idUsuario", "nome", "idBandeira", "diaVencimento", "melhorDia", "ativo"],
       indices: ["nome", "idUsuario"]
    },
    {
       tabela: 'lancamentoCartao',
-      campos: ["idUsuario", "idCartao", "descricao", "valor", "valorTotal", "dataInicio", "parcelas", "recorrente", "dataFim", "mesesConferidos"],
-      indices: ["idCartao", "dataInicio", "idUsuario"]
+      campos: ["idUsuario", "idCartao", "idFornecedor", "descricao", "valor", "valorTotal", "dataInicio", "parcelas", "recorrente", "dataFim", "mesesConferidos"],
+      indices: ["idCartao", "dataInicio", "idUsuario", "idFornecedor"]
    },
    {
       tabela: 'itemOrcamento',
-      campos: ["idUsuario", "tipo", "descricao", "dia", "valorPadrao", "periodicidade", "dataInicio", "dataFim", "realizados"],
-      indices: ["tipo", "dataInicio", "idUsuario"]
+      campos: ["idUsuario", "tipo", "idFornecedor", "descricao", "dia", "valorPadrao", "periodicidade", "dataInicio", "dataFim", "realizados"],
+      indices: ["tipo", "dataInicio", "idUsuario", "idFornecedor"]
    }
 ] as IEstrutura[];

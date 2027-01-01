@@ -3,7 +3,7 @@ import DashBoard from '../views/DashBoard.vue';
 
 const roteador = createRouter({
     history: createWebHistory(),
-    routes: [ 
+    routes: [
         {
             path: "/",
             name: "DashBoard",
@@ -40,6 +40,21 @@ const roteador = createRouter({
             component: () => import("../views/ListaTipoConsumo.vue")
         },
         {
+            path: "/bandeira",
+            name: "Bandeira",
+            component: () => import("../views/ListaBandeira.vue")
+        },
+        {
+            path: "/cartao",
+            name: "Cartao",
+            component: () => import("../views/ListaCartao.vue")
+        },
+        {
+            path: "/fornecedor",
+            name: "Fornecedor",
+            component: () => import("../views/ListaFornecedor.vue")
+        },
+        {
             path: "/investimentos",
             name: "Investimentos",
             component: () => import("../views/Investimentos.vue")
@@ -49,6 +64,16 @@ const roteador = createRouter({
             name: "Consumo",
             component: () => import("../views/Consumo.vue")
         },
+        {
+            path: "/fatura",
+            name: "Fatura",
+            component: () => import("../views/Fatura.vue")
+        },
+        {
+            path: "/orcamento",
+            name: "Orcamento",
+            component: () => import("../views/Orcamento.vue")
+        }
     ]
 });
 
