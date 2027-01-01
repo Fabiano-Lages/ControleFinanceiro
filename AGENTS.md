@@ -50,7 +50,7 @@ ControleFinanceiro/
     ├── main.ts                 # Inicializa IndexedDB (await banco.iniciaBanco()), Router e Store
     ├── App.vue                 # Shell principal (CabecalhoSite + MenuSite + router-view + NotificacoesApp)
     ├── router/
-    │   └── index.ts            # Rotas: /, /corretora, /moeda, /papel, /tipoinvestimento, /concessionaria, /tipoconsumo, /investimentos, /consumo
+    │   └── index.ts            # Rotas: /, /corretora, /moeda, /papel, /tipoinvestimento, /concessionaria, /tipoconsumo, /bandeira, /cartao, /fornecedor, /investimentos, /consumo, /fatura, /orcamento
     ├── hooks/
     │   └── Notificador.ts      # Hook para disparo de notificações globais
     ├── interfaces/             # Contratos TypeScript do domínio e estado
@@ -68,6 +68,8 @@ ControleFinanceiro/
     │   ├── IConcessionaria.ts  # Concessionária com regraDePreco
     │   ├── IConsumo.ts         # Leitura, previsão, taxa diária, mínimo, desconto e fechamento mensal
     │   ├── IChave.ts           # Chaves/parâmetros por usuário
+    │   ├── ICartao.ts / IFaturaCartao.ts / ILancamentoCartao.ts
+    │   ├── IItemOrcamento.ts   # Itens de orçamento (RECEITA, DESPESA, APORTE) e realizados mensais
     │   ├── INotificacao.ts / IResultado.ts / IItemSaldo.ts / IRepositorioDados.ts
     ├── services/
     │   ├── banco.ts            # Abstração IndexedDB (CRUD, cursor findData, garanteTabela, import/export JSON)
@@ -99,11 +101,20 @@ ControleFinanceiro/
     │       ├── tipoConsumo/
     │       ├── consumo/
     │       ├── chave/
+    │       ├── bandeira/
+    │       ├── cartao/
+    │       ├── fornecedor/
+    │       ├── faturaCartao/
+    │       ├── lancamentoCartao/
+    │       ├── itemOrcamento/
     │       └── usuario/
     ├── views/
     │   ├── DashBoard.vue       # Consolidado patrimonial, resumo por corretora e evolução por data
     │   ├── Investimentos.vue   # Carteira de ativos, filtros, caixa das corretoras e modais operacionais
     │   ├── Consumo.vue         # Controle de consumo por concessionária (leitura, previsão e fechamento mensal)
+    │   ├── Fatura.vue          # Faturas e lançamentos de cartão por abas, com parcelamento automático
+    │   ├── Orcamento.vue       # Orçamento anual (Receitas + Mês anterior, Cartões, Despesas e Aportes)
+    │   ├── ListaBandeira.vue / ListaCartao.vue / ListaFornecedor.vue
     │   ├── ListaConcessionarias.vue
     │   ├── ListaCorretoras.vue
     │   ├── ListaMoedas.vue
@@ -122,6 +133,7 @@ ControleFinanceiro/
         └── Modais: ModalInvestimento.vue, ModalMovimento.vue, ModalListaMovimentos.vue,
             ModalEventoCotas.vue, ModalHistoricoPapel.vue, ModalAtualizacaoLote.vue, ModalSaldoCorretora.vue,
             ModalInicioConsumo.vue, ModalLeituraConsumo.vue, ModalFechaMesConsumo.vue, ModalChave.vue,
+            ModalLancamentoCartao.vue, ModalFaturaCartao.vue, ModalItemOrcamento.vue,
             ModalInicio.vue, ModalLogin.vue, ModalCadastro.vue, ModalTrocarSenha.vue, ModalRestaurarBanco.vue
 ```
 
@@ -155,3 +167,7 @@ ControleFinanceiro/
    - **Cadastros auxiliares:** `ListaConcessionarias.vue` (com `regraDePreco`) e `ListaTipoConsumo.vue` gerenciam concessionárias e tipos de consumo com persistência em IndexedDB.
    - **Acompanhamento por concessionária (`Consumo.vue`):** Organizado em abas por concessionária (`ControleConsumo.vue` + `PainelConcessionaria.vue` + `TabelaConsumo.vue`).
    - **Ciclo de leitura e fechamento:** Permite iniciar/editar/excluir o controle (`ModalInicioConsumo.vue`), registrar leituras parciais (`ModalLeituraConsumo.vue`) calculando consumo acumulado, taxa diária, consumo previsto e total estimado, e realizar o fechamento mensal (`ModalFechaMesConsumo.vue`) com registro de valor unitário, desconto, total e flag `fechado`, isolado por `idUsuario`.
+
+7. **Fatura de Cartão e Orçamento (`Bandeira`, `Cartão`, `Fornecedor`, `Fatura.vue`, `Orcamento.vue`):**
+   - **Fatura de Cartão (`Fatura.vue`):** Organizada em abas por cartão ativo (`ICartao`), com filtro de ano, status mensal da fatura (`ModalFaturaCartao.vue`) e lançamentos (`ModalLancamentoCartao.vue`) com suporte a moeda estrangeira, conferência e parcelamento automático nos meses consecutivos, recalculando o total da `faturaCartao`.
+   - **Orçamento (`Orcamento.vue`):** Consolida os blocos **RECEITAS (+)** (incluindo a linha automática `Mês anterior` com a sobra do mês precedente), **CARTÕES (-)** (integrado automaticamente a `faturaCartao`), **DESPESAS (-)** e **INVESTIMENTOS / APORTES (-)** (subtraídos do resultado mensal), com edição de valores realizados por mês e cadastro via `ModalItemOrcamento.vue`, isolados por `idUsuario`.
