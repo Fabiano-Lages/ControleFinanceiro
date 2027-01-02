@@ -46,7 +46,7 @@ export const lancamentoCartao: Module<IEstadoLancamentoCartao, IEstado> = {
         [acaoLancamentoCartao.LISTA](context) {
             return (
                 banco
-                    .listaRegistros(tabela)
+                    .listaRegistrosPorUsuario(tabela, context.rootState.login.usuario?.id || 0)
                     .then((lista) => {
                         context.commit(mutacaoLancamentoCartao.LISTA, lista);
                     })
@@ -54,6 +54,10 @@ export const lancamentoCartao: Module<IEstadoLancamentoCartao, IEstado> = {
         },
         [acaoLancamentoCartao.ADICIONA](context, lancamento: ILancamentoCartao) {
             const registro = { ...lancamento };
+            if (!registro.idUsuario) {
+                registro.idUsuario = context.rootState.login.usuario?.id || 0;
+            }
+
             return (
                 banco
                     .addData(tabela, registro)

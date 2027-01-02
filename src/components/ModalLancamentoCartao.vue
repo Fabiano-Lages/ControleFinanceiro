@@ -61,48 +61,54 @@
                      <option v-for="m in moedas" :key="m.id" :value="m.id">{{ m.nome }}</option>
                   </select>
                </div>
-               <div class="col-md-4">
-                  <label for="lc-vllocal" class="form-label">Valor Local:</label>
-                  <input
-                     id="lc-vllocal"
-                     type="number"
-                     step="0.01"
-                     min="0.01"
-                     class="form-control"
-                     v-model.number="form.valorLocal"
-                     @input="recalcularValor"
-                     required
-                  />
-               </div>
-               <div class="col-md-4">
-                  <label for="lc-taxa" class="form-label">Taxa Conversão:</label>
-                  <input
-                     id="lc-taxa"
-                     type="number"
-                     step="0.0001"
-                     min="0.0001"
-                     class="form-control"
-                     v-model.number="form.taxaConversao"
-                     :disabled="ehReal"
-                     @input="recalcularValor"
-                     required
-                  />
+               <div class="col-md-8 d-flex gap-2"  v-if="!ehReal">
+                  <div class="col-md-6">
+                     <label for="lc-vllocal" class="form-label">Valor Local:</label>
+                     <CampoDecimal
+                        id="lc-vllocal"
+                        :step="0.01"
+                        v-model.number="form.valorLocal"
+                        @input="recalcularValor"
+                        required
+                     />
+                  </div>
+                  <div class="col-md-5">
+                     <label for="lc-taxa" class="form-label">Taxa Conversão:</label>
+                     <CampoDecimal
+                        id="lc-taxa"
+                        :step="0.0001"
+                        v-model.number="form.taxaConversao"
+                        @input="recalcularValor"
+                        required
+                     />
+                  </div>
                </div>
             </div>
 
             <div class="row g-2 mb-3 align-items-end">
                <div class="col-md-4">
                   <label for="lc-valor" class="form-label">Valor (R$):</label>
-                  <input
+                  <CampoDecimal
                      id="lc-valor"
-                     type="number"
-                     step="0.01"
-                     min="0.01"
-                     class="form-control"
+                     :step="0.01"
                      v-model.number="form.valor"
                      required
+                     :disabled="!ehReal"
                   />
                </div>
+               <div class="col-md-4 ms-2" v-if="!registroEdicao?.id">
+                  <div class="form-check">
+                     <input id="lc-assinat" type="checkbox" class="form-check-input" v-model="form.assinatura" />
+                     <label for="lc-assinat" class="form-check-label">Assinatura</label>
+                  </div>
+
+                  <div class="form-check">
+                     <input id="lc-conf" type="checkbox" class="form-check-input" v-model="form.conferido" />
+                     <label for="lc-conf" class="form-check-label">Conferido na fatura</label>
+                  </div>
+               </div>
+            </div>
+            <div class="row g-2 mb-3 align-items-end">
                <div class="col-md-4" v-if="!registroEdicao?.id">
                   <div class="form-check mb-2">
                      <input id="lc-parc" type="checkbox" class="form-check-input" v-model="form.parcelado" />
@@ -116,16 +122,11 @@
                      type="number"
                      min="2"
                      max="60"
-                     class="form-control"
+                     class="form-control text-end"
                      v-model.number="form.totalParcelas"
                      required
                   />
                </div>
-            </div>
-
-            <div class="form-check mb-3">
-               <input id="lc-conf" type="checkbox" class="form-check-input" v-model="form.conferido" />
-               <label for="lc-conf" class="form-check-label">Conferido na fatura</label>
             </div>
 
             <div class="modal-rodape">
@@ -143,6 +144,7 @@
    import { ILancamentoCartao } from "../interfaces/ILancamentoCartao.ts";
    import { arredondar, ehMoedaReal, obterDataHoje } from "../services/calculos.ts";
    import { mensagem } from "../services/funcoes.ts";
+   import CampoDecimal from "./CampoDecimal.vue";
 
    export interface IDadosSalvarLancamento {
       idCartao: number;
@@ -167,6 +169,9 @@
             default: null
          }
       },
+      components: {
+         CampoDecimal
+      },
       emits: ["fechar", "salvar"],
       setup(props, { emit }) {
          const store = useStore();
@@ -190,6 +195,7 @@
             valorLocal: props.registroEdicao?.valorLocal || 0,
             taxaConversao: props.registroEdicao?.taxaConversao || 1,
             valor: props.registroEdicao?.valor || 0,
+            assinatura: props.registroEdicao?.assinatura || false,
             parcelado: props.registroEdicao?.parcelado || false,
             totalParcelas: props.registroEdicao?.totalParcelas || 2,
             conferido: props.registroEdicao?.conferido || false
@@ -234,6 +240,7 @@
                      valorLocal: arredondar(form.valorLocal, 2),
                      taxaConversao: ehReal.value ? 1 : arredondar(form.taxaConversao, 4),
                      valor: arredondar(form.valor, 2),
+                     assinatura: form.assinatura,
                      parcelado: form.parcelado,
                      totalParcelas: form.parcelado ? form.totalParcelas : null,
                      parcela: props.registroEdicao?.parcela ?? (form.parcelado ? 1 : null),

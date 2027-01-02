@@ -108,7 +108,7 @@ export const estrutura = [
    },
    {
       tabela: 'lancamentoCartao',
-      campos: ["idUsuario", "idFornecedor", "idFatura", "idMoeda", "data", "descricao", "valorLocal", "taxaConversao", "valor", "parcelado", "totalParcelas", "parcela", "conferido"],
+      campos: ["idUsuario", "idFornecedor", "idFatura", "idMoeda", "data", "descricao", "valorLocal", "taxaConversao", "valor", "assinatura", "parcelado", "totalParcelas", "parcela", "conferido"],
       indices: ["idFatura", "data", "idUsuario", "idFornecedor"]
    },
    {

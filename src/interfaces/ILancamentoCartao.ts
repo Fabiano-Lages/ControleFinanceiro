@@ -9,6 +9,7 @@ export interface ILancamentoCartao {
    valorLocal: number,
    taxaConversao: number,
    valor: number;
+   assinatura: boolean,
    parcelado: boolean,
    totalParcelas: number | null,
    parcela: number | null,

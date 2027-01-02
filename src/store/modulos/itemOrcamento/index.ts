@@ -46,7 +46,7 @@ export const itemOrcamento: Module<IEstadoItemOrcamento, IEstado> = {
         [acaoItemOrcamento.LISTA](context) {
             return (
                 banco
-                    .listaRegistros(tabela)
+                    .listaRegistrosPorUsuario(tabela, context.rootState.login.usuario?.id || 0)
                     .then((lista) => {
                         context.commit(mutacaoItemOrcamento.LISTA, lista);
                     })
@@ -54,6 +54,10 @@ export const itemOrcamento: Module<IEstadoItemOrcamento, IEstado> = {
         },
         [acaoItemOrcamento.ADICIONA](context, item: IItemOrcamento) {
             const registro = { ...item };
+            if (!registro.idUsuario) {
+                registro.idUsuario = context.rootState.login.usuario?.id || 0;
+            }
+
             return (
                 banco
                     .addData(tabela, registro)

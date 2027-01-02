@@ -23,7 +23,7 @@
       },
       setup() {
          const store = useStore();
-         const lista = computed(() => store.state.moeda.moedas);
+         const lista = computed(() => store.state.bandeira.bandeiras);
 
          const loadBandeiras = async () => {
             try {

@@ -47,7 +47,7 @@ export const faturaCartao: Module<IEstadoFaturaCartao, IEstado> = {
         [acaoFaturaCartao.LISTA](context) {
             return (
                 banco
-                    .listaRegistros(tabela)
+                    .listaRegistrosPorUsuario(tabela, context.rootState.login.usuario?.id || 0)
                     .then((lista) => {
                         context.commit(mutacaoFaturaCartao.LISTA, lista);
                     })
@@ -55,6 +55,10 @@ export const faturaCartao: Module<IEstadoFaturaCartao, IEstado> = {
         },
         [acaoFaturaCartao.ADICIONA](context, fatura: IFaturaCartao) {
             const registro = { ...fatura };
+            if (!registro.idUsuario) {
+                registro.idUsuario = context.rootState.login.usuario?.id || 0;
+            }
+
             return (
                 banco
                     .addData(tabela, registro)
