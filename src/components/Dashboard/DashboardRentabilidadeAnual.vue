@@ -157,13 +157,13 @@
       PointElement,
       Tooltip
    } from "chart.js";
-   import { useStore } from "../store/index.ts";
-   import { formatarNumero, formatarPercentual } from "../services/calculos.ts";
+   import { useStore } from "../../store/index.ts";
+   import { formatarNumero, formatarPercentual } from "../../services/calculos.ts";
    import {
       calcularRentabilidadeAnual,
       NOMES_MESES,
       obterAnosDisponiveis
-   } from "../utils/rentabilidadeAnual.ts";
+   } from "../../utils/rentabilidadeAnual.ts";
 
    Chart.register(
       BarController,

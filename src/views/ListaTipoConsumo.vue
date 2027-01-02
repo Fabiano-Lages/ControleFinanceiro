@@ -13,7 +13,7 @@
    import { useStore } from "../store/index.ts";
    import { acaoTipoConsumo } from "../store/actions.ts";
    import { IGenerico } from "../interfaces/IGenerico.ts";
-   import ListagemTipoConsumo from "../components/ListagemTipoConsumo.vue";
+   import ListagemTipoConsumo from "../components/Listas/ListagemTipoConsumo.vue";
    import { mensagem, notificarSalvamento, notificarExclusao, IResultadoExclusao } from "../services/funcoes.ts";
 
    export default defineComponent({

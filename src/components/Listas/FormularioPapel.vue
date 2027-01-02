@@ -25,9 +25,9 @@
 
 <script lang="ts">
    import { defineComponent, PropType, ref, onMounted, onBeforeUnmount, nextTick } from "vue";
-   import { IPapel } from "../interfaces/IPapel.ts";
-   import { IGenerico } from "../interfaces/IGenerico.ts";
-   import { mensagem } from "../services/funcoes.ts";
+   import { IPapel } from "../../interfaces/IPapel.ts";
+   import { IGenerico } from "../../interfaces/IGenerico.ts";
+   import { mensagem } from "../../services/funcoes.ts";
 
    export default defineComponent({
       name: "FormularioPapel",

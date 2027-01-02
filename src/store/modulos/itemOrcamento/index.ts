@@ -18,6 +18,9 @@ const ordenaitem = (lista: IItemOrcamento[]) => {
 };
 
 export const itemOrcamento: Module<IEstadoItemOrcamento, IEstado> = {
+    state: () => ({
+      itens: []
+    }),
     mutations: {
         [mutacaoItemOrcamento.LISTA](state, lista: IItemOrcamento[]) {
             state.itens = ordenaitem(lista);

@@ -12,7 +12,7 @@
    import { useStore } from "../store/index.ts";
    import { acaoTipoInvestimento } from "../store/actions.ts";
    import { ITipoInvestimento } from "../interfaces/ITipoInvestimento.ts";
-   import ListagemTipoInvestimento from "../components/ListagemTipoInvestimento.vue";
+   import ListagemTipoInvestimento from "../components/Listas/ListagemTipoInvestimento.vue";
    import { mensagem, notificarSalvamento, notificarExclusao, IResultadoExclusao } from "../services/funcoes.ts";
 
    export default defineComponent({

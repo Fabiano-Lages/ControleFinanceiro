@@ -36,8 +36,8 @@
       PointElement,
       Tooltip
    } from "chart.js";
-   import { useStore } from "../store/index.ts";
-   import { arredondar, formatarNumero } from "../services/calculos.ts";
+   import { useStore } from "../../store/index.ts";
+   import { arredondar, formatarNumero } from "../../services/calculos.ts";
 
    Chart.register(
       BarController,

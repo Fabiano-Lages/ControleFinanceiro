@@ -1,7 +1,7 @@
 <template>
    <div class="principal">
       <header>
-         <TituloListas valor="Tipo de Investimento" />
+         <TituloListas valor="Papéis" />
          <ControlesEdicao
             :registro="registro"
             @criarItem="criarItem"
@@ -18,7 +18,7 @@
             @criarItem="criarItem"
             @selecionado="selecionaRegistro"
          />
-         <FormularioTipoInvestimento
+         <FormularioPapel
             v-if="edita || novo"
             :registro="registro"
             :listaTipo="listaTipo"
@@ -31,25 +31,25 @@
 
 <script lang="ts">
    import { defineComponent, ref, computed, onMounted, onBeforeUnmount } from "vue";
-   import { useStore } from "../store/index.ts";
-   import { ITipoInvestimento } from "../interfaces/ITipoInvestimento.ts";
-   import RegistroGenerico from "../components/RegistroGenerico.vue";
-   import ControlesEdicao from "../components/ControlesEdicao.vue";
-   import FormularioTipoInvestimento from "../components/FormularioTipoInvestimento.vue";
-   import TituloListas from "../components/TituloListas.vue";
-   import { mensagem } from '../services/funcoes.ts';
+   import { useStore } from "../../store/index.ts";
+   import { IPapel } from "../../interfaces/IPapel.ts";
+   import RegistroGenerico from "./RegistroGenerico.vue";
+   import ControlesEdicao from "./ControlesEdicao.vue";
+   import FormularioPapel from "./FormularioPapel.vue";
+   import TituloListas from "../TituloListas.vue";
+   import { mensagem } from '../../services/funcoes.ts';
 
    export default defineComponent({
-      name: "ListagemTipoInvestimento",
+      name: "ListagemPapeis",
       components: {
          RegistroGenerico,
          ControlesEdicao,
-         FormularioTipoInvestimento,
+         FormularioPapel,
          TituloListas
       },
       props: {
          lista: {
-            type: Array as () => ITipoInvestimento[],
+            type: Array as () => IPapel[],
             required: true
          }
       },
@@ -58,12 +58,12 @@
          const store = useStore();
          const listaTipo = computed(() => store.state.tipoInvestimento.tipoInvestimentos);
 
-         const registro = ref({} as ITipoInvestimento);
+         const registro = ref({} as IPapel);
          const novo = ref(false);
          const edita = ref(false);
 
          const limpaSelecao = () => {
-            registro.value = {} as ITipoInvestimento;
+            registro.value = {} as IPapel;
          };
 
          const fechaFormulario = () => {
@@ -89,17 +89,18 @@
             }
          };
 
-         const selecionaRegistro = (item: ITipoInvestimento) => {
+         const selecionaRegistro = (item: IPapel) => {
             limpaSelecao();
             if(item) {
                Object.assign(registro.value, item);
             }
          };
 
-         const salvarRegistro = (regTrab: ITipoInvestimento) => {
+         const salvarRegistro = (regTrab: IPapel) => {
             const exst = props.lista.find(
                item => 
                   item.nome.toLowerCase() === regTrab.nome.toLowerCase() && 
+                  item.idTipoInvestimento === regTrab.idTipoInvestimento && 
                   item.id !== regTrab.id
             );
             if(!exst) {

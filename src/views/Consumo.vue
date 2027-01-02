@@ -67,12 +67,12 @@
    import { mensagem, notificarSalvamento } from "../services/funcoes.ts";
    import TituloListas from "../components/TituloListas.vue";
    import { IConsumo } from "../interfaces/IConsumo.ts";
-   import PainelConcessionaria from "../components/PainelConcessionaria.vue";
-   import ControleConsumo from "../components/ControleConsumo.vue";
-   import ModalInicioConsumo from "../components/ModalInicioConsumo.vue";
+   import PainelConcessionaria from "../components/Consumo/PainelConcessionaria.vue";
+   import ControleConsumo from "../components/Consumo/ControleConsumo.vue";
+   import ModalInicioConsumo from "../components/Consumo/ModalInicioConsumo.vue";
    import { IConcessionaria } from "../interfaces/IConcessionaria.ts";
-   import ModalLeituraConsumo from "../components/ModalLeituraConsumo.vue";
-   import ModalFechaMesConsumo from "../components/ModalFechaMesConsumo.vue";
+   import ModalLeituraConsumo from "../components/Consumo/ModalLeituraConsumo.vue";
+   import ModalFechaMesConsumo from "../components/Consumo/ModalFechaMesConsumo.vue";
 
    export interface IConcessionariaIniciada {
       idConcessionaria: number,

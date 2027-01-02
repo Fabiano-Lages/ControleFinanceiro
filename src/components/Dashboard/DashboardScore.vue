@@ -21,8 +21,8 @@
 
 <script lang="ts">
    import { defineComponent, computed, PropType } from 'vue';
-   import { formatarNumero } from '../services/calculos.ts';
-   import { IInvestimento } from '../interfaces/IInvestimento.ts';
+   import { formatarNumero } from '../../services/calculos.ts';
+   import { IInvestimento } from '../../interfaces/IInvestimento.ts';
 
 
    export default defineComponent({

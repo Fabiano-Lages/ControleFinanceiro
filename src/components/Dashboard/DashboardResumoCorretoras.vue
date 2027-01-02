@@ -44,8 +44,8 @@
 
 <script lang="ts">
    import { defineComponent, PropType } from 'vue';
-   import { formatarNumero, formatarPercentual } from '../services/calculos.ts';
-   import { IResumoCorretora } from "../interfaces/IResumoCorretora.ts";
+   import { formatarNumero, formatarPercentual } from '../../services/calculos.ts';
+   import { IResumoCorretora } from "../../interfaces/IResumoCorretora.ts";
 
    export default defineComponent({
       name:"DashboardResumoCorretoras",

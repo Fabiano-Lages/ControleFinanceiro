@@ -32,10 +32,10 @@
 
 <script lang="ts">
    import { defineComponent, PropType, computed } from 'vue';
-   import { IGenerico } from '../interfaces/IGenerico.ts';
-   import { IConsumo } from '../interfaces/IConsumo.ts';
+   import { IGenerico } from '../../interfaces/IGenerico.ts';
+   import { IConsumo } from '../../interfaces/IConsumo.ts';
    import RegistroConsumo from './RegistroConsumo.vue';
-   import { useStore } from '../store/index.ts';
+   import { useStore } from '../../store/index.ts';
 
    export interface IConsumoExibicao extends IConsumo {
       nomeTipo: string;

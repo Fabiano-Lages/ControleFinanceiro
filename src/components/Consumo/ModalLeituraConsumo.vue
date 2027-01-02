@@ -28,10 +28,10 @@
 
 <script lang="ts">
    import { defineComponent, PropType, ref, onMounted, onBeforeUnmount } from "vue";
-   import { IConsumo } from "../interfaces/IConsumo.ts";
-   import { mensagem } from "../services/funcoes.ts";
-   import { diasEntreDatas, calculaValorUnitario } from '../services/calculos.ts';
-   import { IConcessionaria } from "../interfaces/IConcessionaria.ts";
+   import { IConsumo } from "../../interfaces/IConsumo.ts";
+   import { mensagem } from "../../services/funcoes.ts";
+   import { diasEntreDatas, calculaValorUnitario } from '../../services/calculos.ts';
+   import { IConcessionaria } from "../../interfaces/IConcessionaria.ts";
 
    export default defineComponent({
       name: "ModalLeituraConsumo",

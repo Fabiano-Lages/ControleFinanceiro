@@ -1,7 +1,7 @@
 <template>
    <div class="principal">
       <header>
-         <TituloListas :valor="'Concessionárias'" />
+         <TituloListas valor="Tipo de consumo" />
          <ControlesEdicao
             :registro="registro"
             @criarItem="criarItem"
@@ -18,7 +18,7 @@
             @criarItem="criarItem"
             @selecionado="selecionaRegistro"
          />
-         <FormularioConcessionaria
+         <FormularioGenerico
             v-if="edita || novo"
             :registro="registro"
             @salvarRegistro="salvarRegistro"
@@ -30,20 +30,19 @@
 
 <script lang="ts">
    import { defineComponent, ref, onMounted, onBeforeUnmount } from "vue";
-   import { IGenerico } from "../interfaces/IGenerico.ts";
-   import { IConcessionaria } from "../interfaces/IConcessionaria.ts";
-   import RegistroGenerico from "../components/RegistroGenerico.vue";
-   import ControlesEdicao from "../components/ControlesEdicao.vue";
-   import FormularioConcessionaria from "../components/FormularioConcessionaria.vue";
-   import TituloListas from "../components/TituloListas.vue";
-   import { mensagem } from '../services/funcoes.ts';
+   import { IGenerico } from "../../interfaces/IGenerico.ts";
+   import RegistroGenerico from "./RegistroGenerico.vue";
+   import ControlesEdicao from "./ControlesEdicao.vue";
+   import FormularioGenerico from "./FormularioGenerico.vue";
+   import TituloListas from "../TituloListas.vue";
+   import { mensagem } from '../../services/funcoes.ts';
 
    export default defineComponent({
-      name: "ListagemConcessionaria",
+      name: "ListagemTipoConsumo",
       components: {
          RegistroGenerico,
          ControlesEdicao,
-         FormularioConcessionaria,
+         FormularioGenerico,
          TituloListas
       },
       props: {
@@ -52,13 +51,14 @@
             required: true
          }
       },
+      emits: ["removeRegistro", "salvarRegistro"],
       setup(props,{emit}) {
-         const registro = ref({} as IConcessionaria);
+         const registro = ref({} as IGenerico);
          const novo = ref(false);
          const edita = ref(false);
 
          const limpaSelecao = () => {
-            registro.value = {} as IConcessionaria;
+            registro.value = {} as IGenerico;
          };
 
          const fechaFormulario = () => {
@@ -92,36 +92,42 @@
          };
 
          const salvarRegistro = (regTrab: IGenerico) => {
-            const exst = props.lista.find(item => item.nome.toLowerCase() === regTrab.nome.toLowerCase() && item.id !== regTrab.id);
+            const exst = props.lista.find(
+               item => 
+                  item.nome.toLowerCase() === regTrab.nome.toLowerCase() && 
+                  item.id !== regTrab.id
+            );
             if(!exst) {
                emit('salvarRegistro', regTrab);
                fechaFormulario();
             } else {
-               mensagem('Falha', `Concessioária existente`, `Já existe um(a) concessionária com o mesmo nome.`);
+               mensagem('Falha', `Papel existente`, `Já existe um papel com o mesmo nome para este tipo de investimento.`);
             }
          };
 
          const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === "Insert") {
-               event.preventDefault();
-               criarItem();
-            } else if (event.key === "Enter") {
-               event.preventDefault();
-               editarItem();
-            } else if (event.key === "Delete") {
-               event.preventDefault();
-               removeRegistro();
-            } else if(event.key == "ArrowUp") {
-               event.preventDefault();
-               const index = props.lista.findIndex(item => item.id === registro.value.id);
-               if(index > 0) {
-                  selecionaRegistro(props.lista[index - 1]);
-               }
-            } else if(event.key == "ArrowDown") {
-               event.preventDefault();
-               const index = props.lista.findIndex(item => item.id === registro.value.id);
-               if(index < props.lista.length - 1) {
-                  selecionaRegistro(props.lista[index + 1]);
+            if (!edita.value && !novo.value) {
+               if (event.key === "Insert") {
+                  event.preventDefault();
+                  criarItem();
+               } else if (event.key === "Enter") {
+                  event.preventDefault();
+                  editarItem();
+               } else if (event.key === "Delete") {
+                  event.preventDefault();
+                  removeRegistro();
+               } else if(event.key == "ArrowUp") {
+                  event.preventDefault();
+                  const index = props.lista.findIndex(item => item.id === registro.value.id);
+                  if(index > 0) {
+                     selecionaRegistro(props.lista[index - 1]);
+                  }
+               } else if(event.key == "ArrowDown") {
+                  event.preventDefault();
+                  const index = props.lista.findIndex(item => item.id === registro.value.id);
+                  if(index < props.lista.length - 1) {
+                     selecionaRegistro(props.lista[index + 1]);
+                  }
                }
             }
          };
@@ -154,5 +160,4 @@
 </script>
 
 <style scoped>
-
 </style>

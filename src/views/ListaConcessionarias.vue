@@ -13,7 +13,7 @@
    import { acaoConcessionaria } from "../store/actions.ts";
    import { IGenerico } from "../interfaces/IGenerico.ts";
    import { mensagem, notificarSalvamento, notificarExclusao, IResultadoExclusao } from '../services/funcoes.ts';
-   import ListagemConcessionaria from "../components/ListagemConcessionaria.vue";
+   import ListagemConcessionaria from "../components/Listas/ListagemConcessionaria.vue";
 
    export default defineComponent({
       name: "ListaConcessionarias",

@@ -49,11 +49,11 @@
       obterTaxaMoedaAtual 
    } from "../services/calculos.ts";
    import TituloListas from "../components/TituloListas.vue";
-   import DashboardRentabilidadeAnual from "../components/DashboardRentabilidadeAnual.vue";
-   import DashboardControleConsumo from "../components/DashboardControleConsumo.vue";
-   import DashboardScore from "../components/DashboardScore.vue";
-   import DashboardResumoCorretoras from '../components/DashboardResumoCorretoras.vue';
-   import DashboardEvolucao from "../components/DashboardEvolucao.vue";
+   import DashboardRentabilidadeAnual from "../components/Dashboard/DashboardRentabilidadeAnual.vue";
+   import DashboardControleConsumo from "../components/Dashboard/DashboardControleConsumo.vue";
+   import DashboardScore from "../components/Dashboard/DashboardScore.vue";
+   import DashboardResumoCorretoras from '../components/Dashboard/DashboardResumoCorretoras.vue';
+   import DashboardEvolucao from "../components/Dashboard/DashboardEvolucao.vue";
    import { IResumoCorretora } from "../interfaces/IResumoCorretora.ts";
    import { IEvolucao } from "../interfaces/IEvolucao.ts";
    

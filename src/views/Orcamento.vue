@@ -235,7 +235,7 @@
    import { mensagem, notificarSalvamento } from "../services/funcoes.ts";
    import { NOMES_MESES } from "../utils/rentabilidadeAnual.ts";
    import TituloListas from "../components/TituloListas.vue";
-   import ModalItemOrcamento from "../components/ModalItemOrcamento.vue";
+   import ModalItemOrcamento from "../components/Orcamento/ModalItemOrcamento.vue";
 
    export default defineComponent({
       name: "Orcamento",
@@ -246,7 +246,6 @@
       setup() {
          const store = useStore();
          const usuario = computed(() => store.state.login.usuario);
-         const idUsuario = computed(() => usuario.value?.id || 0);
 
          const anoSelecionado = ref(new Date().getFullYear());
          const modalItemAberto = ref(false);
@@ -271,9 +270,7 @@
             carregarDados();
          });
 
-         const itensUsuario = computed(() =>
-            (store.state.itemOrcamento?.itens || []).filter((i) => i.idUsuario === idUsuario.value)
-         );
+         const itensUsuario = computed(() => store.state.itemOrcamento?.itens);
 
          const itensReceita = computed(() => itensUsuario.value.filter((i) => i.tipo === "RECEITA"));
          const itensDespesa = computed(() => itensUsuario.value.filter((i) => i.tipo === "DESPESA"));
@@ -342,9 +339,9 @@
 
          const linhasCartoes = computed(() => {
             const cartoes = (store.state.cartao?.cartoes || [])
-               .filter((c) => c.idUsuario === idUsuario.value && c.ativo)
+               .filter((c) => c.ativo)
                .sort((a, b) => a.nome.localeCompare(b.nome));
-            const faturas = (store.state.faturaCartao?.faturas || []).filter((f) => f.idUsuario === idUsuario.value);
+            const faturas = store.state.faturaCartao?.faturas;
 
             return cartoes.map((c) => {
                const meses: number[] = [];

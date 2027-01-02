@@ -6,10 +6,6 @@
             <label for="nome">Nome:</label>
             <input ref="nomeInput" type="text" id="nome" class="form-control" v-model="regTrab.nome" required />
          </div>
-         <div>
-            <label for="regra">Regra de preço:</label>
-            <input type="text" id="regra" class="form-control" v-model="regTrab.regraDePreco" required />
-         </div>
          <p>
             <button class="btn btn-primary" type="submit">Salvar</button>
             <button class="btn btn-secondary" type="button" @click="limpaSelecao">Cancelar</button>
@@ -20,20 +16,20 @@
 
 <script lang="ts">
    import { defineComponent, nextTick, onMounted, onBeforeUnmount,PropType, ref } from "vue";
-   import { mensagem } from "../services/funcoes.ts";
-   import { IConcessionaria } from "../interfaces/IConcessionaria.ts";
+   import { IGenerico } from "../../interfaces/IGenerico.ts";
+   import { mensagem } from "../../services/funcoes.ts";
 
    export default defineComponent({
-      name: "FormularioConcessionaria",
+      name: "FormularioGenerico",
       props: {
          registro: {
-            type: Object as PropType<IConcessionaria>,
+            type: Object as PropType<IGenerico>,
             required: true
          }
       },
       emits: ['salvarRegistro', 'fechaFormulario'],
       setup(props, {emit}) {
-         const regTrab = ref({} as IConcessionaria);
+         const regTrab = ref({} as IGenerico);
          const nomeInput = ref<HTMLInputElement | null>(null);
 
          Object.assign(regTrab.value, props.registro);

@@ -13,6 +13,9 @@ export interface IEstadoFornecedor {
 const tabela = "fornecedor";
 
 export const fornecedor: Module<IEstadoFornecedor, IEstado> = {
+    state: () => ({
+      fornecedores: []
+    }),
     mutations: {
         [mutacaoFornecedor.LISTA](state, lista: IGenerico[]) {
             state.fornecedores = lista;

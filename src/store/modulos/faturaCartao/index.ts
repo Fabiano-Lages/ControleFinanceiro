@@ -19,6 +19,9 @@ const ordenaFatura = (lista: IFaturaCartao[]) => {
 };
 
 export const faturaCartao: Module<IEstadoFaturaCartao, IEstado> = {
+    state: () => ({
+      faturas: []
+    }),
     mutations: {
         [mutacaoFaturaCartao.LISTA](state, lista: IFaturaCartao[]) {
             state.faturas = ordenaFatura(lista);

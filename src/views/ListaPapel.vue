@@ -12,7 +12,7 @@
    import { useStore } from "../store/index.ts";
    import { acaoPapel, acaoTipoInvestimento } from "../store/actions.ts";
    import { IPapel } from "../interfaces/IPapel.ts";
-   import ListagemPapeis from "../components/ListagemPapeis.vue";
+   import ListagemPapeis from "../components/Listas/ListagemPapeis.vue";
    import { mensagem, notificarSalvamento, notificarExclusao, IResultadoExclusao } from "../services/funcoes.ts";
 
    export default defineComponent({

@@ -60,9 +60,9 @@
 
 <script lang="ts">
    import { defineComponent, PropType, ref, onMounted, onBeforeUnmount, nextTick } from "vue";
-   import { ICartao } from "../interfaces/ICartao.ts";
-   import { IGenerico } from "../interfaces/IGenerico.ts";
-   import { mensagem } from "../services/funcoes.ts";
+   import { ICartao } from "../../interfaces/ICartao.ts";
+   import { IGenerico } from "../../interfaces/IGenerico.ts";
+   import { mensagem } from "../../services/funcoes.ts";
 
    export default defineComponent({
       name: "FormularioCartao",

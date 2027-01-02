@@ -79,10 +79,10 @@
 
 <script lang="ts">
    import { computed, defineComponent, PropType, reactive } from "vue";
-   import { useStore } from "../store/index.ts";
-   import { IItemOrcamento, Periodicidade, TipoOrcamento } from "../interfaces/IItemOrcamento.ts";
-   import { arredondar, obterDataHoje } from "../services/calculos.ts";
-   import { mensagem } from "../services/funcoes.ts";
+   import { useStore } from "../../store/index.ts";
+   import { IItemOrcamento, Periodicidade, TipoOrcamento } from "../../interfaces/IItemOrcamento.ts";
+   import { arredondar, obterDataHoje } from "../../services/calculos.ts";
+   import { mensagem } from "../../services/funcoes.ts";
 
    export default defineComponent({
       name: "ModalItemOrcamento",

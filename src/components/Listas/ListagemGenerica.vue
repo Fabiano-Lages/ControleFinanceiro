@@ -1,7 +1,7 @@
 <template>
    <div class="principal">
       <header>
-         <TituloListas valor="Papéis" />
+         <TituloListas :valor="nomeLista" />
          <ControlesEdicao
             :registro="registro"
             @criarItem="criarItem"
@@ -18,10 +18,9 @@
             @criarItem="criarItem"
             @selecionado="selecionaRegistro"
          />
-         <FormularioPapel
+         <FormularioGenerico
             v-if="edita || novo"
             :registro="registro"
-            :listaTipo="listaTipo"
             @salvarRegistro="salvarRegistro"
             @fechaFormulario="fechaFormulario"
          />
@@ -30,40 +29,39 @@
 </template>
 
 <script lang="ts">
-   import { defineComponent, ref, computed, onMounted, onBeforeUnmount } from "vue";
-   import { useStore } from "../store/index.ts";
-   import { IPapel } from "../interfaces/IPapel.ts";
-   import RegistroGenerico from "../components/RegistroGenerico.vue";
-   import ControlesEdicao from "../components/ControlesEdicao.vue";
-   import FormularioPapel from "../components/FormularioPapel.vue";
-   import TituloListas from "../components/TituloListas.vue";
-   import { mensagem } from '../services/funcoes.ts';
+   import { defineComponent, ref, onMounted, onBeforeUnmount } from "vue";
+   import { IGenerico } from "../../interfaces/IGenerico.ts";
+   import RegistroGenerico from "./RegistroGenerico.vue";
+   import ControlesEdicao from "./ControlesEdicao.vue";
+   import FormularioGenerico from "./FormularioGenerico.vue";
+   import TituloListas from "../TituloListas.vue";
+   import { mensagem } from '../../services/funcoes.ts';
 
    export default defineComponent({
-      name: "ListagemPapeis",
+      name: "ListagemGenerica",
       components: {
          RegistroGenerico,
          ControlesEdicao,
-         FormularioPapel,
+         FormularioGenerico,
          TituloListas
       },
       props: {
          lista: {
-            type: Array as () => IPapel[],
+            type: Array as () => IGenerico[],
+            required: true
+         },
+         nomeLista: {
+            type: String,
             required: true
          }
       },
-      emits: ["removeRegistro", "salvarRegistro"],
       setup(props,{emit}) {
-         const store = useStore();
-         const listaTipo = computed(() => store.state.tipoInvestimento.tipoInvestimentos);
-
-         const registro = ref({} as IPapel);
+         const registro = ref({} as IGenerico);
          const novo = ref(false);
          const edita = ref(false);
 
          const limpaSelecao = () => {
-            registro.value = {} as IPapel;
+            registro.value = {} as IGenerico;
          };
 
          const fechaFormulario = () => {
@@ -89,25 +87,20 @@
             }
          };
 
-         const selecionaRegistro = (item: IPapel) => {
+         const selecionaRegistro = (item: IGenerico) => {
             limpaSelecao();
             if(item) {
                Object.assign(registro.value, item);
             }
          };
 
-         const salvarRegistro = (regTrab: IPapel) => {
-            const exst = props.lista.find(
-               item => 
-                  item.nome.toLowerCase() === regTrab.nome.toLowerCase() && 
-                  item.idTipoInvestimento === regTrab.idTipoInvestimento && 
-                  item.id !== regTrab.id
-            );
+         const salvarRegistro = (regTrab: IGenerico) => {
+            const exst = props.lista.find(item => item.nome.toLowerCase() === regTrab.nome.toLowerCase() && item.id !== regTrab.id);
             if(!exst) {
                emit('salvarRegistro', regTrab);
                fechaFormulario();
             } else {
-               mensagem('Falha', `Papel existente`, `Já existe um papel com o mesmo nome para este tipo de investimento.`);
+               mensagem('Falha', `${props.nomeLista} existente`, `Já existe um(a) ${props.nomeLista.toLowerCase()} com o mesmo nome.`);
             }
          };
 
@@ -157,7 +150,6 @@
             limpaSelecao,
             fechaFormulario,
             salvarRegistro,
-            listaTipo,
             registro,
             novo,
             edita
@@ -167,4 +159,5 @@
 </script>
 
 <style scoped>
+
 </style>

@@ -1,7 +1,7 @@
 <template>
    <div class="principal">
       <header>
-         <TituloListas :valor="nomeLista" />
+         <TituloListas valor="Cartões" />
          <ControlesEdicao
             :registro="registro"
             @criarItem="criarItem"
@@ -18,9 +18,10 @@
             @criarItem="criarItem"
             @selecionado="selecionaRegistro"
          />
-         <FormularioGenerico
+         <FormularioCartao
             v-if="edita || novo"
             :registro="registro"
+            :listaBandeira="listaBandeira"
             @salvarRegistro="salvarRegistro"
             @fechaFormulario="fechaFormulario"
          />
@@ -29,39 +30,40 @@
 </template>
 
 <script lang="ts">
-   import { defineComponent, ref, onMounted, onBeforeUnmount } from "vue";
-   import { IGenerico } from "../interfaces/IGenerico.ts";
-   import RegistroGenerico from "../components/RegistroGenerico.vue";
-   import ControlesEdicao from "../components/ControlesEdicao.vue";
-   import FormularioGenerico from "../components/FormularioGenerico.vue";
-   import TituloListas from "../components/TituloListas.vue";
-   import { mensagem } from '../services/funcoes.ts';
+   import { defineComponent, ref, computed, onMounted, onBeforeUnmount } from "vue";
+   import { useStore } from "../../store/index.ts";
+   import { ICartao } from "../../interfaces/ICartao.ts";
+   import RegistroGenerico from "./RegistroGenerico.vue";
+   import ControlesEdicao from "./ControlesEdicao.vue";
+   import FormularioCartao from "./FormularioCartao.vue";
+   import TituloListas from "../TituloListas.vue";
+   import { mensagem } from "../../services/funcoes.ts";
 
    export default defineComponent({
-      name: "ListagemGenerica",
+      name: "ListagemCartoes",
       components: {
          RegistroGenerico,
          ControlesEdicao,
-         FormularioGenerico,
+         FormularioCartao,
          TituloListas
       },
       props: {
          lista: {
-            type: Array as () => IGenerico[],
-            required: true
-         },
-         nomeLista: {
-            type: String,
+            type: Array as () => ICartao[],
             required: true
          }
       },
-      setup(props,{emit}) {
-         const registro = ref({} as IGenerico);
+      emits: ["removeRegistro", "salvarRegistro"],
+      setup(props, { emit }) {
+         const store = useStore();
+         const listaBandeira = computed(() => store.state.bandeira.bandeiras);
+
+         const registro = ref({} as ICartao);
          const novo = ref(false);
          const edita = ref(false);
 
          const limpaSelecao = () => {
-            registro.value = {} as IGenerico;
+            registro.value = {} as ICartao;
          };
 
          const fechaFormulario = () => {
@@ -75,7 +77,7 @@
          };
 
          const editarItem = () => {
-            if(registro.value.id) {
+            if (registro.value.id) {
                edita.value = true;
             }
          };
@@ -87,20 +89,26 @@
             }
          };
 
-         const selecionaRegistro = (item: IGenerico) => {
+         const selecionaRegistro = (item: ICartao) => {
             limpaSelecao();
-            if(item) {
+            if (item) {
                Object.assign(registro.value, item);
             }
          };
 
-         const salvarRegistro = (regTrab: IGenerico) => {
-            const exst = props.lista.find(item => item.nome.toLowerCase() === regTrab.nome.toLowerCase() && item.id !== regTrab.id);
-            if(!exst) {
+         const salvarRegistro = (regTrab: ICartao) => {
+            const exst = props.lista.find(
+               item =>
+                  item.nome.toLowerCase() === regTrab.nome.toLowerCase() &&
+                  item.idBandeira === regTrab.idBandeira &&
+                  item.id !== regTrab.id
+            );
+
+            if (!exst) {
                emit('salvarRegistro', regTrab);
                fechaFormulario();
             } else {
-               mensagem('Falha', `${props.nomeLista} existente`, `Já existe um(a) ${props.nomeLista.toLowerCase()} com o mesmo nome.`);
+               mensagem('Falha', 'Cartão existente', 'Já existe um cartão com o mesmo nome para esta bandeira.');
             }
          };
 
@@ -115,16 +123,16 @@
                } else if (event.key === "Delete") {
                   event.preventDefault();
                   removeRegistro();
-               } else if(event.key == "ArrowUp") {
+               } else if (event.key == "ArrowUp") {
                   event.preventDefault();
                   const index = props.lista.findIndex(item => item.id === registro.value.id);
-                  if(index > 0) {
+                  if (index > 0) {
                      selecionaRegistro(props.lista[index - 1]);
                   }
-               } else if(event.key == "ArrowDown") {
+               } else if (event.key == "ArrowDown") {
                   event.preventDefault();
                   const index = props.lista.findIndex(item => item.id === registro.value.id);
-                  if(index < props.lista.length - 1) {
+                  if (index < props.lista.length - 1) {
                      selecionaRegistro(props.lista[index + 1]);
                   }
                }
@@ -133,7 +141,7 @@
 
          onMounted(() => {
             window.addEventListener("keydown", onKeyDown);
-            if(props.lista && props.lista.length > 0) {
+            if (props.lista && props.lista.length > 0) {
                selecionaRegistro(props.lista[0]);
             }
          });
@@ -142,7 +150,7 @@
             window.removeEventListener("keydown", onKeyDown);
          });
 
-         return({
+         return {
             criarItem,
             editarItem,
             removeRegistro,
@@ -150,14 +158,14 @@
             limpaSelecao,
             fechaFormulario,
             salvarRegistro,
+            listaBandeira,
             registro,
             novo,
             edita
-         });
+         };
       }
    });
 </script>
 
 <style scoped>
-
 </style>

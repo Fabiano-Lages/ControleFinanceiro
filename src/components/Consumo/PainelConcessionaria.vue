@@ -8,7 +8,7 @@
 
 <script lang="ts">
    import { defineComponent, PropType } from 'vue';
-   import { IGenerico } from '../interfaces/IGenerico.ts';
+   import { IGenerico } from '../../interfaces/IGenerico.ts';
    import TabelaConsumo from './TabelaConsumo.vue';
 
    export default defineComponent({

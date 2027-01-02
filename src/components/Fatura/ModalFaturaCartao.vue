@@ -49,9 +49,9 @@
 
 <script lang="ts">
    import { computed, defineComponent, PropType, reactive } from "vue";
-   import { useStore } from "../store/index.ts";
-   import { IFaturaCartao } from "../interfaces/IFaturaCartao.ts";
-   import { arredondar, obterDataHoje } from "../services/calculos.ts";
+   import { useStore } from "../../store/index.ts";
+   import { IFaturaCartao } from "../../interfaces/IFaturaCartao.ts";
+   import { arredondar, obterDataHoje } from "../../services/calculos.ts";
 
    export default defineComponent({
       name: "ModalFaturaCartao",

@@ -12,7 +12,7 @@
    import { useStore } from "../store/index.ts";
    import { acaoCartao, acaoBandeira } from "../store/actions.ts";
    import { ICartao } from "../interfaces/ICartao.ts";
-   import ListagemCartoes from "../components/ListagemCartoes.vue";
+   import ListagemCartoes from "../components/Listas/ListagemCartoes.vue";
    import { mensagem, notificarSalvamento, notificarExclusao, IResultadoExclusao } from "../services/funcoes.ts";
 
     export default defineComponent({

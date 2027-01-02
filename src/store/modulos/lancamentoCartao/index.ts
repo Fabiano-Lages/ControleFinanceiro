@@ -18,6 +18,9 @@ const ordenalancamento = (lista: ILancamentoCartao[]) => {
 };
 
 export const lancamentoCartao: Module<IEstadoLancamentoCartao, IEstado> = {
+    state: () => ({
+      lancamentos: []
+    }),
     mutations: {
         [mutacaoLancamentoCartao.LISTA](state, lista: ILancamentoCartao[]) {
             state.lancamentos = ordenalancamento(lista);

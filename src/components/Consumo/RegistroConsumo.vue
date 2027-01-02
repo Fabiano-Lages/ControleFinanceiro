@@ -28,7 +28,7 @@
 <script lang="ts">
    import { defineComponent, PropType } from "vue";
    import { IConsumoExibicao } from "./TabelaConsumo.vue";
-   import { formatarNumero, formatarDataBR } from "../services/calculos.ts";
+   import { formatarNumero, formatarDataBR } from "../../services/calculos.ts";
 
    export default defineComponent({
       name: "RegistroConsumo",

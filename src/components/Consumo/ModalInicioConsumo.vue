@@ -51,10 +51,10 @@
 
 <script lang="ts">
    import { defineComponent, PropType, ref, onMounted, onBeforeUnmount } from "vue";
-   import { IConsumo } from "../interfaces/IConsumo.ts";
-   import { IGenerico } from "../interfaces/IGenerico.ts";
-   import { mensagem } from "../services/funcoes.ts";
-   import { IConcessionaria } from "../interfaces/IConcessionaria.ts";
+   import { IConsumo } from "../../interfaces/IConsumo.ts";
+   import { IGenerico } from "../../interfaces/IGenerico.ts";
+   import { mensagem } from "../../services/funcoes.ts";
+   import { IConcessionaria } from "../../interfaces/IConcessionaria.ts";
 
    export default defineComponent({
       name: "ModalInicioConsumo",

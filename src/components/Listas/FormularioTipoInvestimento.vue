@@ -6,30 +6,39 @@
             <label for="nome">Nome:</label>
             <input ref="nomeInput" type="text" id="nome" class="form-control" v-model="regTrab.nome" required />
          </div>
+         <div class="mt-2">
+            <label for="ctrl">Controle por cota:</label>
+            <input type="checkbox" id="ctrl" class="form-check form-check-inline ms-3 align-middle" v-model="regTrab.controlePorCota" />
+         </div>
          <p>
             <button class="btn btn-primary" type="submit">Salvar</button>
-            <button class="btn btn-secondary" type="button" @click="limpaSelecao">Cancelar</button>
+            <button class="btn btn-secondary" type="button" @click="fechaFormulario">Cancelar</button>
          </p>
       </form>
    </div>
 </template>
 
 <script lang="ts">
-   import { defineComponent, nextTick, onMounted, onBeforeUnmount,PropType, ref } from "vue";
-   import { IGenerico } from "../interfaces/IGenerico.ts";
-   import { mensagem } from "../services/funcoes.ts";
+   import { defineComponent, PropType, ref, onMounted, onBeforeUnmount, nextTick } from "vue";
+   import { IGenerico } from "../../interfaces/IGenerico.ts";
+   import { mensagem } from "../../services/funcoes.ts";
+   import { ITipoInvestimento } from "../../interfaces/ITipoInvestimento.ts";
 
    export default defineComponent({
-      name: "FormularioGenerico",
+      name: "FormularioPapel",
       props: {
          registro: {
-            type: Object as PropType<IGenerico>,
+            type: Object as PropType<ITipoInvestimento>,
+            required: true
+         },
+         listaTipo: {
+            type: Array as PropType<IGenerico[]>,
             required: true
          }
       },
       emits: ['salvarRegistro', 'fechaFormulario'],
       setup(props, {emit}) {
-         const regTrab = ref({} as IGenerico);
+         const regTrab = ref({} as ITipoInvestimento);
          const nomeInput = ref<HTMLInputElement | null>(null);
 
          Object.assign(regTrab.value, props.registro);
@@ -40,14 +49,14 @@
          });
 
          const salvarRegistro = () => {
-            if(!regTrab.value.nome || regTrab.value.nome.trim() === "") {
-               mensagem('Atenção', 'Campo obrigatório', 'O campo nome é obrigatório.');
-            } else {
+            if(regTrab.value.nome && regTrab.value.nome.trim() !== "") {
                emit('salvarRegistro', regTrab.value);
+            } else {
+               mensagem('Atenção', 'Campos obrigatórios', 'O campo nome é obrigatório.');
             }
          };
 
-         const limpaSelecao = () => {
+         const fechaFormulario = () => {
             emit('fechaFormulario');
          };
          
@@ -57,7 +66,7 @@
                salvarRegistro();
             } else if (event.key === "Escape") {
                event.preventDefault();
-               limpaSelecao();
+               fechaFormulario();
             }
          };
 
@@ -71,9 +80,9 @@
 
          return {
             regTrab,
-            nomeInput,
             salvarRegistro,
-            limpaSelecao
+            fechaFormulario,
+            nomeInput
          };
       }
    });
@@ -91,6 +100,11 @@
    .formulario p {
       text-align: end;
       margin-bottom: 0;
+   }
+
+   .formulario label {
+      font-weight: bold;
+      font-size: 14px;
    }
 
    .formulario button {

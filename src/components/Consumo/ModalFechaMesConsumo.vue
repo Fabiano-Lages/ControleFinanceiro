@@ -72,11 +72,11 @@
 
 <script lang="ts">
    import { defineComponent, PropType, ref, onMounted, onBeforeUnmount, watch } from "vue";
-   import { IConsumo } from "../interfaces/IConsumo.ts";
-   import { mensagem } from "../services/funcoes.ts";
-   import { diasEntreDatas, calculaValorUnitario } from '../services/calculos.ts';
-   import { IConcessionaria } from "../interfaces/IConcessionaria.ts";
-   import CampoDecimal from "./CampoDecimal.vue";
+   import { IConsumo } from "../../interfaces/IConsumo.ts";
+   import { mensagem } from "../../services/funcoes.ts";
+   import { diasEntreDatas, calculaValorUnitario } from '../../services/calculos.ts';
+   import { IConcessionaria } from "../../interfaces/IConcessionaria.ts";
+   import CampoDecimal from "../CampoDecimal.vue";
 
    export default defineComponent({
       name: "ModalFechaMesConsumo",

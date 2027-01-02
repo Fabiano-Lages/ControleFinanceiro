@@ -1,7 +1,7 @@
 <template>
    <div class="principal">
       <header>
-         <TituloListas valor="Cartões" />
+         <TituloListas valor="Tipo de Investimento" />
          <ControlesEdicao
             :registro="registro"
             @criarItem="criarItem"
@@ -18,10 +18,10 @@
             @criarItem="criarItem"
             @selecionado="selecionaRegistro"
          />
-         <FormularioCartao
+         <FormularioTipoInvestimento
             v-if="edita || novo"
             :registro="registro"
-            :listaBandeira="listaBandeira"
+            :listaTipo="listaTipo"
             @salvarRegistro="salvarRegistro"
             @fechaFormulario="fechaFormulario"
          />
@@ -31,39 +31,39 @@
 
 <script lang="ts">
    import { defineComponent, ref, computed, onMounted, onBeforeUnmount } from "vue";
-   import { useStore } from "../store/index.ts";
-   import { ICartao } from "../interfaces/ICartao.ts";
-   import RegistroGenerico from "../components/RegistroGenerico.vue";
-   import ControlesEdicao from "../components/ControlesEdicao.vue";
-   import FormularioCartao from "../components/FormularioCartao.vue";
-   import TituloListas from "../components/TituloListas.vue";
-   import { mensagem } from "../services/funcoes.ts";
+   import { useStore } from "../../store/index.ts";
+   import { ITipoInvestimento } from "../../interfaces/ITipoInvestimento.ts";
+   import RegistroGenerico from "./RegistroGenerico.vue";
+   import ControlesEdicao from "./ControlesEdicao.vue";
+   import FormularioTipoInvestimento from "./FormularioTipoInvestimento.vue";
+   import TituloListas from "../TituloListas.vue";
+   import { mensagem } from '../../services/funcoes.ts';
 
    export default defineComponent({
-      name: "ListagemCartoes",
+      name: "ListagemTipoInvestimento",
       components: {
          RegistroGenerico,
          ControlesEdicao,
-         FormularioCartao,
+         FormularioTipoInvestimento,
          TituloListas
       },
       props: {
          lista: {
-            type: Array as () => ICartao[],
+            type: Array as () => ITipoInvestimento[],
             required: true
          }
       },
       emits: ["removeRegistro", "salvarRegistro"],
-      setup(props, { emit }) {
+      setup(props,{emit}) {
          const store = useStore();
-         const listaBandeira = computed(() => store.state.bandeira.bandeiras);
+         const listaTipo = computed(() => store.state.tipoInvestimento.tipoInvestimentos);
 
-         const registro = ref({} as ICartao);
+         const registro = ref({} as ITipoInvestimento);
          const novo = ref(false);
          const edita = ref(false);
 
          const limpaSelecao = () => {
-            registro.value = {} as ICartao;
+            registro.value = {} as ITipoInvestimento;
          };
 
          const fechaFormulario = () => {
@@ -77,7 +77,7 @@
          };
 
          const editarItem = () => {
-            if (registro.value.id) {
+            if(registro.value.id) {
                edita.value = true;
             }
          };
@@ -89,26 +89,24 @@
             }
          };
 
-         const selecionaRegistro = (item: ICartao) => {
+         const selecionaRegistro = (item: ITipoInvestimento) => {
             limpaSelecao();
-            if (item) {
+            if(item) {
                Object.assign(registro.value, item);
             }
          };
 
-         const salvarRegistro = (regTrab: ICartao) => {
+         const salvarRegistro = (regTrab: ITipoInvestimento) => {
             const exst = props.lista.find(
-               item =>
-                  item.nome.toLowerCase() === regTrab.nome.toLowerCase() &&
-                  item.idBandeira === regTrab.idBandeira &&
+               item => 
+                  item.nome.toLowerCase() === regTrab.nome.toLowerCase() && 
                   item.id !== regTrab.id
             );
-
-            if (!exst) {
+            if(!exst) {
                emit('salvarRegistro', regTrab);
                fechaFormulario();
             } else {
-               mensagem('Falha', 'Cartão existente', 'Já existe um cartão com o mesmo nome para esta bandeira.');
+               mensagem('Falha', `Papel existente`, `Já existe um papel com o mesmo nome para este tipo de investimento.`);
             }
          };
 
@@ -123,16 +121,16 @@
                } else if (event.key === "Delete") {
                   event.preventDefault();
                   removeRegistro();
-               } else if (event.key == "ArrowUp") {
+               } else if(event.key == "ArrowUp") {
                   event.preventDefault();
                   const index = props.lista.findIndex(item => item.id === registro.value.id);
-                  if (index > 0) {
+                  if(index > 0) {
                      selecionaRegistro(props.lista[index - 1]);
                   }
-               } else if (event.key == "ArrowDown") {
+               } else if(event.key == "ArrowDown") {
                   event.preventDefault();
                   const index = props.lista.findIndex(item => item.id === registro.value.id);
-                  if (index < props.lista.length - 1) {
+                  if(index < props.lista.length - 1) {
                      selecionaRegistro(props.lista[index + 1]);
                   }
                }
@@ -141,7 +139,7 @@
 
          onMounted(() => {
             window.addEventListener("keydown", onKeyDown);
-            if (props.lista && props.lista.length > 0) {
+            if(props.lista && props.lista.length > 0) {
                selecionaRegistro(props.lista[0]);
             }
          });
@@ -150,7 +148,7 @@
             window.removeEventListener("keydown", onKeyDown);
          });
 
-         return {
+         return({
             criarItem,
             editarItem,
             removeRegistro,
@@ -158,11 +156,11 @@
             limpaSelecao,
             fechaFormulario,
             salvarRegistro,
-            listaBandeira,
+            listaTipo,
             registro,
             novo,
             edita
-         };
+         });
       }
    });
 </script>

@@ -176,8 +176,8 @@
    import { mensagem } from "../services/funcoes.ts";
    import { NOMES_MESES } from "../utils/rentabilidadeAnual.ts";
    import TituloListas from "../components/TituloListas.vue";
-   import ModalLancamentoCartao, { IDadosSalvarLancamento } from "../components/ModalLancamentoCartao.vue";
-   import ModalFaturaCartao from "../components/ModalFaturaCartao.vue";
+   import ModalLancamentoCartao, { IDadosSalvarLancamento } from "../components/Fatura/ModalLancamentoCartao.vue";
+   import ModalFaturaCartao from "../components/Fatura/ModalFaturaCartao.vue";
 
    export default defineComponent({
       name: "Fatura",
@@ -220,7 +220,7 @@
 
          const cartoesUsuario = computed(() =>
             (store.state.cartao?.cartoes || [])
-               .filter((c) => c.idUsuario === idUsuario.value && c.ativo)
+               .filter((c) => c.ativo)
                .sort((a, b) => a.nome.localeCompare(b.nome))
          );
 
@@ -234,13 +234,9 @@
             { immediate: true }
          );
 
-         const faturasUsuario = computed(() =>
-            (store.state.faturaCartao?.faturas || []).filter((f) => f.idUsuario === idUsuario.value)
-         );
+         const faturasUsuario = computed(() => store.state.faturaCartao?.faturas);
 
-         const lancamentosUsuario = computed(() =>
-            (store.state.lancamentoCartao?.lancamentos || []).filter((l) => l.idUsuario === idUsuario.value)
-         );
+         const lancamentosUsuario = computed(() => store.state.lancamentoCartao?.lancamentos);
 
          const anosDisponiveis = computed(() => {
             const anos = new Set<number>([new Date().getFullYear()]);
@@ -326,7 +322,7 @@
                };
                await store.dispatch(acaoFaturaCartao.ADICIONA, nova);
                fatura = (store.state.faturaCartao?.faturas || []).find(
-                  (f) => f.idUsuario === idUsuario.value && f.idCartao === idCartao && f.vencimento.startsWith(competencia)
+                  (f) => f.idCartao === idCartao && f.vencimento.startsWith(competencia)
                );
             }
 

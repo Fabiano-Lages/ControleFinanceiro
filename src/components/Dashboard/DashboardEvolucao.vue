@@ -35,8 +35,8 @@
 
 <script lang="ts">
    import { defineComponent, PropType } from 'vue';
-   import { formatarDataBR, formatarNumero, formatarPercentual } from '../services/calculos.ts';
-   import { IEvolucao } from '../interfaces/IEvolucao.ts';
+   import { formatarDataBR, formatarNumero, formatarPercentual } from '../../services/calculos.ts';
+   import { IEvolucao } from '../../interfaces/IEvolucao.ts';
 
    export default defineComponent({
       name: "DashboardEvolucao",
