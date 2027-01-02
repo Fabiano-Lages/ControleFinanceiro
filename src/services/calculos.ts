@@ -5,6 +5,8 @@ import { IInvestimento } from "../interfaces/IInvestimento.ts";
 import { ISaldoCorretora } from "../interfaces/ISaldoCorretora.ts";
 import { IGenerico } from "../interfaces/IGenerico.ts";
 import { ITipoInvestimento } from "../interfaces/ITipoInvestimento.ts";
+import { IConsumo } from "../interfaces/IConsumo.ts";
+import { IConcessionaria } from "../interfaces/IConcessionaria.ts";
 
 export interface IResultadoPosicao {
    quantidade: number;
@@ -392,3 +394,21 @@ export function calcularConsumoDiario(consumo: number, config: IConfigTarifa): n
 
    return resultado;
 }
+
+export const calculaConsumo = (concessionaria: IConcessionaria, consumo: IConsumo) : void => {
+   consumo.consumo = consumo.leitura - consumo.inicio;
+
+   consumo.dias = diasEntreDatas(consumo.anterior, consumo.data);
+   consumo.diasFaltante = diasEntreDatas(consumo.data, consumo.proxima);
+
+   consumo.taxaDiaria = consumo.consumo / consumo.dias;
+   consumo.consumoPrevisto = consumo.diasFaltante * consumo.taxaDiaria;
+   if(consumo.consumoPrevisto + consumo.consumo < consumo.minimo) {
+      consumo.consumoPrevisto = consumo.minimo - consumo.consumo;
+   }
+
+   consumo.totalEstimado = consumo.consumo + consumo.consumoPrevisto;
+   consumo.valorUnitario = calculaValorUnitario(consumo.totalEstimado, concessionaria.regraDePreco);
+
+   consumo.total = consumo.totalEstimado * consumo.valorUnitario - (consumo.desconto ?? 0);
+};

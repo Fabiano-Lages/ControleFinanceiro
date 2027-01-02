@@ -78,7 +78,7 @@ export const estrutura = [
    },
    {
       tabela: 'concessionaria',
-      campos: ["nome"],
+      campos: ["nome", "regraDePreco", "numeroCliente", "numeroContrato"],
       indices: ["nome"]
    },
    {

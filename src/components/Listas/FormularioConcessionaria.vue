@@ -6,9 +6,19 @@
             <label for="nome">Nome:</label>
             <input ref="nomeInput" type="text" id="nome" class="form-control" v-model="regTrab.nome" required />
          </div>
+         <div class="d-flex gap-4 align-content-stretch">
+            <div class="w-48">
+               <label for="numeroCliente">Número do cliente:</label>
+               <input type="text" id="numeroCliente" class="form-control" v-model="regTrab.numeroCliente" />
+            </div>
+            <div class="w-48">
+               <label for="numeroContrato">Número do contrato:</label>
+               <input type="text" id="numeroContrato" class="form-control" v-model="regTrab.numeroContrato" />
+            </div>
+         </div>
          <div>
             <label for="regra">Regra de preço:</label>
-            <input type="text" id="regra" class="form-control" v-model="regTrab.regraDePreco" required />
+            <textarea type="text" id="regra" class="form-control regra" v-model="regTrab.regraDePreco" required />
          </div>
          <p>
             <button class="btn btn-primary" type="submit">Salvar</button>
@@ -100,5 +110,14 @@
    .formulario button {
       margin-top: 10px;
       margin-right: 10px;
+   }
+
+   .regra {
+      height: 150px;
+      vertical-align: text-top;
+   }
+
+   .w-48 {
+      width: 48%;
    }
 </style>

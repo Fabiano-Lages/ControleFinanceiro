@@ -13,6 +13,7 @@
          @editarControle="exibeFormularioInicio = true"
          @excluirControle="excluir"
          @marcaLeitura="exibeFormularioLeitura = true"
+         @valorMinimo="exibeFormularioValorMinimo = true"
          @fechaMes="exibeFormularioFechamentoMes = true"
       />
 
@@ -32,6 +33,14 @@
          :registro="registroSelecionado"
          @fechaFormulario="fechaFormulario"
          @salvarRegistro="salvaFormulario"
+      />
+
+      <ModalValorMinimo 
+         v-if="exibeFormularioValorMinimo && registroSelecionado" 
+         :concessionaria="concessionariaSelecionada"
+         :registro="registroSelecionado"
+         @fechaFormulario="fechaFormulario"
+         @salvarValorMinimo="salvaFormulario"
       />
 
       <ModalLeituraConsumo 
@@ -73,6 +82,7 @@
    import { IConcessionaria } from "../interfaces/IConcessionaria.ts";
    import ModalLeituraConsumo from "../components/Consumo/ModalLeituraConsumo.vue";
    import ModalFechaMesConsumo from "../components/Consumo/ModalFechaMesConsumo.vue";
+   import ModalValorMinimo from "../components/Consumo/ModalValorMinimo.vue";
 
    export interface IConcessionariaIniciada {
       idConcessionaria: number,
@@ -87,7 +97,8 @@
          PainelConcessionaria,
          ModalInicioConsumo,
          ModalLeituraConsumo,
-         ModalFechaMesConsumo
+         ModalFechaMesConsumo,
+         ModalValorMinimo
       },
       setup() {
          const store = useStore();
@@ -98,6 +109,7 @@
          const concessionariaSelecionada = ref({} as IConcessionaria);
          const exibeFormularioInicio = ref(false);
          const exibeFormularioLeitura = ref(false);
+         const exibeFormularioValorMinimo = ref(false);
          const exibeFormularioFechamentoMes = ref(false);
 
          const iniciado = ref([] as IConcessionariaIniciada[]);
@@ -149,6 +161,7 @@
             exibeFormularioInicio.value = false;
             exibeFormularioLeitura.value = false;
             exibeFormularioFechamentoMes.value = false;
+            exibeFormularioValorMinimo.value = false;
          };
 
          const excluir = async () => {
@@ -234,7 +247,8 @@
             salvaFormularioMes,
             exibeFormularioInicio,
             exibeFormularioLeitura,
-            exibeFormularioFechamentoMes
+            exibeFormularioFechamentoMes,
+            exibeFormularioValorMinimo
          };
       }
    });
