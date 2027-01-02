@@ -1,7 +1,7 @@
 <template>
    <div v-if="usuario" class="principal">
       <header class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-         <TituloListas valor="Orçamento (Situação)" />
+         <TituloListas valor="Orçamento" />
          <div class="d-flex align-items-center gap-2">
             <label for="orc-ano" class="form-label mb-0 small">Ano:</label>
             <select
